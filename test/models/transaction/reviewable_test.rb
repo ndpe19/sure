@@ -81,10 +81,37 @@ class Transaction::ReviewableTest < ActiveSupport::TestCase
     waiting = Array.new(2) { create_transaction.transaction.tap { |transaction| transaction.mark_review_status!("needs_review") } }
     reviewed = create_transaction.transaction
 
-    changed = Transaction.where(id: [ *waiting, reviewed ].map(&:id)).mark_all_review_status!("reviewed")
+    changed = Transaction.where(id: [ *waiting, reviewed ].map(&:id)).mark_all_review_status!("reviewed", within: families(:dylan_family).entries)
 
     assert_equal 2, changed
     assert Transaction.where(id: waiting.map(&:id)).none?(&:needs_review?)
     assert reviewed.reload.locked?(:needs_review)
+  end
+
+  test "mark_all_review_status! covers the other side of a transfer within the given entries" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
+    sides = [ transfer.outflow_transaction, transfer.inflow_transaction ]
+    sides.each { |side| side.update!(needs_review: true) }
+    selected = Transaction.where(id: transfer.inflow_transaction_id)
+
+    changed = selected.mark_all_review_status!("reviewed", within: accounts(:credit_card).entries)
+
+    assert_equal 1, changed
+    assert transfer.outflow_transaction.reload.needs_review?, "a side outside the given entries keeps its status"
+
+    changed = selected.mark_all_review_status!("reviewed", within: families(:dylan_family).entries)
+
+    assert_equal 1, changed
+    assert sides.none? { |side| side.reload.needs_review? }
+  end
+
+  test "listed_row_count takes a transfer with both sides in the relation as one" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
+    single = create_transaction.transaction
+    both_sides = [ transfer.outflow_transaction_id, transfer.inflow_transaction_id ]
+
+    assert_equal 1, Transaction.where(id: both_sides).listed_row_count
+    assert_equal 2, Transaction.where(id: [ *both_sides, single.id ]).listed_row_count
+    assert_equal 2, Transaction.where(id: [ transfer.outflow_transaction_id, single.id ]).listed_row_count
   end
 end

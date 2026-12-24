@@ -197,7 +197,7 @@ module TransactionsHelper
       @transfer_hint_transaction_ids&.include?(transaction.id) || false,
       can_annotate_account?(entry.account),
       Current.family&.manual_reconciliation?,
-      Current.family&.transaction_review?,
+      (review_badge_entry(entry).then { |side| [ side.id, side.entryable.awaiting_review? ] } if Current.family&.transaction_review?),
       can_reconcile_account?(entry.account),
       (manual_account?(entry.account) if transfer.present?),
       counterpart.present? && @accessible_account_ids&.include?(counterpart.id),

@@ -9,7 +9,7 @@ class TransactionReviewsController < ApplicationController
     status = params[:review_status].to_s
     return head :unprocessable_entity unless Transaction::REVIEW_STATUSES.include?(status)
 
-    entry.transaction.mark_review_status!(status)
+    Transaction.where(id: entry.entryable_id).mark_all_review_status!(status, within: Current.annotatable_entries)
 
     redirect_back_or_to transactions_path
   end
