@@ -46,6 +46,33 @@ class Transactions::ReviewBadgeCacheTest < ActionView::TestCase
     assert_not_includes render_row, @review_path
   end
 
+  # The row of a transfer stands for both sides; a list drops the inflow one
+  # (EntriesHelper#dedupe_transfer_entries).
+  test "a transfer row carries the mark while its other side waits" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
+    @entry = transfer.outflow_transaction.entry
+    other_side = transfer.inflow_transaction.entry
+    review_path = transaction_review_path(other_side, review_status: "reviewed")
+
+    assert_not_includes render_row, review_path
+
+    transfer.inflow_transaction.update!(needs_review: true)
+    assert_includes render_row, review_path
+
+    other_side.reload.update!(excluded: true)
+    assert_not_includes render_row, review_path
+  end
+
+  test "a transfer row leaves out a waiting side the user may only read" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
+    transfer.inflow_transaction.update!(needs_review: true)
+    @entry = transfer.outflow_transaction.entry
+
+    Current.session = Session.create!(user: users(:family_member))
+
+    assert_not_includes render_row, transaction_review_path(transfer.inflow_transaction.entry, review_status: "reviewed")
+  end
+
   test "the review filter is offered only while the setting is on" do
     assert_includes transaction_search_filters.map { |filter| filter[:key] }, "review_status_filter"
 

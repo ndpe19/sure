@@ -30,6 +30,19 @@ class Transactions::BulkReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "1 transaction marked as reviewed", flash[:notice]
   end
 
+  test "covers the other side of a selected transfer and counts the transfer once" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
+    sides = [ transfer.outflow_transaction, transfer.inflow_transaction ]
+    sides.each { |side| side.update!(needs_review: true) }
+
+    post transactions_bulk_review_path, params: {
+      bulk_review: { entry_ids: [ *@entries.map(&:id), transfer.outflow_transaction.entry.id ], review_status: "reviewed" }
+    }
+
+    assert_equal "3 transactions marked as reviewed", flash[:notice]
+    assert sides.none? { |side| side.reload.needs_review? }
+  end
+
   test "sends the selected transactions back to the inbox" do
     Transaction.where(id: @entries.map(&:entryable_id)).update_all(needs_review: false)
 

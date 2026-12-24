@@ -44,6 +44,40 @@ class TransactionReviewTest < ApplicationSystemTestCase
     end
   end
 
+  test "a transfer is one item, in the count and for a decision" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
+    sides = [ transfer.outflow_transaction, transfer.inflow_transaction ]
+    sides.each { |side| side.update!(needs_review: true) }
+    mark_reviewed = "a[aria-label='#{I18n.t("transactions.review.mark.reviewed")}']"
+
+    visit transactions_url
+    click_on I18n.t("transactions.review.inbox_link", count: 3)
+
+    assert_no_selector "##{dom_id(@reviewed)}"
+    assert_selector "turbo-frame[id^='entry_']", count: 3
+
+    within("##{dom_id(transfer.outflow_transaction.entry)}") { find(mark_reviewed).click }
+
+    assert_link I18n.t("transactions.review.inbox_link", count: 2)
+    assert_selector "turbo-frame[id^='entry_']", count: 2
+    assert sides.none? { |side| side.reload.needs_review? }
+  end
+
+  test "the drawer of a transfer switches the status of both sides" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
+    outflow_entry = transfer.outflow_transaction.entry
+
+    visit transactions_url
+    click_on outflow_entry.name
+    within "dialog" do
+      find("a[aria-label='#{I18n.t("transactions.review.mark.needs_review")}']").click
+    end
+
+    assert_selector "##{dom_id(outflow_entry)} a[aria-label='#{I18n.t("transactions.review.mark.reviewed")}']"
+    assert transfer.outflow_transaction.reload.needs_review?
+    assert transfer.inflow_transaction.reload.needs_review?
+  end
+
   test "the filter menu lists the inbox" do
     visit transactions_url
 

@@ -107,7 +107,7 @@ class TransactionsController < ApplicationController
         Current.family,
         filters: { review_status: [ "needs_review" ] },
         accessible_account_ids: @accessible_account_ids
-      ).transactions_scope.count
+      ).transactions_scope.listed_row_count
     end
 
     # Load projected recurring transactions for next 10 days. Only the IDs are

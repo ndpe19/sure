@@ -2419,6 +2419,31 @@ end
                  "Expected transfer counterparty accounts to be preloaded"
   end
 
+  test "index draws the review marks of transfers from the preloaded sides" do
+    @user.family.update!(transaction_review: true)
+    waiting_sides = 3.times.map do |i|
+      transfer = create_transfer(
+        from_account: accounts(:depository),
+        to_account: accounts(:credit_card),
+        amount: 25 + i,
+        date: Date.current - i.days
+      )
+      transfer.inflow_transaction.tap { |side| side.update!(needs_review: true) }.entry
+    end
+
+    queries = capture_sql_queries do
+      get transactions_url(per_page: 50)
+    end
+
+    waiting_sides.each do |entry|
+      assert_select "a[href=?]", transaction_review_path(entry, review_status: "reviewed")
+    end
+
+    normalized_queries = queries.map { |sql| normalize_sql_query(sql) }
+    assert_empty single_record_lookups(normalized_queries, table: "transactions", column: "id")
+    assert_empty single_record_lookups(normalized_queries, table: "entries", column: "entryable_id")
+  end
+
   test "reconcile is unavailable when manual reconciliation is disabled" do
     manual_account = accounts(:depository)
     entry = create_transaction(account: manual_account, amount: 50)

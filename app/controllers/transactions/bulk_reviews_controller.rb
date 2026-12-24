@@ -9,10 +9,9 @@ class Transactions::BulkReviewsController < ApplicationController
 
     # Reviewing is an annotation, like a category or a tag: entries on
     # read-only shares and unshared accounts are left out.
-    transaction_ids = Current.annotatable_entries.transactions
-                             .where(id: bulk_review_params[:entry_ids])
-                             .pluck(:entryable_id)
-    changed = Transaction.where(id: transaction_ids).mark_all_review_status!(status)
+    annotatable = Current.annotatable_entries
+    selected = annotatable.transactions.where(id: bulk_review_params[:entry_ids])
+    changed = Transaction.where(id: selected.select(:entryable_id)).mark_all_review_status!(status, within: annotatable)
 
     redirect_back_or_to transactions_path, notice: t(".#{status}", count: changed)
   end

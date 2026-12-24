@@ -14,14 +14,31 @@ module Transaction::Reviewable
   AWAITING_REVIEW_SQL = "transactions.needs_review = true AND entries.excluded = false".freeze
 
   class_methods do
-    # Applies a person's decision to every transaction in the relation.
+    # Applies a person's decision about rows of a transaction list. The lists
+    # show both sides of a transfer as one row, so a decision about one side
+    # covers the other.
     #
     # @param status [String] one of REVIEW_STATUSES
-    # @return [Integer] how many transactions changed status
-    def mark_all_review_status!(status)
-      transaction do
-        all.find_each.count { |reviewable| reviewable.mark_review_status!(status) }
+    # @param within [ActiveRecord::Relation<Entry>] the entries the person may
+    #   annotate; a transaction or a transfer side outside it keeps its status
+    # @return [Integer] how many rows changed status
+    def mark_all_review_status!(status, within:)
+      selected_ids = ids
+      transfers = Transfer.where(inflow_transaction_id: selected_ids).or(Transfer.where(outflow_transaction_id: selected_ids))
+      covered_ids = selected_ids | transfers.pluck(:inflow_transaction_id, :outflow_transaction_id).flatten
+      covered = unscoped.where(id: within.transactions.where(entryable_id: covered_ids).pluck(:entryable_id))
+
+      changed_ids = transaction do
+        covered.find_each.select { |reviewable| reviewable.mark_review_status!(status) }.map(&:id)
       end
+
+      unscoped.where(id: changed_ids).listed_row_count
+    end
+
+    # How many rows a list of the relation has: a transfer with both sides in
+    # it is one row (EntriesHelper#dedupe_transfer_entries).
+    def listed_row_count
+      count - Transfer.where(inflow_transaction_id: select(:id), outflow_transaction_id: select(:id)).count
     end
   end
 

@@ -11,9 +11,12 @@
           </span>
           <%= icon "arrow-left-right", size: "sm", class: "text-secondary" %>
         </h3>
-        <span class="text-sm text-secondary">
-          <%= @transfer.name %>
-        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm text-secondary">
+            <%= @transfer.name %>
+          </span>
+          <%= render "transactions/review_badge", entry: @transfer.outflow_transaction.entry %>
+        </div>
       </div>
       <%= dialog.close_button %>
     </div>

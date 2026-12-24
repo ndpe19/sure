@@ -34,6 +34,36 @@ class TransactionReviewsControllerTest < ActionDispatch::IntegrationTest
     assert @entry.transaction.reload.needs_review?
   end
 
+  # The list shows both sides of a transfer as one row.
+  test "a decision about one side of a transfer covers the other side" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
+    sides = [ transfer.outflow_transaction, transfer.inflow_transaction ]
+    sides.each { |side| side.update!(needs_review: true) }
+
+    patch transaction_review_path(transfer.outflow_transaction.entry, review_status: "reviewed")
+
+    assert sides.none? { |side| side.reload.needs_review? }
+    assert sides.all? { |side| side.locked?(:needs_review) }
+
+    patch transaction_review_path(transfer.inflow_transaction.entry, review_status: "needs_review")
+
+    assert sides.all? { |side| side.reload.needs_review? }
+  end
+
+  # family_member holds full_control on the depository account and read_only
+  # on the credit card (see account_shares.yml).
+  test "leaves the other side of a transfer alone on a read-only share" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
+    [ transfer.outflow_transaction, transfer.inflow_transaction ].each { |side| side.update!(needs_review: true) }
+
+    sign_in users(:family_member)
+    patch transaction_review_path(transfer.outflow_transaction.entry, review_status: "reviewed")
+
+    assert_not transfer.outflow_transaction.reload.needs_review?
+    assert transfer.inflow_transaction.reload.needs_review?
+    assert_not transfer.inflow_transaction.locked?(:needs_review)
+  end
+
   test "refuses an unknown status" do
     patch transaction_review_path(@entry, review_status: "done")
 

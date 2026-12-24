@@ -3,11 +3,13 @@
     review turned on. A list row (compact) only marks a transaction that still
     waits, as a one-click "mark as reviewed"; the drawer shows both states and
     switches between them. An excluded entry never waits for review, so it
-    gets no control.
+    gets no control. For a transfer the badge stands for both sides
+    (review_badge_entry).
 
     Gated on annotate access as well: TransactionReviewsController#update
     requires it, so a read_only share must not be offered a control the server
     would reject. %>
+<% entry = review_badge_entry(entry) %>
 <% transaction = entry.entryable %>
 <% if Current.family&.transaction_review? && !entry.excluded? && can_annotate_account?(entry.account) && (transaction.needs_review? || !compact) %>
   <%

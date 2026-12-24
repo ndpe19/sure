@@ -76,6 +76,31 @@ class Transactions::ReviewInboxTest < ActionDispatch::IntegrationTest
     assert_select "header a[href=?]", transactions_path(q: { review_status: [ "needs_review" ] }), text: /2 to review/
   end
 
+  # The list shows a transfer with both sides in it as one row
+  # (EntriesHelper#dedupe_transfer_entries).
+  test "the count takes a transfer with two waiting sides as one" do
+    transfer = create_waiting_transfer
+
+    get transactions_url(q: { review_status: [ "needs_review" ] })
+
+    assert_response :success
+    assert_select "turbo-frame##{dom_id(@waiting)}"
+    assert_select "turbo-frame##{dom_id(transfer.outflow_transaction.entry)}"
+    assert_select "turbo-frame##{dom_id(transfer.inflow_transaction.entry)}", count: 0
+    assert_select "header a", text: /2 to review/
+  end
+
+  test "the count keeps a transfer with one waiting side" do
+    transfer = create_waiting_transfer
+    transfer.outflow_transaction.update!(needs_review: false)
+
+    get transactions_url(q: { review_status: [ "needs_review" ] })
+
+    assert_response :success
+    assert_select "turbo-frame##{dom_id(transfer.inflow_transaction.entry)}"
+    assert_select "header a", text: /2 to review/
+  end
+
   test "the header has no inbox link when nothing waits" do
     @waiting.transaction.update!(needs_review: false)
 
@@ -148,6 +173,36 @@ class Transactions::ReviewInboxTest < ActionDispatch::IntegrationTest
                   transaction_review_path(@reviewed, review_status: "needs_review"), text: /Reviewed/
   end
 
+  test "the drawer of a transfer shows that one side waits and marks both" do
+    transfer = create_waiting_transfer
+    outflow_entry, inflow_entry = transfer.outflow_transaction.entry, transfer.inflow_transaction.entry
+
+    get transfer_url(transfer)
+
+    assert_response :success
+    assert_select "a[data-turbo-method=patch][href=?]", transaction_review_path(outflow_entry, review_status: "reviewed"), text: /Needs review/
+
+    transfer.outflow_transaction.update!(needs_review: false)
+    get transfer_url(transfer)
+
+    assert_select "a[data-turbo-method=patch][href=?]", transaction_review_path(inflow_entry, review_status: "reviewed"), text: /Needs review/
+
+    transfer.inflow_transaction.update!(needs_review: false)
+    get transfer_url(transfer)
+
+    assert_select "a[data-turbo-method=patch][href=?]", transaction_review_path(outflow_entry, review_status: "needs_review"), text: /Reviewed/
+  end
+
+  test "the drawer of a transfer has no review status while transaction review is off" do
+    transfer = create_waiting_transfer
+    @family.update!(transaction_review: false)
+
+    get transfer_url(transfer)
+
+    assert_response :success
+    assert_select "a[data-turbo-method=patch][href*=?]", "/review", count: 0
+  end
+
   test "the selection bar offers to mark the selection as reviewed" do
     [ transactions_url, account_url(@waiting.account, tab: "activity") ].each do |url|
       get url
@@ -189,4 +244,11 @@ class Transactions::ReviewInboxTest < ActionDispatch::IntegrationTest
       assert_select "button[data-id=?]", "review_status_filter", count: 0
     end
   end
+
+  private
+    def create_waiting_transfer
+      create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250).tap do |transfer|
+        [ transfer.outflow_transaction, transfer.inflow_transaction ].each { |side| side.update!(needs_review: true) }
+      end
+    end
 end
