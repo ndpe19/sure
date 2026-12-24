@@ -1,0 +1,6 @@
+---
+ignore:
+  # css_parser: quadratic parsing time on malformed CSS. No patched release
+  # exists yet. Only Lookbook loads the gem, and Lookbook is not mounted in
+  # production (config/routes.rb). Remove this entry when the gem is patched.
+  - CVE-2026-152881
