@@ -15,7 +15,7 @@ class Transactions::FiltersController < ApplicationController
                 :amount_operator, :active_accounts_only, :budget_id,
                 accounts: [], account_ids: [],
                 categories: [], merchants: [], types: [], tags: [], status: [], ai_status: [],
-                attachment_status: [], reconcile_status: []
+                attachment_status: [], reconcile_status: [], review_status: []
               )
               .to_h
               .compact_blank
@@ -30,6 +30,12 @@ class Transactions::FiltersController < ApplicationController
       if cleaned_params[:attachment_status]
         cleaned_params[:attachment_status] &= Transaction::Search::ATTACHMENT_STATUSES
         cleaned_params.delete(:attachment_status) if cleaned_params[:attachment_status].empty?
+      end
+
+      # A stored or crafted filter must not outlive the family setting.
+      if cleaned_params[:review_status]
+        cleaned_params[:review_status] &= Transaction::REVIEW_STATUSES
+        cleaned_params.delete(:review_status) if cleaned_params[:review_status].empty? || !Current.family.transaction_review?
       end
 
       cleaned_params

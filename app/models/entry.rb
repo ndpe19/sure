@@ -820,6 +820,7 @@ class Entry < ApplicationRecord
           locked_at = Time.current
           child_transaction.locked_attributes = split_attrs.slice(:category_id, :merchant_id).compact_blank.keys.index_with { locked_at }
         end
+        child_transaction.take_review_status_from(entryable) if entryable.is_a?(Transaction)
 
         child_entries.create!(
           account: account,
@@ -866,6 +867,7 @@ class Entry < ApplicationRecord
     self.class.transaction do
       refuse_while_split_part_transferred!
 
+      entryable.take_review_status_from(child_entries.map(&:entryable)) if entryable.is_a?(Transaction)
       child_entries.each do |child|
         child.unsplitting = true
         child.destroy!

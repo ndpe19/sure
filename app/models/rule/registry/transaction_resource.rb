@@ -14,7 +14,8 @@ class Rule::Registry::TransactionResource < Rule::Registry
 
   # Every action this resource knows, whether or not it is offered right now:
   # the AI actions are listed only while a provider is configured (or the rule
-  # already has one), but stay valid when it is not.
+  # already has one), but stay valid when it is not. The same goes for the
+  # review action while the family has transaction review turned off.
   ACTION_EXECUTOR_CLASSES = [
     Rule::ActionExecutor::SetTransactionCategory,
     Rule::ActionExecutor::SetTransactionTags,
@@ -24,6 +25,7 @@ class Rule::Registry::TransactionResource < Rule::Registry
     Rule::ActionExecutor::AppendTransactionNotes,
     Rule::ActionExecutor::SetInvestmentActivityLabel,
     Rule::ActionExecutor::ExcludeTransaction,
+    Rule::ActionExecutor::MarkTransactionReviewed,
     Rule::ActionExecutor::SetAsTransferOrPayment,
     Rule::ActionExecutor::SplitTransaction,
     Rule::ActionExecutor::SendEmailNotification,
@@ -88,6 +90,8 @@ class Rule::Registry::TransactionResource < Rule::Registry
         existing_action?("auto_categorize") || auto_categorization_enabled?
       when "auto_detect_merchants"
         existing_action?("auto_detect_merchants") || auto_merchant_detection_enabled?
+      when "mark_transaction_reviewed"
+        existing_action?("mark_transaction_reviewed") || family.transaction_review?
       else
         true
       end

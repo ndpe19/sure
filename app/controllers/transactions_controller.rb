@@ -100,6 +100,16 @@ class TransactionsController < ApplicationController
       Current.annotatable_entries.uncategorized_transactions.count
     end
 
+    # The review inbox link counts what its filter lists: the same search,
+    # with that one filter.
+    if Current.family.transaction_review?
+      @needs_review_count = Transaction::Search.new(
+        Current.family,
+        filters: { review_status: [ "needs_review" ] },
+        accessible_account_ids: @accessible_account_ids
+      ).transactions_scope.count
+    end
+
     # Load projected recurring transactions for next 10 days. Only the IDs are
     # cached: cached ActiveRecord objects outlive schema changes across
     # upgrades and raise MissingAttributeError for columns added since.
@@ -910,7 +920,7 @@ class TransactionsController < ApplicationController
                 :amount_operator, :active_accounts_only, :budget_id,
                 accounts: [], account_ids: [],
                 categories: [], merchants: [], types: [], tags: [], status: [], ai_status: [],
-                attachment_status: [], reconcile_status: []
+                attachment_status: [], reconcile_status: [], review_status: []
               )
               .to_h
               .compact_blank
@@ -925,6 +935,12 @@ class TransactionsController < ApplicationController
       if cleaned_params[:attachment_status]
         cleaned_params[:attachment_status] &= Transaction::Search::ATTACHMENT_STATUSES
         cleaned_params.delete(:attachment_status) if cleaned_params[:attachment_status].empty?
+      end
+
+      # A stored or crafted filter must not outlive the family setting.
+      if cleaned_params[:review_status]
+        cleaned_params[:review_status] &= Transaction::REVIEW_STATUSES
+        cleaned_params.delete(:review_status) if cleaned_params[:review_status].empty? || !Current.family.transaction_review?
       end
 
       cleaned_params

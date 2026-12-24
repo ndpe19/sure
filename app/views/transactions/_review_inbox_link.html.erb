@@ -1,0 +1,15 @@
+<%# locals: (count:) %>
+<%# Shortcut to the review inbox: the Transactions list with the "Needs review"
+    filter. The count is nil while the family has transaction review off. %>
+<% if count.to_i.positive? %>
+  <%= link_to transactions_path(q: { review_status: [ "needs_review" ] }),
+      class: "hover:opacity-80 transition-opacity flex items-center",
+      data: { turbo_frame: "_top" } do %>
+    <%= render DS::Pill.new(
+      label: t("transactions.review.inbox_link", count: count),
+      tone: review_status_tone("needs_review"),
+      marker: false,
+      icon: review_status_icon("needs_review")
+    ) %>
+  <% end %>
+<% end %>

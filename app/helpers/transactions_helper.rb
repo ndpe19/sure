@@ -36,6 +36,10 @@ module TransactionsHelper
       filters.insert(4, { key: "reconcile_status_filter", label: t("transactions.search.filters.reconcile_status"), icon: "check-circle" })
     end
 
+    if Current.family&.transaction_review?
+      filters.insert(4, { key: "review_status_filter", label: t("transactions.search.filters.review_status"), icon: "list-checks" })
+    end
+
     if balance_updates
       filters << { key: "balance_updates_filter", label: t("transactions.search.filters.balance_updates"), icon: "scale" }
     end
@@ -125,12 +129,14 @@ module TransactionsHelper
     app/views/transactions/_subtitle.html.erb
     app/views/transactions/_note.html.erb
     app/views/transactions/_reconcile_badge.html.erb
+    app/views/transactions/_review_badge.html.erb
     app/views/transactions/_transaction_category.html.erb
     app/views/transactions/_transfer_match.html.erb
     app/views/categories/_*.html.erb
     app/views/tags/_*.html.erb
     app/views/investment_activity/_*.html.erb
     app/helpers/transactions_helper.rb
+    app/helpers/transaction_reviews_helper.rb
     app/helpers/categories_helper.rb
     app/components/DS/*.{rb,html.erb}
     config/locales/**/*.yml
@@ -191,6 +197,7 @@ module TransactionsHelper
       @transfer_hint_transaction_ids&.include?(transaction.id) || false,
       can_annotate_account?(entry.account),
       Current.family&.manual_reconciliation?,
+      Current.family&.transaction_review?,
       can_reconcile_account?(entry.account),
       (manual_account?(entry.account) if transfer.present?),
       counterpart.present? && @accessible_account_ids&.include?(counterpart.id),
