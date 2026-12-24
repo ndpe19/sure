@@ -185,6 +185,7 @@ class Transaction::Search
   attribute :types, array: true
   attribute :status, array: true
   attribute :reconcile_status, array: true
+  attribute :review_status, array: true
   attribute :accounts, array: true
   attribute :account_ids, array: true
   attribute :start_date, :string
@@ -253,6 +254,7 @@ class Transaction::Search
       query = self.class.apply_tag_filter(query, tags)
       query = apply_ai_status_filter(query, ai_status)
       query = apply_attachment_status_filter(query, attachment_status)
+      query = apply_review_status_filter(query, review_status)
       query = apply_search_filter(query)
       query = EntrySearch.apply_date_filters(query, start_date, end_date)
       query = EntrySearch.apply_amount_filter(query, amount, amount_operator)
@@ -503,6 +505,15 @@ class Transaction::Search
       SQL
 
       wanted == [ "with" ] ? query.where(attached_sql) : query.where.not(attached_sql)
+    end
+
+    # The review inbox or everything outside it (see Transaction::Reviewable).
+    # Both statuses together, like none, list everything.
+    def apply_review_status_filter(query, statuses)
+      wanted = Array(statuses) & Transaction::REVIEW_STATUSES
+      return query unless wanted.one?
+
+      wanted == [ "needs_review" ] ? query.where(Transaction::AWAITING_REVIEW_SQL) : query.where.not(Transaction::AWAITING_REVIEW_SQL)
     end
 
     # Filter transactions by status (pending or confirmed)

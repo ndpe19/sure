@@ -12,6 +12,8 @@ en:
         general_title: General
         transactions_title: Transactions
         transactions_subtitle: Configure how transactions behave
+        transaction_review: Review inbox
+        transaction_review_hint: New transactions from bank sync wait as "Needs review" until you or a rule marks them reviewed. Transactions you add or import yourself count as reviewed.
         manual_reconciliation: Manual reconciliation
         manual_reconciliation_hint: Show reconcile controls on manually-entered accounts. Accounts with a bank sync use statement reconciliation instead.
         default_period: Default Period

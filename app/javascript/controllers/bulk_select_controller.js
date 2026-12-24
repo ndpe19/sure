@@ -12,6 +12,7 @@ export default class extends Controller {
     "editLink",
     "deleteButton",
     "reconcileMenu",
+    "reviewButton",
   ];
   static values = {
     singularLabel: String,
@@ -196,6 +197,10 @@ export default class extends Controller {
     if (this.hasReconcileMenuTarget) {
       this.reconcileMenuTarget.classList.toggle("hidden", !hasTransaction);
       this._updateReconcileForms();
+    }
+
+    if (this.hasReviewButtonTarget) {
+      this.reviewButtonTarget.classList.toggle("hidden", !hasTransaction);
     }
 
     if (this.hasDuplicateLinkTarget) {

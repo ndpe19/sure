@@ -6,6 +6,14 @@ en:
         part_transferred:
           one: "1 split transaction was not deleted: a part of it is linked as a transfer. Remove that transfer first."
           other: "%{count} split transactions were not deleted: a part of each is linked as a transfer. Remove those transfers first."
+    bulk_reviews:
+      create:
+        needs_review:
+          one: 1 transaction marked as needs review
+          other: "%{count} transactions marked as needs review"
+        reviewed:
+          one: 1 transaction marked as reviewed
+          other: "%{count} transactions marked as reviewed"
     bulk_updates:
       new:
         cancel: Cancel
@@ -32,6 +40,7 @@ en:
     selection_bar:
       duplicate: Duplicate
       edit: Edit
+      mark_reviewed: Mark as reviewed
       reconcile: Reconcile
       selected: selected
     form:
@@ -250,6 +259,19 @@ en:
         unreconciled_tooltip: "Not yet checked against a statement. Click to mark as cleared."
         cleared_tooltip: "Confirmed on a statement, not yet fully reconciled. Click to mark as reconciled."
         reconciled_tooltip: "Statement period fully reconciled. Click to reset to unreconciled."
+    review:
+      statuses:
+        needs_review: Needs review
+        reviewed: Reviewed
+      mark:
+        needs_review: Mark as needs review
+        reviewed: Mark as reviewed
+      badge:
+        needs_review_tooltip: "Needs review. Click to mark as reviewed."
+        reviewed_tooltip: "Reviewed. Click to send back to review."
+      inbox_link:
+        one: 1 to review
+        other: "%{count} to review"
     pending_duplicate_merge:
       possible_duplicate: Duplicate?
       possible_duplicate_short: Dup?
@@ -335,6 +357,7 @@ en:
         status: Status
         reconcile_status: Reconciliation
         reconcile_status_hint: Only manual accounts are included.
+        review_status: Review
         amount: Amount
         category: Category
         tag: Tag

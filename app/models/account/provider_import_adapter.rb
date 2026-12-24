@@ -206,6 +206,12 @@ class Account::ProviderImportAdapter
       # Track if this is a new posted transaction (for fuzzy suggestion after save)
       is_new_posted = entry.new_record? && !incoming_pending
 
+      # A transaction the provider delivers for the first time goes to the
+      # family's review inbox (Transaction::Reviewable). An entry claimed above
+      # (scheduled, duplicate or pending) keeps the status it already has. Set
+      # before the name enrichment below, which saves a new entry.
+      entry.transaction.needs_review = true if entry.new_record? && account.family.transaction_review?
+
       # Preserve the original pending date across all syncs:
       # - First claim: pending_entry_date is captured from the pending match above
       # - Subsequent syncs: entry already exists (no pending_match found), so check

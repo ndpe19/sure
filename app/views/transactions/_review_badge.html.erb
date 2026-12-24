@@ -1,0 +1,41 @@
+<%# locals: (entry:, compact: false) %>
+<%# Review inbox status (Transaction::Reviewable), for families with transaction
+    review turned on. A list row (compact) only marks a transaction that still
+    waits, as a one-click "mark as reviewed"; the drawer shows both states and
+    switches between them. An excluded entry never waits for review, so it
+    gets no control.
+
+    Gated on annotate access as well: TransactionReviewsController#update
+    requires it, so a read_only share must not be offered a control the server
+    would reject. %>
+<% transaction = entry.entryable %>
+<% if Current.family&.transaction_review? && !entry.excluded? && can_annotate_account?(entry.account) && (transaction.needs_review? || !compact) %>
+  <%
+    status = transaction.review_status
+    next_status = (Transaction::REVIEW_STATUSES - [ status ]).first
+    tooltip = t("transactions.review.badge.#{status}_tooltip")
+  %>
+  <%= link_to transaction_review_path(entry, review_status: next_status),
+      data: { turbo_method: :patch, turbo_frame: "_top" },
+      aria: { label: t("transactions.review.mark.#{next_status}") },
+      class: "hover:opacity-80 transition-opacity flex items-center" do %>
+    <% if compact %>
+      <%= render DS::Tooltip.new(
+        text: tooltip,
+        as: :span,
+        trigger_content: tag.span(
+          icon(review_status_icon(status), size: "sm", color: "current"),
+          class: "text-warning"
+        )
+      ) %>
+    <% else %>
+      <%= render DS::Pill.new(
+        label: t("transactions.review.statuses.#{status}"),
+        tone: review_status_tone(status),
+        marker: false,
+        icon: review_status_icon(status),
+        title: tooltip
+      ) %>
+    <% end %>
+  <% end %>
+<% end %>

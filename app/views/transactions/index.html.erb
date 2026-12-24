@@ -1,6 +1,9 @@
 <div class="space-y-4 pb-6 lg:pb-12 flex flex-col">
   <header class="flex justify-between items-center text-primary font-medium">
-    <h1 class="text-xl"><%= t(".title") %></h1>
+    <div class="flex items-center gap-3">
+      <h1 class="text-xl"><%= t(".title") %></h1>
+      <%= render "transactions/review_inbox_link", count: @needs_review_count %>
+    </div>
     <div class="flex items-center gap-5">
       <div class="flex items-center gap-2">
         <%= render DS::Menu.new do |menu| %>
