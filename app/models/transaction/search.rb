@@ -269,6 +269,12 @@ class Transaction::Search
     end
   end
 
+  # The rows of a list of the results. A list pages and counts these: from
+  # transactions_scope its numbers would disagree with what it shows.
+  def listed_scope
+    @listed_scope ||= transactions_scope.one_row_per_transfer
+  end
+
   # Compute totals for the specific search, excluding tax-advantaged accounts
   def totals
     @totals ||= begin
@@ -283,12 +289,7 @@ class Transaction::Search
       # old logic (or by the merged-in branch) must not be loaded into the
       # new Totals: the field sets differ, and a size mismatch makes
       # Marshal.load raise a TypeError that the cache store does not rescue.
-      Rails.cache.fetch("transaction_search_totals/v5/#{ExchangeRate::CONVERSION_CACHE_VERSION}/#{cache_key_base}") do
-        # The list still shows scheduled entries, so count how many the totals
-        # left out -- the summary uses it to say how many of the listed rows
-        # are scheduled. (Tax-advantaged accounts also stay out of the money
-        # figures; this count deliberately ignores that.)
-        excluded_scheduled_count = look_ahead? ? 0 : transactions_scope.where("entries.date > ?", Date.current).count
+      cached = Rails.cache.fetch("transaction_search_totals/v5/#{ExchangeRate::CONVERSION_CACHE_VERSION}/#{cache_key_base}") do
         scope = totals_scope
 
         # Left out, not counted at 1, when the currency has no rate.
@@ -338,7 +339,7 @@ class Transaction::Search
 
         Totals.new(
           count: result&.transactions_count.to_i,
-          excluded_scheduled_count: excluded_scheduled_count,
+          excluded_scheduled_count: 0,
           transfer_count: result&.transfer_count.to_i,
           expense_count: result&.expense_count.to_i,
           income_money: Money.new((result&.income_total || 0), family.currency),
@@ -347,6 +348,10 @@ class Transaction::Search
           transfer_outflow_money: Money.new((result&.transfer_outflow_total || 0), family.currency)
         )
       end
+
+      # Never cached: a transfer match joins two rows of the list into one
+      # without touching their entries, so the cache key does not change.
+      cached.with(excluded_scheduled_count: listed_scheduled_count)
     end
   end
 
@@ -404,6 +409,13 @@ class Transaction::Search
       tax_advantaged_ids = family.tax_advantaged_account_ids
       scope = scope.where.not(accounts: { id: tax_advantaged_ids }) if tax_advantaged_ids.present?
       scope
+    end
+
+    # The list still shows scheduled entries, so count how many of its rows the
+    # totals left out -- the summary says so. (Tax-advantaged accounts also stay
+    # out of the money figures; this count deliberately ignores that.)
+    def listed_scheduled_count
+      look_ahead? ? 0 : listed_scope.where("entries.date > ?", Date.current).count
     end
 
     # The budget's rows depend on the viewer: two members can see the same

@@ -101,6 +101,29 @@ class Transactions::ReviewInboxTest < ActionDispatch::IntegrationTest
     assert_select "header a", text: /2 to review/
   end
 
+  # The numbers a person reads around the list: the link, the headline, the
+  # part of it that is scheduled, and the header of each day.
+  test "every number of the page agrees with the rows of the list" do
+    2.times { |i| create_waiting_transfer(date: Date.current + i.days) }
+    create_waiting_transfer.outflow_transaction.update!(needs_review: false)
+
+    {
+      "classic" => { "preview_features_enabled" => false },
+      "compact" => { "preview_features_enabled" => true, "transactions_compact" => true },
+      "compact without days" => { "preview_features_enabled" => true, "transactions_compact" => true, "transactions_group_by_date" => false }
+    }.each do |layout, preferences|
+      @user.update!(preferences: @user.preferences.merge(preferences))
+
+      # The waiting transaction and the three transfers.
+      get transactions_url(per_page: 50, q: { review_status: [ "needs_review" ] })
+      assert_page_numbers layout, rows: 4, scheduled: 1
+      assert_select "header a", { text: /4 to review/ }, layout
+
+      get transactions_url(per_page: 50)
+      assert_page_numbers layout, rows: css_select("turbo-frame[id^='entry_']").size, scheduled: 1
+    end
+  end
+
   test "the header has no inbox link when nothing waits" do
     @waiting.transaction.update!(needs_review: false)
 
@@ -246,9 +269,20 @@ class Transactions::ReviewInboxTest < ActionDispatch::IntegrationTest
   end
 
   private
-    def create_waiting_transfer
-      create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250).tap do |transfer|
+    def create_waiting_transfer(date: Date.current)
+      create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250, date: date).tap do |transfer|
         [ transfer.outflow_transaction, transfer.inflow_transaction ].each { |side| side.update!(needs_review: true) }
+      end
+    end
+
+    def assert_page_numbers(layout, rows:, scheduled:)
+      assert_response :success
+      assert_equal rows, css_select("turbo-frame[id^='entry_']").size, layout
+      assert_select "#total-transactions", { text: rows.to_s }, layout
+      assert_select "#scheduled-transactions-count", { text: "including #{scheduled} scheduled" }, layout
+
+      css_select("[id^='entry-group-']:not([id$='-totals'])").each do |group|
+        assert_equal group.css("turbo-frame[id^='entry_']").size, group.at_css("p.uppercase").css("span").last.text.to_i, group["id"]
       end
     end
 end

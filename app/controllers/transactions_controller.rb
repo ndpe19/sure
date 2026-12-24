@@ -29,9 +29,9 @@ class TransactionsController < ApplicationController
     @accessible_account_ids = Current.user.accessible_accounts.pluck(:id)
     @search = Transaction::Search.new(Current.family, filters: @q.except(:budget_id), accessible_account_ids: @accessible_account_ids, budget: @budget_filter)
 
-    # transactions_scope already joins entries; Transaction.reverse_chronological
+    # listed_scope already joins entries; Transaction.reverse_chronological
     # would join them a second time and slow the page count.
-    base_scope = @search.transactions_scope
+    base_scope = @search.listed_scope
                        .merge(Entry.reverse_chronological)
                        .includes(
                          { entry: :account },
@@ -107,7 +107,7 @@ class TransactionsController < ApplicationController
         Current.family,
         filters: { review_status: [ "needs_review" ] },
         accessible_account_ids: @accessible_account_ids
-      ).transactions_scope.listed_row_count
+      ).listed_scope.count
     end
 
     # Load projected recurring transactions for next 10 days. Only the IDs are

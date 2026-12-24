@@ -30,7 +30,8 @@ class TransactionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     page_count = queries.find { |sql| sql.start_with?('SELECT COUNT(*) FROM "transactions"') }
     assert page_count, "expected the page count query"
-    assert_equal 1, page_count.scan('JOIN "entries"').size, page_count
+    # Its own joins only: one_row_per_transfer adds a subquery after WHERE.
+    assert_equal 1, page_count[/\A.*? WHERE /].scan('JOIN "entries"').size, page_count
   end
 
   test "index keeps active filters in the search form until the filter menu loads" do
@@ -1155,6 +1156,25 @@ class TransactionsControllerTest < ActionDispatch::IntegrationTest
     assert_dom "#" + dom_id(scheduled), count: 1
     assert_dom "#total-transactions", count: 1, text: "2"
     assert_dom "#scheduled-transactions-count", count: 1, text: "including 1 scheduled"
+  end
+
+  # The list joins the two sides of a transfer into one row, so its pages must
+  # not have them on two sides of a page break.
+  test "a transfer takes one row of a page" do
+    family = families(:empty)
+    sign_in users(:empty)
+    from_account, to_account = Array.new(2) do |i|
+      family.accounts.create!(name: "Test #{i}", balance: 0, currency: "USD", accountable: Depository.new)
+    end
+
+    singles = Array.new(9) { |i| create_transaction(account: from_account, date: Date.current - i.days) }
+    transfer = create_transfer(from_account: from_account, to_account: to_account, amount: 50, date: 9.days.ago.to_date)
+
+    get transactions_url(per_page: 10)
+
+    assert_equal [ *singles, transfer.outflow_transaction.entry ].map(&:id).to_set, rendered_entry_ids.to_set
+    assert_dom "#total-transactions", count: 1, text: "10"
+    assert_select "a[href*='page=2']", count: 0
   end
 
   test "can update notes on split child transaction" do
