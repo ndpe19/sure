@@ -104,14 +104,4 @@ class Transaction::ReviewableTest < ActiveSupport::TestCase
     assert_equal 1, changed
     assert sides.none? { |side| side.reload.needs_review? }
   end
-
-  test "listed_row_count takes a transfer with both sides in the relation as one" do
-    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 250)
-    single = create_transaction.transaction
-    both_sides = [ transfer.outflow_transaction_id, transfer.inflow_transaction_id ]
-
-    assert_equal 1, Transaction.where(id: both_sides).listed_row_count
-    assert_equal 2, Transaction.where(id: [ *both_sides, single.id ]).listed_row_count
-    assert_equal 2, Transaction.where(id: [ transfer.outflow_transaction_id, single.id ]).listed_row_count
-  end
 end

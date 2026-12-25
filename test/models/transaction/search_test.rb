@@ -394,6 +394,24 @@ class Transaction::SearchTest < ActiveSupport::TestCase
     assert_equal Money.new(100, "USD"), totals.expense_money
   end
 
+  # A match does not touch the entries of its two sides, so nothing in the
+  # cache key changes when it is made or rejected.
+  test "the scheduled count follows a transfer match made after the totals were cached" do
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+    outflow = create_transaction(account: @checking_account, amount: 100, date: 3.days.from_now.to_date)
+    inflow = create_transaction(account: @credit_card_account, amount: -100, date: 3.days.from_now.to_date)
+
+    assert_equal 2, Transaction::Search.new(@family).totals.excluded_scheduled_count
+
+    transfer = Transfer.create!(outflow_transaction: outflow.transaction, inflow_transaction: inflow.transaction)
+
+    assert_equal 1, Transaction::Search.new(@family.reload).totals.excluded_scheduled_count
+
+    transfer.reject!
+
+    assert_equal 2, Transaction::Search.new(@family.reload).totals.excluded_scheduled_count
+  end
+
   test "totals includes scheduled transactions when an explicit end_date filter is set" do
     create_transaction(account: @checking_account, amount: 100, kind: "standard", date: Date.current)
     create_transaction(account: @checking_account, amount: 5000, kind: "standard", date: 3.days.from_now.to_date)

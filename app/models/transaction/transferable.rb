@@ -15,6 +15,17 @@ module Transaction::Transferable
     # We keep track of rejected transfers to avoid auto-matching them again
     has_one :rejected_transfer_as_inflow, class_name: "RejectedTransfer", foreign_key: "inflow_transaction_id", dependent: :destroy
     has_one :rejected_transfer_as_outflow, class_name: "RejectedTransfer", foreign_key: "outflow_transaction_id", dependent: :destroy
+
+    # Leaves out the inflow side of a transfer whose outflow side is in the
+    # relation too: the lists show such a transfer as one row, that of its
+    # outflow side (EntriesHelper#dedupe_transfer_entries). With EXISTS, a page
+    # checks only its own rows; NOT IN would read the whole relation first.
+    scope :one_row_per_transfer, -> {
+      joined_into_outflow = Transfer.where(Transfer.arel_table[:inflow_transaction_id].eq(arel_table[:id]))
+                                    .where(outflow_transaction_id: select(:id))
+
+      where.not(joined_into_outflow.arel.exists)
+    }
   end
 
   def transfer

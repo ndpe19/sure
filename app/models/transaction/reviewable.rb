@@ -32,13 +32,7 @@ module Transaction::Reviewable
         covered.find_each.select { |reviewable| reviewable.mark_review_status!(status) }.map(&:id)
       end
 
-      unscoped.where(id: changed_ids).listed_row_count
-    end
-
-    # How many rows a list of the relation has: a transfer with both sides in
-    # it is one row (EntriesHelper#dedupe_transfer_entries).
-    def listed_row_count
-      count - Transfer.where(inflow_transaction_id: select(:id), outflow_transaction_id: select(:id)).count
+      unscoped.where(id: changed_ids).one_row_per_transfer.count
     end
   end
 

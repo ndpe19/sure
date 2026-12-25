@@ -49,6 +49,24 @@ class MerchantsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Private Netflix", response.body
   end
 
+  test "the total takes a transfer as the one row that the list shows" do
+    transfer = create_transfer(from_account: accounts(:depository), to_account: accounts(:credit_card), amount: 50)
+    [ transfer.outflow_transaction, transfer.inflow_transaction ].each { |side| side.update!(merchant: @merchant) }
+
+    get merchant_url(@merchant)
+
+    assert_total_counts_rows 1
+  end
+
+  test "the total counts a scheduled transaction that the list shows" do
+    create_transaction(account: accounts(:depository), name: "Netflix", merchant: @merchant)
+    create_transaction(account: accounts(:depository), name: "Netflix next month", merchant: @merchant, date: 1.month.from_now.to_date)
+
+    get merchant_url(@merchant)
+
+    assert_total_counts_rows 2
+  end
+
   test "averages spending over purchases only" do
     create_transaction(account: accounts(:depository), name: "Netflix plan", merchant: @merchant, amount: 100)
     create_transaction(account: accounts(:depository), name: "Netflix refund", merchant: @merchant, amount: -100)
@@ -158,4 +176,12 @@ class MerchantsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  private
+    def assert_total_counts_rows(rows)
+      assert_equal rows, css_select("turbo-frame[id^='entry_']").size
+      assert_select "dt", text: "Total transactions" do |dt|
+        assert_equal rows.to_s, dt.first.next_element.text.strip
+      end
+    end
 end
