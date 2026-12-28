@@ -51,20 +51,27 @@ pt-BR:
         amount: Valor
         edit: Editar
         title: Categorias
-      on_track_categories:
-        short_title: Dentro do orçamento
-        title: Dentro do orçamento
-      over_budget_categories:
-        short_title: Acima do orçamento
-        title: Acima do orçamento
       filter:
         all: Todas
         aria_label: Filtrar categorias do orçamento
-        on_track: Dentro do orçamento
         over_budget: Acima do orçamento
       tabs:
         actual: Real
         budgeted: Orçado
+      columns:
+        actual: "Real"
+        budget: "Orçamento"
+        remaining: "Restante"
+      from_last_month: "+%{amount} do mês passado"
+      over_count:
+        one: "%{count} acima"
+        other: "%{count} acima"
+      sections:
+        fixed: "Fixas"
+        flexible: "Flexíveis"
+      unused_categories:
+        one: "Mostrar %{count} categoria sem uso"
+        other: "Mostrar %{count} categorias sem uso"
     copy_previous_prompt:
       title: "Defina seu orçamento"
       description: "Você pode copiar seu orçamento de %{source_name} ou começar do zero."
@@ -84,8 +91,6 @@ pt-BR:
       left_to_allocate: a distribuir
       over_set: "> 100% definido"
       percent_set: "%{percent} definido"
-    budget_category:
-      rolled_over: +%{amount} acumulado
     budget_category_form:
       monthly_average: "%{amount}/mês em média"
       rollover_label: Acumular saldo

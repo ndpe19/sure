@@ -51,20 +51,27 @@ es:
         amount: Importe
         edit: Editar
         title: Categorías
-      on_track_categories:
-        short_title: En camino
-        title: En camino
-      over_budget_categories:
-        short_title: Sobre presupuesto
-        title: Sobre presupuesto
       filter:
         all: Todas
         aria_label: Filtrar categorías del presupuesto
-        on_track: En camino
         over_budget: Sobre presupuesto
       tabs:
         actual: Real
         budgeted: Presupuestado
+      columns:
+        actual: "Real"
+        budget: "Presupuesto"
+        remaining: "Restante"
+      from_last_month: "+%{amount} del mes pasado"
+      over_count:
+        one: "%{count} excedida"
+        other: "%{count} excedidas"
+      sections:
+        fixed: "Fijos"
+        flexible: "Flexibles"
+      unused_categories:
+        one: "Mostrar %{count} categoría sin uso"
+        other: "Mostrar %{count} categorías sin uso"
     copy_previous_prompt:
       title: Configura tu presupuesto
       description: Puedes copiar tu presupuesto de %{source_name} o empezar de cero.
@@ -84,8 +91,6 @@ es:
       left_to_allocate: por asignar
       over_set: '> 100 % asignado'
       percent_set: '%{percent} asignado'
-    budget_category:
-      rolled_over: "+%{amount} traspasados"
     budget_category_form:
       monthly_average: '%{amount}/mes de media'
       rollover_label: Traspaso

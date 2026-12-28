@@ -10,8 +10,6 @@ fr:
     bills_reserved_unconvertible:
       one: 1 facture n'est pas réservée, aucun taux de change disponible
       other: "%{count} factures ne sont pas réservées, aucun taux de change disponible"
-    budget_category:
-      rolled_over: "+%{amount} de report"
     budget_category_form:
       monthly_average: "%{amount}/mois en moyenne"
       rollover_label: Report
@@ -123,14 +121,21 @@ fr:
       filter:
         all: Tous
         aria_label: Filtrer les catégories de budget
-        on_track: Dans les clous
         over_budget: Budget dépassé
-      on_track_categories:
-        short_title: Dans les clous
-        title: Dans les clous
-      over_budget_categories:
-        short_title: Dépassement
-        title: Budget dépassé
       tabs:
         actual: Réel
         budgeted: Budgété
+      columns:
+        actual: "Réel"
+        budget: "Budget"
+        remaining: "Restant"
+      from_last_month: "+%{amount} du mois dernier"
+      over_count:
+        one: "%{count} dépassée"
+        other: "%{count} dépassées"
+      sections:
+        fixed: "Fixes"
+        flexible: "Variables"
+      unused_categories:
+        one: "Afficher %{count} catégorie inutilisée"
+        other: "Afficher %{count} catégories inutilisées"

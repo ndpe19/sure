@@ -26,6 +26,8 @@ zh-CN:
       icon: 图标
       auto_adjust: 自动调整。
       poor_contrast: 对比度较差，请选择更深的颜色或
+      fixed_expense_hint: "在预算页面顶部的“固定”部分显示此分类。"
+      fixed_expense_label: "固定支出"
     destroy_all:
       success: 所有分类已删除
     index:

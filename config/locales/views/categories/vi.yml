@@ -22,6 +22,8 @@ vi:
       icon: Biểu tượng
       auto_adjust: tự động điều chỉnh.
       poor_contrast: "Độ tương phản kém, chọn màu tối hơn hoặc"
+      fixed_expense_hint: "Hiển thị danh mục này trong phần Cố định ở đầu trang ngân sách."
+      fixed_expense_label: "Chi phí cố định"
     destroy_all:
       success: Đã xóa tất cả danh mục
     index:

@@ -1,28 +1,36 @@
-<%# locals: (group:, parent_visible:, over_budget_mode: false) %>
+<%# locals: (budget:, group:) %>
+<% filter_data = group.over_budget? ? {} : { budget_filter_target: "onTrack" } %>
+<% has_children = group.lines.any? || group.unused_lines.any? %>
 
-<% if parent_visible %>
-  <div class="py-2">
-    <%= render "budget_categories/budget_category",
-      budget_category: group.budget_category,
-      show_budget_meta: (over_budget_mode ? group.budget_category.over_budget_with_budget? : true) %>
-  </div>
-<% end %>
+<% if has_children %>
+  <%= render DS::Disclosure.new(variant: :card, open: true, data: filter_data) do |disclosure| %>
+    <% disclosure.with_summary_content do %>
+      <%= render "budgets/category_parent", budget: budget, group: group, collapsible: true %>
+    <% end %>
 
-<% group.budget_subcategories.each do |budget_subcategory| %>
-  <% if parent_visible %>
-    <div class="py-2 w-full flex items-start">
-      <div class="ml-8 pt-4 flex items-center justify-center text-subdued">
-        <%= icon "corner-down-right" %>
-      </div>
-      <%= render "budget_categories/budget_category",
-        budget_category: budget_subcategory,
-        show_budget_meta: (over_budget_mode ? budget_subcategory.over_budget_with_budget? : true) %>
+    <div class="@xl/budget:pl-7">
+      <% group.lines.each do |line| %>
+        <%= render "budgets/category_line", budget: budget, line: line %>
+      <% end %>
+
+      <% if group.unused_lines.any? %>
+        <%= render DS::Disclosure.new(variant: :inline, class: "pt-3") do |unused| %>
+          <% unused.with_summary_content do %>
+            <span class="inline-flex items-center gap-1 text-xs text-secondary">
+              <%= disclosure_chevron %>
+              <%= t("budgets.show.unused_categories", count: group.unused_lines.size) %>
+            </span>
+          <% end %>
+
+          <% group.unused_lines.each do |line| %>
+            <%= render "budgets/category_line", budget: budget, line: line %>
+          <% end %>
+        <% end %>
+      <% end %>
     </div>
-  <% else %>
-    <div class="py-2">
-      <%= render "budget_categories/budget_category",
-        budget_category: budget_subcategory,
-        show_budget_meta: (over_budget_mode ? budget_subcategory.over_budget_with_budget? : true) %>
-    </div>
+  <% end %>
+<% else %>
+  <%= tag.div class: "bg-container shadow-border-xs rounded-xl p-4", data: filter_data do %>
+    <%= render "budgets/category_parent", budget: budget, group: group, collapsible: false %>
   <% end %>
 <% end %>

@@ -86,39 +86,60 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     get budget_url(Budget.date_to_param(Date.current))
 
     assert_response :success
-    assert_select "a[href=?]", budget_budget_category_path(budget, parent_budget_category), text: /Over by:\s*\$91\.90/
-    assert_select "a[href=?]", budget_budget_category_path(budget, shared_budget_category), count: 0
+    parent_group = group_with(budget, parent_budget_category)
+    assert_select parent_group, "> summary", text: /-\$92/
+    assert_select parent_group, "> summary .bg-destructive", count: 1
+    # The shared child has no spending, so it waits behind "Show 1 unused category".
+    assert_select parent_group, "details a[href=?]", budget_budget_category_path(budget, shared_budget_category), count: 1
+    assert_select parent_group, "details summary", text: "Show 1 unused category"
   end
 
-  # The pill, the bar and the remaining figure all read near_limit?, so a line
-  # filled by bills paid early stays green on every one of them.
-  test "show keeps a line filled by bills out of the near-limit state" do
-    budget_category = gym_line
+  test "show keeps an over-budget subcategory inside its on-track parent" do
+    budget = budgets(:one)
+    parent = add_budget_line(budget, "Food presentation", budgeted: 300)
+    child = add_budget_line(budget, "Dining presentation", budgeted: 50, parent: parent.category)
+    create_transaction(category: child.category, amount: 80, date: Date.current)
 
     get budget_url(Budget.date_to_param(Date.current))
 
     assert_response :success
-    assert_select "a[href=?]", budget_budget_category_path(budget_category.budget, budget_category) do
-      assert_select "*", text: I18n.t("reports.budget_performance.status.good")
-      assert_select ".bg-warning, .text-yellow-500", count: 0
-    end
+    group = group_with(budget, parent)
+    assert_select group, "> summary", text: /1 over/
+    assert_select group, "> summary .bg-success", count: 1
+    assert_select group, "a[href=?]", budget_budget_category_path(budget, child), text: /-\$30/
+    assert_nil group["data-budget-filter-target"], "the over-budget filter keeps the whole group"
   end
 
-  test "show marks a line near its limit by spending outside bills" do
-    budget_category = gym_line
-    create_transaction(category: budget_category.category, amount: 9, date: Date.current)
+  test "show lists categories marked as fixed in their own section on top" do
+    budget = budgets(:one)
+    fixed = add_budget_line(budget, "Housing presentation", budgeted: 300, fixed_expense: true)
+    flexible = add_budget_line(budget, "Fun presentation", budgeted: 500)
 
     get budget_url(Budget.date_to_param(Date.current))
 
     assert_response :success
-    assert_select "a[href=?]", budget_budget_category_path(budget_category.budget, budget_category) do
-      assert_select "*", text: I18n.t("reports.budget_performance.status.warning")
-      assert_select ".bg-warning", count: 1
-      assert_select ".text-yellow-500", count: 1
+    sections = css_select("section").select { |section| section.at_css("h3") }
+    assert_equal %w[Fixed Flexible], sections.map { |section| section.at_css("h3").text.strip }
+    assert_select sections.first, "a[href=?]", budget_budget_category_path(budget, fixed), count: 1
+    assert_select sections.last, "a[href=?]", budget_budget_category_path(budget, flexible), count: 1
+  end
+
+  test "show lists every category with its usual spending when the month has no budget" do
+    budget = budgets(:one)
+    parent = add_budget_line(budget, "Unplanned presentation")
+    child = add_budget_line(budget, "Unplanned child presentation", parent: parent.category)
+    budget.update!(budgeted_spending: nil)
+
+    get budget_url(Budget.date_to_param(Date.current))
+
+    assert_response :success
+    assert_select "[data-controller='budget-filter']", count: 0
+    [ parent, child ].each do |line|
+      assert_select "a[href=?]", budget_budget_category_path(budget, line), text: /avg/
     end
   end
 
-  test "show displays ring-fenced child carry on the parent card" do
+  test "show counts a child's carry in the parent's remainder and names it on the child" do
     budget = budgets(:one)
     parent_category = budget.family.categories.create!(name: "Parent rollover card", color: "#4da568")
     child_category = budget.family.categories.create!(name: "Child rollover card", parent: parent_category)
@@ -138,15 +159,16 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     parent_budget_category = budget.budget_categories.create!(
       category: parent_category, budgeted_spending: 100, currency: "USD"
     )
-    budget.budget_categories.create!(
+    child_budget_category = budget.budget_categories.create!(
       category: child_category, budgeted_spending: 100, currency: "USD", rollover_enabled: true
     )
 
     get budget_url(Budget.date_to_param(Date.current))
 
     assert_response :success
-    assert_select "a[href=?]", budget_budget_category_path(budget, parent_budget_category),
-                  text: /\+\$20\.00 rolled over/
+    assert_select group_with(budget, parent_budget_category), "> summary", text: /\$120/
+    assert_select "a[href=?]", budget_budget_category_path(budget, child_budget_category),
+                  text: /\+\$20 from last month/
   end
 
   test "breadcrumbs include the Plan hub for preview users" do
@@ -201,12 +223,15 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-    # A 100 line whose 90 bill was paid today: 90% spent, none of it outside bills.
-    def gym_line
-      budget = budgets(:one)
-      category = budget.family.categories.create!(name: "Gym line presentation", color: "#4da568")
-      pay_bill(create_bill(category: category, amount: 90, name: "Gym"), date: Date.current)
-      budget.budget_categories.create!(category: category, budgeted_spending: 100, currency: "USD")
+    def add_budget_line(budget, name, budgeted: 0, **attributes)
+      category = budget.family.categories.create!(name: name, color: "#4da568", **attributes)
+      budget.budget_categories.create!(category: category, budgeted_spending: budgeted, currency: "USD")
+    end
+
+    # The card of a parent line: its summary holds the parent, its body the children.
+    def group_with(budget, budget_category)
+      path = budget_budget_category_path(budget, budget_category)
+      css_select("details").find { |details| details.at_css("> summary a[href='#{path}']") }
     end
 end
 

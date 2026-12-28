@@ -51,20 +51,27 @@ nb:
         amount: Beløp
         edit: Rediger
         title: Kategorier
-      on_track_categories:
-        short_title: I rute
-        title: I rute
-      over_budget_categories:
-        short_title: Over budsjett
-        title: Over budsjett
       filter:
         all: Alle
         aria_label: Filtrer budsjettkategorier
-        on_track: I rute
         over_budget: Over budsjett
       tabs:
         actual: Faktisk
         budgeted: Budsjettert
+      columns:
+        actual: "Faktisk"
+        budget: "Budsjett"
+        remaining: "Gjenstår"
+      from_last_month: "+%{amount} fra forrige måned"
+      over_count:
+        one: "%{count} over"
+        other: "%{count} over"
+      sections:
+        fixed: "Faste"
+        flexible: "Fleksible"
+      unused_categories:
+        one: "Vis %{count} ubrukt kategori"
+        other: "Vis %{count} ubrukte kategorier"
     copy_previous_prompt:
       title: Sett opp budsjettet ditt
       description: Du kan kopiere budsjettet fra %{source_name} eller starte på nytt.
@@ -84,8 +91,6 @@ nb:
       left_to_allocate: igjen å fordele
       over_set: '> 100 % fordelt'
       percent_set: '%{percent} fordelt'
-    budget_category:
-      rolled_over: +%{amount} overført
     budget_category_form:
       monthly_average: '%{amount}/mnd snitt'
       rollover_label: Overfør ubrukt

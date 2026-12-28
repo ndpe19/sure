@@ -40,20 +40,27 @@ it:
         amount: Importo
         edit: Modifica
         title: Categorie
-      on_track_categories:
-        short_title: In regola
-        title: In regola
-      over_budget_categories:
-        short_title: Oltre il budget
-        title: Oltre il budget
       filter:
         all: Tutti
         aria_label: Filtra categorie budget
-        on_track: In regola
         over_budget: Oltre il budget
       tabs:
         actual: Effettivo
         budgeted: Pianificato
+      columns:
+        actual: "Effettivo"
+        budget: "Budget"
+        remaining: "Rimanente"
+      from_last_month: "+%{amount} dal mese scorso"
+      over_count:
+        one: "%{count} oltre"
+        other: "%{count} oltre"
+      sections:
+        fixed: "Fisse"
+        flexible: "Flessibili"
+      unused_categories:
+        one: "Mostra %{count} categoria non usata"
+        other: "Mostra %{count} categorie non usate"
     copy_previous_prompt:
       title: "Configura il tuo budget"
       description: "Puoi copiare il budget da %{source_name} o ricominciare da zero."

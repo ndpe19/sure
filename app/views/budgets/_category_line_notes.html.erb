@@ -1,0 +1,14 @@
+<%# locals: (line:, currency:, spent: true) %>
+<%# Small text beside the name. A narrow list has no Actual column, so there the
+    spending is named here instead. The note on the carry never wraps: it is the
+    last line of a narrow row, below the figures, and may run past the name. %>
+<% if spent %>
+  <span class="@xl/budget:hidden text-xs font-normal text-secondary privacy-sensitive">
+    <%= t("budgets.budgeted_summary.spent", amount: format_budget_figure(line.actual_spending, currency)) %>
+  </span>
+<% end %>
+<% if line.rolled_over.positive? %>
+  <span class="shrink-0 text-xs font-normal text-secondary whitespace-nowrap privacy-sensitive">
+    <%= t("budgets.show.from_last_month", amount: format_budget_figure(line.rolled_over, currency)) %>
+  </span>
+<% end %>

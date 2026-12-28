@@ -26,6 +26,8 @@ en:
       icon: Icon
       auto_adjust: auto-adjust.
       poor_contrast: "Poor contrast, choose a darker color or"
+      fixed_expense_hint: "Show this category in the Fixed section at the top of the budget page."
+      fixed_expense_label: "Fixed expense"
     destroy_all:
       success: All categories deleted
     index:

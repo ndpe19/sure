@@ -2953,6 +2953,18 @@ class Family::DataImporterTest < ActiveSupport::TestCase
     assert budget_category.rollover_enabled?
   end
 
+  test "imports the fixed mark and keeps the stored one when an older export omits it" do
+    category = @family.categories.create!(name: "Rent", color: "#00FF00", fixed_expense: true)
+
+    Family::DataImporter.new(@family, build_ndjson([
+      { type: "Category", data: { id: "cat-rent", name: "Rent", color: "#00FF00" } },
+      { type: "Category", data: { id: "cat-utilities", name: "Utilities", color: "#00FF00", fixed_expense: true } }
+    ])).import!
+
+    assert category.reload.fixed_expense?
+    assert @family.categories.find_by!(name: "Utilities").fixed_expense?
+  end
+
   test "imports a budget_category with only its required fields" do
     ndjson = build_ndjson([
       { type: "Category", data: { id: "cat-groceries", name: "Groceries", color: "#00FF00", classification: "expense" } },

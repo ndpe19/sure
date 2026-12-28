@@ -24,6 +24,8 @@ fr:
       placeholder: Nom de la catégorie
       poor_contrast: Mauvais contraste, choisissez une couleur plus foncée ou
       unassigned: "(non attribué)"
+      fixed_expense_hint: "Affiche cette catégorie dans la section Fixes, en haut de la page du budget."
+      fixed_expense_label: "Dépense fixe"
     index:
       bootstrap: Utiliser les valeurs par défaut (recommandé)
       categories: Catégories

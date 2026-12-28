@@ -614,6 +614,8 @@ class Family::DataImporter
           classification_unused: data["classification_unused"] || data["classification"] || "expense",
           lucide_icon: data["lucide_icon"] || "shapes"
         )
+        # An export from before the mark existed says nothing about it.
+        category.fixed_expense = data["fixed_expense"] unless data["fixed_expense"].nil?
         category.save!
         map_source!(:categories, old_id, category)
         increment_summary("Category", created ? :created : :updated)

@@ -26,6 +26,8 @@ es:
       icon: Icono
       auto_adjust: ajustar automáticamente.
       poor_contrast: Contraste insuficiente, elige un color más oscuro o
+      fixed_expense_hint: "Muestra esta categoría en la sección Fijos, en la parte superior de la página del presupuesto."
+      fixed_expense_label: "Gasto fijo"
     destroy_all:
       success: Todas las categorías eliminadas
     index:

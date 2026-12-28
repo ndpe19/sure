@@ -14,14 +14,13 @@ class BudgetRolloverLocalizationTest < ActionDispatch::IntegrationTest
   test "German rollover translations exist without fallback and preserve the amount" do
     I18n.with_locale(:de) do
       {
-        "budget_category.rolled_over" => "+25,00 € übertragen",
-        "budget_category_form.rollover_label" => "Übertrag",
-        "budget_category_form.rollover_title" => "Nicht ausgegebenes Geld dieser Kategorie in den nächsten Monat übertragen",
-        "show.rolled_over" => "Übertragen"
+        "budgets.show.from_last_month" => "+25,00 € aus dem Vormonat",
+        "budget_categories.budget_category_form.rollover_label" => "Übertrag",
+        "budget_categories.budget_category_form.rollover_title" => "Nicht ausgegebenes Geld dieser Kategorie in den nächsten Monat übertragen",
+        "budget_categories.show.rolled_over" => "Übertragen"
       }.each do |key, expected|
-        full_key = "budget_categories.#{key}"
-        assert I18n.exists?(full_key, :de, fallback: false)
-        assert_equal expected, I18n.t(full_key, amount: "25,00 €")
+        assert I18n.exists?(key, :de, fallback: false)
+        assert_equal expected, I18n.t(key, amount: "25,00 €")
       end
     end
   end
@@ -53,7 +52,7 @@ class BudgetRolloverLocalizationTest < ActionDispatch::IntegrationTest
     get budget_url(Budget.date_to_param(Date.current))
 
     assert_response :success
-    assert_select "a[href=?]", budget_budget_category_path(@budget, @budget_category), text: /\+.*25.*übertragen/
+    assert_select "a[href=?] ~ span", budget_budget_category_path(@budget, @budget_category), text: /\+.*25.*aus dem Vormonat/
   end
 
   test "English category form preserves rollover copy" do

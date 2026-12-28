@@ -51,20 +51,27 @@ zh-TW:
         amount: 金額
         edit: 編輯
         title: 分類
-      on_track_categories:
-        short_title: 正常
-        title: 正常
-      over_budget_categories:
-        short_title: 超預算
-        title: 超預算
       filter:
         all: 全部
         aria_label: 篩選預算分類
-        on_track: 正常
         over_budget: 超預算
       tabs:
         actual: 實際
         budgeted: 預算
+      columns:
+        actual: "實際"
+        budget: "預算"
+        remaining: "剩餘"
+      from_last_month: "+%{amount} 來自上月"
+      over_count:
+        one: "%{count} 項超支"
+        other: "%{count} 項超支"
+      sections:
+        fixed: "固定"
+        flexible: "彈性"
+      unused_categories:
+        one: "顯示 %{count} 個未使用的分類"
+        other: "顯示 %{count} 個未使用的分類"
     copy_previous_prompt:
       title: 設定您的預算
       description: 您可以從 %{source_name} 複製預算，或是從頭開始。
@@ -84,8 +91,6 @@ zh-TW:
       left_to_allocate: 尚待分配
       over_set: 已設定 > 100%
       percent_set: 已設定 %{percent}
-    budget_category:
-      rolled_over: +%{amount} 已結轉
     budget_category_form:
       monthly_average: 平均每月 %{amount}
       rollover_label: 結轉

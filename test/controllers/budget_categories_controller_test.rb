@@ -94,6 +94,32 @@ class BudgetCategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "dt", text: "Mar 2026 spending"
   end
 
+  # The status reads near_limit?, so a line filled by bills paid early stays green.
+  test "show warns near the limit only for spending outside bills" do
+    gym = @family.categories.create!(name: "Gym drawer test", color: "#4da568")
+    pay_bill(create_bill(category: gym, amount: 90, name: "Gym"), date: Date.current)
+    gym_line = @budget.budget_categories.create!(category: gym, budgeted_spending: 100, currency: "USD")
+
+    get budget_budget_category_path(@budget, gym_line)
+    assert_select "dd.text-warning", count: 0
+
+    create_transaction(category: gym, amount: 9, date: Date.current)
+
+    get budget_budget_category_path(@budget, gym_line)
+    assert_select "dd.text-warning", text: /\$1\.00/, count: 1
+  end
+
+  test "show tells how much the bills still reserve and what is left per day" do
+    bill = create_bill(category: @electric_category, amount: 40, name: "Power")
+    bill.recurring_occurrences.create!(family: @family, original_due_on: @budget.end_date, due_on: @budget.end_date, expected_amount: 40, currency: "USD")
+
+    get budget_budget_category_path(@budget, @electric_budget_category)
+
+    assert_response :success
+    assert_select "p", text: "$40.00 reserved by bills"
+    assert_select "p", text: /suggested per day/
+  end
+
   test "updating a subcategory adjusts the parent budget by the same delta" do
     assert_changes -> { @parent_budget_category.reload.budgeted_spending.to_f }, from: 500.0, to: 550.0 do
       patch budget_budget_category_path(@budget, @electric_budget_category),

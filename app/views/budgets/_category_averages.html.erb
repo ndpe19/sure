@@ -1,0 +1,21 @@
+<%# locals: (overview:) %>
+<%# A month without a budget has nothing to measure against, so its list shows
+    the usual spending of each category beside what is spent so far. %>
+<% groups = overview.groups.any? ? [ *overview.groups, overview.uncategorized_group ] : [] %>
+
+<div class="bg-container-inset rounded-xl p-1">
+  <div class="flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-secondary uppercase">
+    <p><%= t("budgets.show.categories.title") %></p>
+    <p class="ml-auto"><%= t("budgets.show.categories.amount") %></p>
+  </div>
+
+  <div class="bg-container py-1 shadow-border-xs rounded-md">
+    <% groups.each_with_index do |group, index| %>
+      <%= render "shared/ruler" unless index.zero? %>
+      <%= render "budgets/category_average", budget_category: group.budget_category, nested: false %>
+      <% [ *group.lines, *group.unused_lines ].each do |line| %>
+        <%= render "budgets/category_average", budget_category: line.budget_category, nested: true %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

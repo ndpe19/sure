@@ -16,6 +16,7 @@ export default class extends Controller {
     "selection",
     "colorPickerRadioBtn",
     "popup",
+    "rootOnly",
   ];
 
   static values = {
@@ -170,6 +171,11 @@ export default class extends Controller {
     const display =
       typeof parent === "string" && parent !== "" ? "none" : "flex";
     this.selectionTarget.style.display = display;
+
+    // Settings that only a category without a parent has.
+    for (const element of this.rootOnlyTargets) {
+      element.hidden = display === "none";
+    }
   }
 
   backgroundColor([r, g, b, a], percentage) {

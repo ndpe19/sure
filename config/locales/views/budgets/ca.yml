@@ -42,8 +42,6 @@ ca:
     bills_reserved_unconvertible:
       one: '%{count} factura no està reservada, no hi ha tipus de canvi disponible'
       other: '%{count} factures no estan reservades, no hi ha tipus de canvi disponible'
-    budget_category:
-      rolled_over: +%{amount} traspassat
     move:
       button_title: Mou diners des d'aquesta categoria
       cancel: Cancel·la
@@ -116,18 +114,25 @@ ca:
         title: Categories
       filter:
         all: Totes
-        on_track: Sota control
         over_budget: Pressupost superat
         aria_label: Filtra les categories del pressupost
-      on_track_categories:
-        short_title: Sota control
-        title: Sota control
-      over_budget_categories:
-        short_title: Pressupost superat
-        title: Pressupost superat
       tabs:
         actual: Real
         budgeted: Pressupostat
+      columns:
+        actual: "Real"
+        budget: "Pressupost"
+        remaining: "Restant"
+      from_last_month: "+%{amount} del mes passat"
+      over_count:
+        one: "%{count} superada"
+        other: "%{count} superades"
+      sections:
+        fixed: "Fixes"
+        flexible: "Flexibles"
+      unused_categories:
+        one: "Mostra %{count} categoria sense ús"
+        other: "Mostra %{count} categories sense ús"
     switcher:
       aria_label: Canvia de pressupost
       household: Llar

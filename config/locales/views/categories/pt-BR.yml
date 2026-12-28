@@ -26,6 +26,8 @@ pt-BR:
       icon: Ícone
       auto_adjust: ajustar automaticamente.
       poor_contrast: Contraste insuficiente. Escolha uma cor mais escura ou
+      fixed_expense_hint: "Mostra esta categoria na seção Fixas, no topo da página do orçamento."
+      fixed_expense_label: "Despesa fixa"
     destroy_all:
       success: Todas as categorias foram excluídas
     index:

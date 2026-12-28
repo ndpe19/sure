@@ -26,6 +26,8 @@ nl:
       icon: "Pictogram"
       auto_adjust: "automatisch aanpassen."
       poor_contrast: "Slecht contrast, kies een donkerdere kleur of"
+      fixed_expense_hint: "Toon deze categorie in het onderdeel Vast bovenaan de budgetpagina."
+      fixed_expense_label: "Vaste uitgave"
     destroy_all:
       success: "Alle categorieën verwijderd"
     index:

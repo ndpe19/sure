@@ -14,6 +14,8 @@ ro:
       edit: Editează categoria
     form:
       placeholder: Nume categorie
+      fixed_expense_hint: "Afișează această categorie în secțiunea de cheltuieli fixe, în partea de sus a paginii bugetului."
+      fixed_expense_label: "Cheltuială fixă"
     index:
       bootstrap: Folosește valorile implicite (recomandat)
       categories: Categorii

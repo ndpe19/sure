@@ -1,0 +1,21 @@
+<%# locals: (budgeted: nil, actual: nil, remaining: nil, labelled: true) %>
+<%# The one column grid of the category list. The header, the section totals and
+    every row render through it, so the figures stay aligned. `labelled` names
+    each figure for screen readers; the header row holds the names themselves. %>
+<div class="flex items-center gap-2 @xl/budget:gap-4">
+  <div class="flex-1 min-w-0 min-h-7 flex items-center gap-2 @xl/budget:gap-3">
+    <%= yield %>
+  </div>
+  <div class="w-16 @xl/budget:w-24 shrink-0 text-right tabular-nums whitespace-nowrap">
+    <% if labelled && budgeted %><span class="sr-only"><%= t("budgets.show.columns.budget") %></span><% end %>
+    <%= budgeted %>
+  </div>
+  <div class="hidden @xl/budget:block w-24 shrink-0 text-right tabular-nums whitespace-nowrap">
+    <% if labelled && actual %><span class="sr-only"><%= t("budgets.show.columns.actual") %></span><% end %>
+    <%= actual %>
+  </div>
+  <div class="w-20 @xl/budget:w-24 shrink-0 text-right tabular-nums whitespace-nowrap">
+    <% if labelled && remaining %><span class="sr-only"><%= t("budgets.show.columns.remaining") %></span><% end %>
+    <%= remaining %>
+  </div>
+</div>

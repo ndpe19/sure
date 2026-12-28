@@ -24,6 +24,8 @@ ca:
       auto_adjust: ajusta'l automàticament.
       poor_contrast: Contrast insuficient; tria un color més fosc o
       unassigned: "(sense assignar)"
+      fixed_expense_hint: "Mostra aquesta categoria a la secció Fixes, a la part superior de la pàgina del pressupost."
+      fixed_expense_label: "Despesa fixa"
     index:
       bootstrap: Utilitza les predeterminades (recomanat)
       categories: Categories

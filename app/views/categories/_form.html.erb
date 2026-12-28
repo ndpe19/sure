@@ -65,6 +65,12 @@
           <%= f.select :parent_id, categories.pluck(:name, :id), { include_blank: t(".unassigned"), label: t(".parent_category_label") }, disabled: category.parent?, data: { action: "change->color-icon-picker#handleParentChange" } %>
         <% end %>
       </div>
+
+      <%= tag.div data: { color_icon_picker_target: "rootOnly" }, hidden: category.subcategory? do %>
+        <%= render DS::SettingRow.new(label: t(".fixed_expense_label"), hint: t(".fixed_expense_hint")) do |row| %>
+          <%= f.toggle :fixed_expense, "aria-labelledby": row.label_id, "aria-describedby": row.hint_id %>
+        <% end %>
+      <% end %>
     </section>
 
     <section>
