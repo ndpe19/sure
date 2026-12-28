@@ -279,4 +279,48 @@ class SimplefinEntry::ProcessorTest < ActiveSupport::TestCase
     sf = entry.transaction.extra.fetch("simplefin")
     assert_equal false, sf["pending"], "expected a non-numeric posted value to not be inferred as pending"
   end
+
+  test "dates a purchase on a linked credit card by transaction date when SimpleFIN sends no account type" do
+    link_card_without_type
+
+    SimplefinEntry::Processor.new(card_purchase, simplefin_account: @simplefin_account).process
+
+    entry = accounts(:credit_card).entries.find_by!(external_id: "simplefin_tx_card", source: "simplefin")
+    assert_equal Date.new(2026, 12, 1), entry.date
+  end
+
+  test "dates a transaction on a linked bank account by posted date when SimpleFIN sends no account type" do
+    @simplefin_account.update!(account_type: "unknown")
+
+    SimplefinEntry::Processor.new(card_purchase, simplefin_account: @simplefin_account).process
+
+    entry = @account.entries.find_by!(external_id: "simplefin_tx_card", source: "simplefin")
+    assert_equal Date.new(2026, 12, 2), entry.date
+  end
+
+  test "claims an imported credit card purchase dated by transaction date instead of duplicating it" do
+    link_card_without_type
+    card = accounts(:credit_card)
+    imported = card.entries.create!(
+      name: "Coffee", date: Date.new(2026, 12, 1), amount: 4.5, currency: "USD",
+      import_locked: true, entryable: Transaction.new
+    )
+
+    assert_no_difference "card.entries.count" do
+      SimplefinEntry::Processor.new(card_purchase, simplefin_account: @simplefin_account).process
+    end
+
+    assert_equal "simplefin_tx_card", imported.reload.external_id
+    assert_equal Date.new(2026, 12, 1), imported.date
+  end
+
+  private
+    def link_card_without_type
+      @simplefin_account.update!(account_type: "unknown", account: accounts(:credit_card))
+    end
+
+    def card_purchase
+      { id: "tx_card", amount: "-4.50", currency: "USD", payee: "Coffee Shop",
+        posted: "2026-12-02", transacted_at: "2026-12-01" }
+    end
 end
