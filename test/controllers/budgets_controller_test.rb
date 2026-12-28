@@ -1,6 +1,7 @@
 require "test_helper"
 
 class BudgetsControllerTest < ActionDispatch::IntegrationTest
+  include ActionView::RecordIdentifier
   include EntriesTestHelper
 
   setup do
@@ -106,7 +107,7 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     group = group_with(budget, parent)
     assert_select group, "> summary", text: /1 over/
     assert_select group, "> summary .bg-success", count: 1
-    assert_select group, "a[href=?]", budget_budget_category_path(budget, child), text: /-\$30/
+    assert_select group, "##{dom_id(child)}", text: /-\$30/
     assert_nil group["data-budget-filter-target"], "the over-budget filter keeps the whole group"
   end
 
@@ -167,8 +168,7 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select group_with(budget, parent_budget_category), "> summary", text: /\$120/
-    assert_select "a[href=?]", budget_budget_category_path(budget, child_budget_category),
-                  text: /\+\$20 from last month/
+    assert_select "##{dom_id(child_budget_category)}", text: /\+\$20 from last month/
   end
 
   test "breadcrumbs include the Plan hub for preview users" do
@@ -220,6 +220,26 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     assert_select free_row, "dd.privacy-sensitive", text: /#{Regexp.escape(budget.free_cash_money.format)}/
     assert_select free_row.parent, "dd.text-2xl", count: 1
     assert_select free_row, "dd.text-2xl", count: 1
+  end
+
+  test "show opens the amount form only for a category with an amount of its own" do
+    budget = budgets(:one)
+    parent = add_budget_line(budget, "Food presentation", budgeted: 300)
+    child = add_budget_line(budget, "Dining presentation", budgeted: 300, parent: parent.category)
+    sharing_child = add_budget_line(budget, "Snacks presentation", parent: parent.category)
+    undivided_parent = add_budget_line(budget, "Fun presentation", budgeted: 80)
+    create_transaction(amount: 25, date: Date.current)
+
+    get budget_url(Budget.date_to_param(Date.current))
+
+    assert_response :success
+    [ child, sharing_child, undivided_parent ].each do |line|
+      assert_select "[data-ds--popover-frame-src-value=?]", edit_budget_budget_category_amount_path(budget, line), count: 1
+    end
+    assert_select "[data-ds--popover-frame-src-value=?]", edit_budget_budget_category_amount_path(budget, parent), count: 0
+    assert_select "button[aria-label=?]", "Change the budget of Dining presentation ($300)", count: 1
+    assert_select "button[aria-label=?]", "Change the budget of Snacks presentation (shared)", count: 1
+    assert_select "button[aria-label^=?]", "Change the budget of Uncategorized", count: 0
   end
 
   private
@@ -282,8 +302,12 @@ class BudgetsControllerSharingTest < ActionDispatch::IntegrationTest
     BudgetShare.create!(owner: @owner, viewer: @viewer, permission: "read_only")
     sign_in @viewer
 
+    @family.categories.create!(name: "Groceries", color: "#6172F3")
+    Budget.find_by!(family: @family, user: @owner).update!(budgeted_spending: 100)
+
     get budget_url(Budget.date_to_param(@date), params: { owner: @owner.id })
     assert_response :success
+    assert_select "button[aria-label^='Change the budget']", count: 0
 
     get edit_budget_url(Budget.date_to_param(@date), params: { owner: @owner.id })
     assert_response :not_found

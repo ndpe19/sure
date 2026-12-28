@@ -1,10 +1,10 @@
-<%# locals: (budget:, group:, collapsible:) %>
+<%# locals: (budget:, group:, collapsible:, editable:) %>
 <% line = group.line %>
 <% category = line.category %>
 
 <div class="text-sm @xl/budget:text-base font-medium text-primary">
   <%= render "budgets/category_columns",
-        budgeted: tag.span(format_budget_figure(line.budgeted, budget.currency), class: "privacy-sensitive"),
+        budgeted: render("budgets/category_amount", budget: budget, line: line, editable: editable),
         actual: tag.span(format_budget_figure(line.actual_spending, budget.currency), class: "privacy-sensitive"),
         remaining: render("budgets/category_remaining", line: line, currency: budget.currency) do %>
     <span class="hidden @xl/budget:block w-4 shrink-0 text-secondary">

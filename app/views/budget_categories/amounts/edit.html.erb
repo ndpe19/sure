@@ -1,0 +1,32 @@
+<%= turbo_frame_tag dom_id(@budget_category, :amount) do %>
+  <%= styled_form_with model: @budget_category,
+        url: budget_budget_category_amount_path(@budget, @budget_category, **budget_owner_query),
+        class: "w-80 max-w-full p-4 space-y-4 text-sm font-normal text-left text-primary whitespace-normal",
+        data: { controller: "budget-amount", action: "click->budget-amount#keepGroupOpen" } do |f| %>
+    <%= f.money_field :budgeted_spending,
+          label: "#{@budget_category.category.display_name} · #{@budget.name}",
+          hide_currency: true,
+          min: 0,
+          placeholder: "0",
+          blank_zero: true,
+          autofocus: true,
+          input_class: "privacy-sensitive privacy-sensitive-interactive",
+          amount_data: { budget_amount_target: "amount", action: "focus->budget-amount#selectAmount" } %>
+
+    <% if @history.months.any? %>
+      <%= render "budget_categories/amounts/history", history: @history, color: @budget_category.category.color, currency: @budget.currency %>
+    <% end %>
+
+    <% if @later_budgets_count.positive? %>
+      <label class="flex items-start gap-2 cursor-pointer">
+        <%= f.checkbox :future_months, { checked: true, include_hidden: false, class: "checkbox checkbox--light shrink-0 mt-0.5" } %>
+        <span>
+          <%= t(".future_months") %>
+          <span class="block text-xs text-secondary"><%= t(".later_months", count: @later_budgets_count) %></span>
+        </span>
+      </label>
+    <% end %>
+
+    <%= f.submit t(".save") %>
+  <% end %>
+<% end %>

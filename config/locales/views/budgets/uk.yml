@@ -40,6 +40,7 @@ uk:
         amount: "Сума"
         edit: "Редагувати"
         title: "Категорії"
+      change_amount: "Змінити бюджет категорії %{category} (%{amount})"
       filter:
         all: "Всі"
         aria_label: "Фільтрувати категорії бюджету"
@@ -85,6 +86,26 @@ uk:
       free: Справді вільні
       goals_link: Переглянути цілі
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Застосувати до всіх майбутніх місяців"
+        later_months:
+          one: "Змінить %{count} наступний місяць із бюджетом"
+          few: "Змінить %{count} наступні місяці з бюджетом"
+          many: "Змінить %{count} наступних місяців із бюджетом"
+          other: "Змінить %{count} наступного місяця з бюджетом"
+        save: "Зберегти"
+      history:
+        average: "У середньому за місяць"
+        last_month: "Минулий місяць (%{month})"
+        title: "Історія витрат"
+      update:
+        success: "Бюджет категорії %{category} змінено"
+        success_with_later_months:
+          one: "Бюджет категорії %{category} змінено для цього і ще %{count} місяця"
+          few: "Бюджет категорії %{category} змінено для цього і ще %{count} місяців"
+          many: "Бюджет категорії %{category} змінено для цього і ще %{count} місяців"
+          other: "Бюджет категорії %{category} змінено для цього і ще %{count} місяця"
     allocation_progress:
       budget_exceeded_html: 'Бюджет перевищено на <span class="text-red-500 privacy-sensitive">%{amount}</span>'
       left_to_allocate: "залишилося розподілити"

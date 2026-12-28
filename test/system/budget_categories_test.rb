@@ -47,6 +47,50 @@ class BudgetCategoriesTest < ApplicationSystemTestCase
     assert_text "Food presentation"
   end
 
+  test "a click on the budget amount changes it, for the later months too" do
+    next_month = @budget.family.budgets.create!(start_date: @budget.start_date.next_month, end_date: @budget.start_date.next_month.end_of_month, currency: "USD", budgeted_spending: 0)
+    next_month.sync_budget_categories
+    visit budget_path(@budget)
+
+    find("button[aria-label='Change the budget of Dining presentation ($50)']").click
+    assert_field "Dining presentation · #{@budget.name}", with: "50.00", focused: true
+    # The amount is selected, so typing replaces it.
+    send_keys "95"
+    click_button "Save"
+
+    assert_text "Budget of Dining presentation changed for this month and 1 later month"
+    assert_selector "button[aria-label='Change the budget of Dining presentation ($95)']"
+    assert_no_button "Save"
+    assert_equal 95, next_month.budget_categories.find_by!(category: @dining.category).budgeted_spending
+  end
+
+  test "a click inside the form of a parent does not collapse its group" do
+    pets = add_line("Pets presentation", budgeted: 80)
+    vet = add_line("Vet presentation", budgeted: 0, parent: pets.category)
+    create_transaction(category: vet.category, amount: 10, date: Date.current)
+    create_transaction(category: vet.category, amount: 10, date: Date.current.prev_month)
+    visit budget_path(@budget)
+
+    find("button[aria-label='Change the budget of Pets presentation ($80)']").click
+    find("h3", text: "Spending history").click
+
+    assert_text "Vet presentation"
+    assert_button "Save"
+  end
+
+  test "a change of an amount leaves collapsed groups collapsed" do
+    visit budget_path(@budget)
+    find("summary", text: "Food presentation").find("svg", match: :first).click
+    assert_no_text "Dining presentation"
+
+    find("button[aria-label='Change the budget of Fun presentation ($100)']").click
+    assert_field "Fun presentation · #{@budget.name}", focused: true
+    send_keys "120", :enter
+
+    assert_selector "button[aria-label='Change the budget of Fun presentation ($120)']"
+    assert_no_text "Dining presentation"
+  end
+
   private
     def add_line(name, budgeted:, parent: nil)
       category = @budget.family.categories.create!(name: name, color: "#4da568", parent: parent)

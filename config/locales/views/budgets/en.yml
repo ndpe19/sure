@@ -51,6 +51,7 @@ en:
         amount: Amount
         edit: Edit
         title: Categories
+      change_amount: "Change the budget of %{category} (%{amount})"
       filter:
         all: All
         aria_label: Filter budget categories
@@ -82,6 +83,22 @@ en:
       no_source: "No previous budget found to copy from"
       already_initialized: "This budget has already been set up"
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Apply to all future months"
+        later_months:
+          one: "Changes %{count} later month that has a budget"
+          other: "Changes %{count} later months that have a budget"
+        save: "Save"
+      history:
+        average: "Monthly average"
+        last_month: "Last month (%{month})"
+        title: "Spending history"
+      update:
+        success: "Budget of %{category} changed"
+        success_with_later_months:
+          one: "Budget of %{category} changed for this month and %{count} later month"
+          other: "Budget of %{category} changed for this month and %{count} later months"
     bills_reserved: "%{amount} reserved by bills"
     bills_reserved_unconvertible:
       one: "1 bill is not reserved, no exchange rate available"

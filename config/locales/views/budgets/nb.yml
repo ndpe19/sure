@@ -51,6 +51,7 @@ nb:
         amount: Beløp
         edit: Rediger
         title: Kategorier
+      change_amount: "Endre budsjettet for %{category} (%{amount})"
       filter:
         all: Alle
         aria_label: Filtrer budsjettkategorier
@@ -82,6 +83,22 @@ nb:
       no_source: Fant ikke noe tidligere budsjett å kopiere fra
       already_initialized: Dette budsjettet er allerede satt opp
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Bruk for alle fremtidige måneder"
+        later_months:
+          one: "Endrer %{count} senere måned som har et budsjett"
+          other: "Endrer %{count} senere måneder som har et budsjett"
+        save: "Lagre"
+      history:
+        average: "Månedlig gjennomsnitt"
+        last_month: "Forrige måned (%{month})"
+        title: "Forbrukshistorikk"
+      update:
+        success: "Budsjettet for %{category} er endret"
+        success_with_later_months:
+          one: "Budsjettet for %{category} er endret for denne måneden og %{count} senere måned"
+          other: "Budsjettet for %{category} er endret for denne måneden og %{count} senere måneder"
     bills_reserved: '%{amount} reservert til regninger'
     bills_reserved_unconvertible:
       one: '%{count} regning er ikke reservert fordi valutakurs mangler'

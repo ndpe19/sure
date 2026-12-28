@@ -1,20 +1,23 @@
-<%# locals: (budget:, line:) %>
+<%# locals: (budget:, line:, editable:) %>
 <% category = line.category %>
 
-<%= link_to budget_budget_category_path(budget, line.budget_category, **budget_owner_query),
-      class: "block group/line focus-ring rounded-sm text-sm text-primary",
-      data: { turbo_frame: "drawer" } do %>
+<%# The name's link covers the row, so the whole row opens the details. The
+    Budget figure comes after it and stays clickable on its own. %>
+<div id="<%= dom_id(line.budget_category) %>" class="relative text-sm text-primary">
   <div class="py-2.5">
     <%= render "budgets/category_columns",
-          budgeted: (line.shared? ? tag.span(t("reports.budget_performance.shared"), class: "inline-block text-xs text-secondary first-letter:uppercase") : tag.span(format_budget_figure(line.budgeted, budget.currency), class: "privacy-sensitive")),
+          budgeted: render("budgets/category_amount", budget: budget, line: line, editable: editable),
           actual: tag.span(format_budget_figure(line.actual_spending, budget.currency), class: "text-secondary privacy-sensitive"),
           remaining: (render("budgets/category_remaining", line: line, currency: budget.currency) unless line.shared?) do %>
       <span class="shrink-0" style="color: <%= category.color %>"><%= icon(category.lucide_icon, size: "sm", color: "current") %></span>
-      <div class="min-w-0 flex flex-col gap-x-2 @xl/budget:flex-row @xl/budget:items-center">
-        <span class="truncate group-hover/line:underline"><%= category.display_name %></span>
+      <div class="min-w-0 flex flex-col items-start gap-x-2 @xl/budget:flex-row @xl/budget:items-center">
+        <%= link_to category.display_name,
+              budget_budget_category_path(budget, line.budget_category, **budget_owner_query),
+              class: "max-w-full truncate rounded-sm hover:underline focus-ring after:absolute after:inset-0",
+              data: { turbo_frame: "drawer" } %>
         <%= render "budgets/category_line_notes", line: line, currency: budget.currency %>
       </div>
     <% end %>
   </div>
   <%= render DS::ProgressBar.new(percent: line.percent_spent, tone: line.any_over_budget? ? :destructive : :success, size: :hairline) %>
-<% end %>
+</div>

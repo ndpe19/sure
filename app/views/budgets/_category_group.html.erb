@@ -1,20 +1,20 @@
-<%# locals: (budget:, group:) %>
+<%# locals: (budget:, group:, editable:) %>
 <% filter_data = group.over_budget? ? {} : { budget_filter_target: "onTrack" } %>
 <% has_children = group.lines.any? || group.unused_lines.any? %>
 
 <% if has_children %>
-  <%= render DS::Disclosure.new(variant: :card, open: true, data: filter_data) do |disclosure| %>
+  <%= render DS::Disclosure.new(variant: :card, open: true, id: dom_id(group.budget_category, :group), data: filter_data) do |disclosure| %>
     <% disclosure.with_summary_content do %>
-      <%= render "budgets/category_parent", budget: budget, group: group, collapsible: true %>
+      <%= render "budgets/category_parent", budget: budget, group: group, collapsible: true, editable: editable %>
     <% end %>
 
     <div class="@xl/budget:pl-7">
       <% group.lines.each do |line| %>
-        <%= render "budgets/category_line", budget: budget, line: line %>
+        <%= render "budgets/category_line", budget: budget, line: line, editable: editable %>
       <% end %>
 
       <% if group.unused_lines.any? %>
-        <%= render DS::Disclosure.new(variant: :inline, class: "pt-3") do |unused| %>
+        <%= render DS::Disclosure.new(variant: :inline, id: dom_id(group.budget_category, :unused), class: "pt-3") do |unused| %>
           <% unused.with_summary_content do %>
             <span class="inline-flex items-center gap-1 text-xs text-secondary">
               <%= disclosure_chevron %>
@@ -23,7 +23,7 @@
           <% end %>
 
           <% group.unused_lines.each do |line| %>
-            <%= render "budgets/category_line", budget: budget, line: line %>
+            <%= render "budgets/category_line", budget: budget, line: line, editable: editable %>
           <% end %>
         <% end %>
       <% end %>
@@ -31,6 +31,6 @@
   <% end %>
 <% else %>
   <%= tag.div class: "bg-container shadow-border-xs rounded-xl p-4", data: filter_data do %>
-    <%= render "budgets/category_parent", budget: budget, group: group, collapsible: false %>
+    <%= render "budgets/category_parent", budget: budget, group: group, collapsible: false, editable: editable %>
   <% end %>
 <% end %>

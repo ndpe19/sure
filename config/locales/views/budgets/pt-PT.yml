@@ -50,6 +50,7 @@ pt-PT:
         amount: Montante
         edit: Editar
         title: Categorias
+      change_amount: "Alterar o orçamento de %{category} (%{amount})"
       filter:
         all: Tudo
         aria_label: Filtrar categorias de orçamento
@@ -81,6 +82,22 @@ pt-PT:
       no_source: "Não foi encontrado nenhum orçamento anterior para copiar"
       already_initialized: "Este orçamento já foi configurado"
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Aplicar a todos os meses futuros"
+        later_months:
+          one: "Altera %{count} mês posterior que tem orçamento"
+          other: "Altera %{count} meses posteriores que têm orçamento"
+        save: "Guardar"
+      history:
+        average: "Média mensal"
+        last_month: "Mês passado (%{month})"
+        title: "Histórico de despesas"
+      update:
+        success: "Orçamento de %{category} alterado"
+        success_with_later_months:
+          one: "Orçamento de %{category} alterado para este mês e %{count} mês posterior"
+          other: "Orçamento de %{category} alterado para este mês e %{count} meses posteriores"
     allocation_progress:
       budget_exceeded_html: 'Orçamento excedido em <span class="text-red-500 privacy-sensitive">%{amount}</span>'
       left_to_allocate: restante para afetar

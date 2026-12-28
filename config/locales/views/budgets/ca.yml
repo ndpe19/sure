@@ -1,6 +1,22 @@
 ---
 ca:
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Aplica-ho a tots els mesos futurs"
+        later_months:
+          one: "Canvia %{count} mes posterior que té pressupost"
+          other: "Canvia %{count} mesos posteriors que tenen pressupost"
+        save: "Desa"
+      history:
+        average: "Mitjana mensual"
+        last_month: "Mes passat (%{month})"
+        title: "Historial de despeses"
+      update:
+        success: "Pressupost de %{category} canviat"
+        success_with_later_months:
+          one: "Pressupost de %{category} canviat per a aquest mes i %{count} mes posterior"
+          other: "Pressupost de %{category} canviat per a aquest mes i %{count} mesos posteriors"
     allocation_progress:
       budget_exceeded_html: 'Pressupost superat en <span class="text-red-500 privacy-sensitive">%{amount}</span>'
       left_to_allocate: per assignar
@@ -112,6 +128,7 @@ ca:
         amount: Import
         edit: Edita
         title: Categories
+      change_amount: "Canvia el pressupost de %{category} (%{amount})"
       filter:
         all: Totes
         over_budget: Pressupost superat

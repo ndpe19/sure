@@ -51,6 +51,7 @@ pt-BR:
         amount: Valor
         edit: Editar
         title: Categorias
+      change_amount: "Alterar o orçamento de %{category} (%{amount})"
       filter:
         all: Todas
         aria_label: Filtrar categorias do orçamento
@@ -82,6 +83,22 @@ pt-BR:
       no_source: "Não foi encontrado nenhum orçamento anterior para servir de base."
       already_initialized: "Este orçamento já foi definido."
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Aplicar a todos os meses futuros"
+        later_months:
+          one: "Altera %{count} mês posterior que tem orçamento"
+          other: "Altera %{count} meses posteriores que têm orçamento"
+        save: "Salvar"
+      history:
+        average: "Média mensal"
+        last_month: "Mês passado (%{month})"
+        title: "Histórico de gastos"
+      update:
+        success: "Orçamento de %{category} alterado"
+        success_with_later_months:
+          one: "Orçamento de %{category} alterado para este mês e %{count} mês posterior"
+          other: "Orçamento de %{category} alterado para este mês e %{count} meses posteriores"
     bills_reserved: "%{amount} reservados por contas a pagar"
     bills_reserved_unconvertible:
       one: "%{count} conta a pagar não está reservada, sem taxa de câmbio disponível"

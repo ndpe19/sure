@@ -343,6 +343,34 @@ class Budget < ApplicationRecord
       .first
   end
 
+  # The same owner's later months that already have a budget.
+  def later_budgets
+    family.budgets
+      .where(user_id: user_id, currency: currency)
+      .where("start_date > ?", start_date)
+      .where.not(budgeted_spending: nil)
+      .order(:start_date)
+  end
+
+  # Changes allocations (in the block) and keeps the month's total in step. A
+  # total that was allocated in full follows them up and down. Otherwise the
+  # unallocated money pays for an increase, and the total grows only by what
+  # that money cannot cover.
+  def reallocate!
+    transaction do
+      lock!
+      allocated = allocated_spending
+      unallocated = available_to_allocate
+
+      yield
+
+      budget_categories.reset
+      change = allocated_spending - allocated
+      uncovered = unallocated.zero? ? change : [ change - [ unallocated, 0 ].max, 0 ].max
+      update!(budgeted_spending: budgeted_spending + uncovered)
+    end
+  end
+
   def copy_from!(source_budget)
     raise ArgumentError, "source budget must belong to the same family" unless source_budget.family_id == family_id
     raise ArgumentError, "source budget must belong to the same user" unless source_budget.user_id == user_id
@@ -466,6 +494,16 @@ class Budget < ApplicationRecord
 
   def budget_category_actual_spending(budget_category)
     actual_spending_for(category_key(budget_category))
+  end
+
+  # What a category cost in another period, counted like this budget's own
+  # spending.
+  def budget_category_spending_in(period, budget_category)
+    key = category_key(budget_category)
+    net_spending(
+      totals_by_category(income_statement.expense_totals(period: period))[key],
+      totals_by_category(income_statement.income_totals(period: period))[key]
+    )
   end
 
   # The part of budget_category_actual_spending that paid bills. Gross of
@@ -626,11 +664,15 @@ class Budget < ApplicationRecord
     end
 
     def expense_totals_by_category
-      @expense_totals_by_category ||= expense_totals.category_totals.index_by { |ct| ct.category.id || stable_synthetic_key(ct.category) }
+      @expense_totals_by_category ||= totals_by_category(expense_totals)
     end
 
     def income_totals_by_category
-      @income_totals_by_category ||= income_totals.category_totals.index_by { |ct| ct.category.id || stable_synthetic_key(ct.category) }
+      @income_totals_by_category ||= totals_by_category(income_totals)
+    end
+
+    def totals_by_category(period_totals)
+      period_totals.category_totals.index_by { |ct| ct.category.id || stable_synthetic_key(ct.category) }
     end
 
     def category_key(budget_category)
@@ -638,14 +680,15 @@ class Budget < ApplicationRecord
     end
 
     def actual_spending_for(key)
-      expense = expense_totals_by_category[key]&.total || 0
-      refund = income_totals_by_category[key]&.total || 0
-      [ expense - refund, 0 ].max
+      net_spending(expense_totals_by_category[key], income_totals_by_category[key])
+    end
+
+    def net_spending(expense, refund)
+      [ (expense&.total || 0) - (refund&.total || 0), 0 ].max
     end
 
     def bills_paid_for(key)
-      @bill_expense_totals_by_category ||= income_statement.bill_expense_totals(period: period)
-                                                           .category_totals.index_by { |ct| ct.category.id || stable_synthetic_key(ct.category) }
+      @bill_expense_totals_by_category ||= totals_by_category(income_statement.bill_expense_totals(period: period))
       @bill_expense_totals_by_category[key]&.total || 0
     end
 
