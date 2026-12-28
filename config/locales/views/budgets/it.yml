@@ -40,6 +40,7 @@ it:
         amount: Importo
         edit: Modifica
         title: Categorie
+      change_amount: "Modifica il budget di %{category} (%{amount})"
       filter:
         all: Tutti
         aria_label: Filtra categorie budget
@@ -71,6 +72,22 @@ it:
       no_source: "Nessun budget precedente trovato da copiare"
       already_initialized: "Questo budget è già stato configurato"
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Applica a tutti i mesi futuri"
+        later_months:
+          one: "Modifica %{count} mese successivo che ha un budget"
+          other: "Modifica %{count} mesi successivi che hanno un budget"
+        save: "Salva"
+      history:
+        average: "Media mensile"
+        last_month: "Mese scorso (%{month})"
+        title: "Storico delle spese"
+      update:
+        success: "Budget di %{category} modificato"
+        success_with_later_months:
+          one: "Budget di %{category} modificato per questo mese e %{count} mese successivo"
+          other: "Budget di %{category} modificato per questo mese e %{count} mesi successivi"
     allocation_progress:
       budget_exceeded_html: 'Budget superato di <span class="text-red-500 privacy-sensitive">%{amount}</span>'
       left_to_allocate: da allocare

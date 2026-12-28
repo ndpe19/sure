@@ -6,7 +6,7 @@ class Budget::CategoryOverview
   class Line
     attr_reader :budget_category
 
-    delegate :category, :actual_spending, :any_over_budget?, :inherits_parent_budget?, to: :budget_category
+    delegate :category, :actual_spending, :any_over_budget?, :inherits_parent_budget?, :own_amount?, to: :budget_category
 
     def initialize(budget_category)
       @budget_category = budget_category

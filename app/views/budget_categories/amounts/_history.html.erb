@@ -1,0 +1,32 @@
+<%# locals: (history:, color:, currency:) %>
+<section class="space-y-3">
+  <h3 class="text-xs font-medium text-secondary"><%= t(".title") %></h3>
+
+  <div class="grid grid-cols-2 gap-2">
+    <%= render DS::Stat.new(
+          label: t(".last_month", month: l(history.last_month.start_date, format: "%b")),
+          value: format_budget_figure(history.last_month.spending, currency),
+          value_class: "privacy-sensitive",
+          class: "bg-container-inset rounded-lg p-3") %>
+    <%= render DS::Stat.new(
+          label: t(".average"),
+          value: format_budget_figure(history.average, currency),
+          value_class: "privacy-sensitive",
+          class: "bg-container-inset rounded-lg p-3") %>
+  </div>
+
+  <%# Every bar has its amount and month, so the chart needs no axis. %>
+  <ol class="flex text-xs text-secondary text-center tabular-nums whitespace-nowrap">
+    <% history.months.each do |month| %>
+      <li class="flex-1 min-w-0">
+        <div class="h-28 flex flex-col justify-end items-center gap-1 border-b border-secondary">
+          <span class="privacy-sensitive"><%= format_budget_figure(month.spending, currency) %></span>
+          <% if month.spending.positive? %>
+            <div class="w-6 min-h-0.5 rounded-t-sm" style="height: <%= (month.spending / history.highest * 80).round(1) %>%; background-color: <%= color %>"></div>
+          <% end %>
+        </div>
+        <span class="block pt-1"><%= l(month.start_date, format: "%b") %></span>
+      </li>
+    <% end %>
+  </ol>
+</section>

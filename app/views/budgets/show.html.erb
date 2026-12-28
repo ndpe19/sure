@@ -86,7 +86,7 @@
       <% end %>
 
       <% if @budget.initialized? %>
-        <%= render "budgets/category_sections", budget: @budget, sections: @category_overview.sections %>
+        <%= render "budgets/category_sections", budget: @budget, sections: @category_overview.sections, editable: @editable %>
       <% else %>
         <%= render "budgets/category_averages", overview: @category_overview %>
       <% end %>

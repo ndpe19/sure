@@ -37,6 +37,7 @@ hu:
         amount: Összeg
         edit: Szerkesztés
         title: Kategóriák
+      change_amount: "%{category} költségkeretének módosítása (%{amount})"
       filter:
         aria_label: "Költségvetési kategóriák szűrése"
         all: Mind
@@ -68,6 +69,22 @@ hu:
       no_source: "Nem található korábbi költségvetés a másoláshoz"
       already_initialized: "Ez a költségvetés már be van állítva"
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Alkalmazás minden jövőbeli hónapra"
+        later_months:
+          one: "%{count} későbbi, költségkerettel rendelkező hónapot módosít"
+          other: "%{count} későbbi, költségkerettel rendelkező hónapot módosít"
+        save: "Mentés"
+      history:
+        average: "Havi átlag"
+        last_month: "Múlt hónap (%{month})"
+        title: "Költési előzmények"
+      update:
+        success: "%{category}: a költségkeret módosítva"
+        success_with_later_months:
+          one: "%{category}: a költségkeret módosítva erre és %{count} későbbi hónapra"
+          other: "%{category}: a költségkeret módosítva erre és %{count} későbbi hónapra"
     confirm_button:
       confirm: "Megerősítés"
     no_categories:

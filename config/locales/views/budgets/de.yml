@@ -17,6 +17,7 @@ de:
         amount: Betrag
         edit: Bearbeiten
         title: Kategorien
+      change_amount: "Budget von %{category} ändern (%{amount})"
       filter:
         all: Alle
         over_budget: Uber Budget
@@ -82,6 +83,22 @@ de:
       fix_allocations: Zuweisungen korrigieren
       over_allocated_message: Du hast mehr verplant, als dein Budget hergibt. Bitte korrigiere die Zuweisungen.
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Auf alle künftigen Monate anwenden"
+        later_months:
+          one: "Ändert %{count} späteren Monat mit Budget"
+          other: "Ändert %{count} spätere Monate mit Budget"
+        save: "Speichern"
+      history:
+        average: "Monatsdurchschnitt"
+        last_month: "Letzter Monat (%{month})"
+        title: "Ausgabenverlauf"
+      update:
+        success: "Budget von %{category} geändert"
+        success_with_later_months:
+          one: "Budget von %{category} für diesen und %{count} späteren Monat geändert"
+          other: "Budget von %{category} für diesen und %{count} spätere Monate geändert"
     bills_reserved: "%{amount} für Rechnungen reserviert"
     bills_reserved_unconvertible:
       one: 1 Rechnung ist nicht reserviert, kein Wechselkurs verfügbar

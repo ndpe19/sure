@@ -1,7 +1,7 @@
-<%# locals: (budget:, sections:) %>
+<%# locals: (budget:, sections:, editable:) %>
 <% titled = sections.many? %>
 
-<div class="@container/budget space-y-4">
+<div class="@container/budget space-y-4" data-controller="disclosure-state" data-action="turbo:before-morph-attribute->disclosure-state#keep">
   <div class="px-5 text-xs font-medium text-secondary">
     <%= render "budgets/category_columns",
           budgeted: t("budgets.show.columns.budget"),
@@ -26,7 +26,7 @@
 
       <div class="space-y-1">
         <% section.groups.each do |group| %>
-          <%= render "budgets/category_group", budget: budget, group: group %>
+          <%= render "budgets/category_group", budget: budget, group: group, editable: editable %>
         <% end %>
       </div>
     <% end %>

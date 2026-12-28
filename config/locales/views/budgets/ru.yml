@@ -1,6 +1,26 @@
 ---
 ru:
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Применить ко всем будущим месяцам"
+        later_months:
+          one: "Изменит %{count} следующий месяц с бюджетом"
+          few: "Изменит %{count} следующих месяца с бюджетом"
+          many: "Изменит %{count} следующих месяцев с бюджетом"
+          other: "Изменит %{count} следующего месяца с бюджетом"
+        save: "Сохранить"
+      history:
+        average: "В среднем за месяц"
+        last_month: "Прошлый месяц (%{month})"
+        title: "История расходов"
+      update:
+        success: "Бюджет категории %{category} изменён"
+        success_with_later_months:
+          one: "Бюджет категории %{category} изменён для этого и ещё %{count} месяца"
+          few: "Бюджет категории %{category} изменён для этого и ещё %{count} месяцев"
+          many: "Бюджет категории %{category} изменён для этого и ещё %{count} месяцев"
+          other: "Бюджет категории %{category} изменён для этого и ещё %{count} месяца"
     allocation_progress:
       budget_exceeded_html: Бюджет превышен на <span class="text-destructive privacy-sensitive">%{amount}</span>
       left_to_allocate: осталось распределить
@@ -115,6 +135,7 @@ ru:
         amount: Сумма
         edit: Редактировать
         title: Категории
+      change_amount: "Изменить бюджет категории %{category} (%{amount})"
       filter:
         all: Все
         aria_label: Фильтр категорий бюджета

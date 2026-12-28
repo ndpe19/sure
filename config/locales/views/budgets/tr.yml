@@ -1,6 +1,22 @@
 ---
 tr:
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Gelecekteki tüm aylara uygula"
+        later_months:
+          one: "Bütçesi olan sonraki %{count} ayı değiştirir"
+          other: "Bütçesi olan sonraki %{count} ayı değiştirir"
+        save: "Kaydet"
+      history:
+        average: "Aylık ortalama"
+        last_month: "Geçen ay (%{month})"
+        title: "Harcama geçmişi"
+      update:
+        success: "%{category} bütçesi değiştirildi"
+        success_with_later_months:
+          one: "%{category} bütçesi bu ay ve sonraki %{count} ay için değiştirildi"
+          other: "%{category} bütçesi bu ay ve sonraki %{count} ay için değiştirildi"
     allocation_progress:
       budget_exceeded_html: Bütçe <span class="text-red-500 privacy-sensitive">%{amount}</span>
         kadar aşıldı
@@ -114,6 +130,7 @@ tr:
         amount: Tutar
         edit: Düzenle
         title: Kategoriler
+      change_amount: "%{category} bütçesini değiştir (%{amount})"
       filter:
         all: Tümü
         aria_label: Bütçe kategorilerini filtrele

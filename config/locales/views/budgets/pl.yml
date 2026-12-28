@@ -1,6 +1,26 @@
 ---
 pl:
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Zastosuj do wszystkich przyszłych miesięcy"
+        later_months:
+          one: "Zmienia %{count} późniejszy miesiąc z budżetem"
+          few: "Zmienia %{count} późniejsze miesiące z budżetem"
+          many: "Zmienia %{count} późniejszych miesięcy z budżetem"
+          other: "Zmienia %{count} późniejszego miesiąca z budżetem"
+        save: "Zapisz"
+      history:
+        average: "Średnia miesięczna"
+        last_month: "Ostatni miesiąc (%{month})"
+        title: "Historia wydatków"
+      update:
+        success: "Zmieniono budżet kategorii %{category}"
+        success_with_later_months:
+          one: "Zmieniono budżet kategorii %{category} na ten i %{count} późniejszy miesiąc"
+          few: "Zmieniono budżet kategorii %{category} na ten i %{count} późniejsze miesiące"
+          many: "Zmieniono budżet kategorii %{category} na ten i %{count} późniejszych miesięcy"
+          other: "Zmieniono budżet kategorii %{category} na ten i %{count} późniejszego miesiąca"
     allocation_progress:
       budget_exceeded_html: Budżet przekroczony o <span class="text-red-500 privacy-sensitive">%{amount}</span>
       left_to_allocate: do przydzielenia
@@ -123,6 +143,7 @@ pl:
         amount: Kwota
         edit: Edytuj
         title: Kategorie
+      change_amount: "Zmień budżet kategorii %{category} (%{amount})"
       filter:
         all: Wszystkie
         aria_label: Filtruj kategorie budżetu

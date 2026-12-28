@@ -51,6 +51,7 @@ nl:
         amount: "Bedrag"
         edit: "Bewerken"
         title: "Categorieën"
+      change_amount: "Budget van %{category} wijzigen (%{amount})"
       filter:
         all: "Alles"
         aria_label: "Budgetcategorieën filteren"
@@ -82,6 +83,22 @@ nl:
       no_source: "Geen eerder budget gevonden om van te kopiëren"
       already_initialized: "Dit budget is al ingesteld"
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Toepassen op alle toekomstige maanden"
+        later_months:
+          one: "Wijzigt %{count} latere maand met een budget"
+          other: "Wijzigt %{count} latere maanden met een budget"
+        save: "Opslaan"
+      history:
+        average: "Maandgemiddelde"
+        last_month: "Vorige maand (%{month})"
+        title: "Uitgavengeschiedenis"
+      update:
+        success: "Budget van %{category} gewijzigd"
+        success_with_later_months:
+          one: "Budget van %{category} gewijzigd voor deze maand en %{count} latere maand"
+          other: "Budget van %{category} gewijzigd voor deze maand en %{count} latere maanden"
     bills_reserved: "%{amount} gereserveerd door vaste lasten"
     bills_reserved_unconvertible:
       one: "1 vaste last is niet gereserveerd, geen wisselkoers beschikbaar"

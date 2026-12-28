@@ -254,6 +254,12 @@ class BudgetCategory < ApplicationRecord
     subcategory? && (self[:budgeted_spending].nil? || self[:budgeted_spending] == 0)
   end
 
+  # Whether the category has an amount of its own to set. "Uncategorized" is what
+  # the others leave over, and a parent adds up its subcategories' budgets.
+  def own_amount?
+    persisted? && subcategories.all?(&:inherits_parent_budget?)
+  end
+
   # Returns the budgeted spending to display in UI
   # For inheriting subcategories, returns the parent's budget for reference
   def display_budgeted_spending

@@ -51,6 +51,7 @@ es:
         amount: Importe
         edit: Editar
         title: Categorías
+      change_amount: "Cambiar el presupuesto de %{category} (%{amount})"
       filter:
         all: Todas
         aria_label: Filtrar categorías del presupuesto
@@ -82,6 +83,22 @@ es:
       no_source: No se ha encontrado ningún presupuesto anterior del que copiar
       already_initialized: Este presupuesto ya se ha configurado
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Aplicar a todos los meses futuros"
+        later_months:
+          one: "Cambia %{count} mes posterior que tiene presupuesto"
+          other: "Cambia %{count} meses posteriores que tienen presupuesto"
+        save: "Guardar"
+      history:
+        average: "Promedio mensual"
+        last_month: "Mes pasado (%{month})"
+        title: "Historial de gastos"
+      update:
+        success: "Presupuesto de %{category} cambiado"
+        success_with_later_months:
+          one: "Presupuesto de %{category} cambiado para este mes y %{count} mes posterior"
+          other: "Presupuesto de %{category} cambiado para este mes y %{count} meses posteriores"
     bills_reserved: "%{amount} reservados por recibos"
     bills_reserved_unconvertible:
       one: 1 recibo no está reservado porque no hay tipo de cambio disponible

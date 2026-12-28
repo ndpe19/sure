@@ -1,0 +1,30 @@
+<%# locals: (budget:, line:, editable:) %>
+<%# The Budget figure of a row. A category with an amount of its own opens a
+    small form for it; a parent that adds up its subcategories does not. %>
+<% figure = capture do %>
+  <% if line.shared? %>
+    <span class="inline-block text-xs text-secondary first-letter:uppercase"><%= t("reports.budget_performance.shared") %></span>
+  <% else %>
+    <span class="privacy-sensitive"><%= format_budget_figure(line.budgeted, budget.currency) %></span>
+  <% end %>
+<% end %>
+
+<% if editable && line.own_amount? %>
+  <% frame_id = dom_id(line.budget_category, :amount) %>
+  <%= render DS::Popover.new(
+        variant: :button,
+        offset: 6,
+        mobile_fullwidth: false,
+        max_width: "20rem",
+        no_padding: true,
+        frame_id: frame_id,
+        frame_src: edit_budget_budget_category_amount_path(budget, line.budget_category, **budget_owner_query)
+      ) do |popover| %>
+    <% popover.with_button(
+         class: "relative -mx-1.5 -my-1 px-1.5 py-1 rounded-md bg-container-inset hover:bg-container-inset-hover cursor-pointer focus-ring",
+         aria: { label: t("budgets.show.change_amount", category: line.category.display_name, amount: strip_tags(figure).squish) }
+       ) { figure } %>
+  <% end %>
+<% else %>
+  <%= figure %>
+<% end %>

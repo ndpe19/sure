@@ -51,6 +51,7 @@ id:
         amount: Jumlah
         edit: Edit
         title: Kategori
+      change_amount: "Ubah anggaran %{category} (%{amount})"
       filter:
         all: Semua
         aria_label: Filter kategori anggaran
@@ -82,6 +83,22 @@ id:
       no_source: "Tidak ditemukan anggaran sebelumnya untuk disalin"
       already_initialized: "Anggaran ini sudah diatur sebelumnya"
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Terapkan ke semua bulan mendatang"
+        later_months:
+          one: "Mengubah %{count} bulan berikutnya yang memiliki anggaran"
+          other: "Mengubah %{count} bulan berikutnya yang memiliki anggaran"
+        save: "Simpan"
+      history:
+        average: "Rata-rata bulanan"
+        last_month: "Bulan lalu (%{month})"
+        title: "Riwayat pengeluaran"
+      update:
+        success: "Anggaran %{category} diubah"
+        success_with_later_months:
+          one: "Anggaran %{category} diubah untuk bulan ini dan %{count} bulan berikutnya"
+          other: "Anggaran %{category} diubah untuk bulan ini dan %{count} bulan berikutnya"
     bills_reserved: "%{amount} dicadangkan untuk tagihan"
     bills_reserved_unconvertible:
       one: "1 tagihan tidak dicadangkan, belum ada nilai tukar"

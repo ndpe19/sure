@@ -40,6 +40,7 @@ vi:
         amount: Số tiền
         edit: Chỉnh sửa
         title: Danh mục
+      change_amount: "Thay đổi ngân sách của %{category} (%{amount})"
       filter:
         aria_label: "Lọc danh mục ngân sách"
         all: Tất cả
@@ -71,6 +72,22 @@ vi:
       no_source: "Không tìm thấy ngân sách trước để sao chép"
       already_initialized: "Ngân sách này đã được thiết lập"
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Áp dụng cho tất cả các tháng sau"
+        later_months:
+          one: "Thay đổi %{count} tháng sau đã có ngân sách"
+          other: "Thay đổi %{count} tháng sau đã có ngân sách"
+        save: "Lưu"
+      history:
+        average: "Trung bình hằng tháng"
+        last_month: "Tháng trước (%{month})"
+        title: "Lịch sử chi tiêu"
+      update:
+        success: "Đã thay đổi ngân sách của %{category}"
+        success_with_later_months:
+          one: "Đã thay đổi ngân sách của %{category} cho tháng này và %{count} tháng sau"
+          other: "Đã thay đổi ngân sách của %{category} cho tháng này và %{count} tháng sau"
     allocation_progress:
       budget_exceeded_html: 'Vượt ngân sách <span class="text-red-500 privacy-sensitive">%{amount}</span>'
       left_to_allocate: còn lại để phân bổ

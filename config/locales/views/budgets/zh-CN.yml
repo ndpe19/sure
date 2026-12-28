@@ -51,6 +51,7 @@ zh-CN:
         amount: 金额
         edit: 编辑
         title: 分类
+      change_amount: "更改 %{category} 的预算（%{amount}）"
       filter:
         all: 全部
         over_budget: 超支
@@ -82,6 +83,22 @@ zh-CN:
       no_source: 未找到可复制的上一个预算
       already_initialized: 此预算已设置过
   budget_categories:
+    amounts:
+      edit:
+        future_months: "应用到所有未来月份"
+        later_months:
+          one: "将更改后续 %{count} 个已有预算的月份"
+          other: "将更改后续 %{count} 个已有预算的月份"
+        save: "保存"
+      history:
+        average: "月平均"
+        last_month: "上个月（%{month}）"
+        title: "支出历史"
+      update:
+        success: "已更改 %{category} 的预算"
+        success_with_later_months:
+          one: "已更改 %{category} 本月及后续 %{count} 个月的预算"
+          other: "已更改 %{category} 本月及后续 %{count} 个月的预算"
     bills_reserved: "%{amount} 已被账单预留"
     bills_reserved_unconvertible:
       one: 1 笔账单未预留，无可用汇率

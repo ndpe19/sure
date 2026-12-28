@@ -520,6 +520,7 @@ Rails.application.routes.draw do
 
     resources :budget_categories, only: %i[index show update] do
       post :move, on: :collection
+      resource :amount, only: %i[edit update], module: :budget_categories
     end
   end
 

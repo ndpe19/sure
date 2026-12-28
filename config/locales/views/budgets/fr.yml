@@ -1,6 +1,22 @@
 ---
 fr:
   budget_categories:
+    amounts:
+      edit:
+        future_months: "Appliquer à tous les mois à venir"
+        later_months:
+          one: "Modifie %{count} mois suivant qui a un budget"
+          other: "Modifie %{count} mois suivants qui ont un budget"
+        save: "Enregistrer"
+      history:
+        average: "Moyenne mensuelle"
+        last_month: "Mois dernier (%{month})"
+        title: "Historique des dépenses"
+      update:
+        success: "Budget de %{category} modifié"
+        success_with_later_months:
+          one: "Budget de %{category} modifié pour ce mois et %{count} mois suivant"
+          other: "Budget de %{category} modifié pour ce mois et %{count} mois suivants"
     allocation_progress:
       budget_exceeded_html: Budget dépassé par <span class="text-red-500 Privacy-sensitive">%{amount}</span>
       left_to_allocate: reste à attribuer
@@ -118,6 +134,7 @@ fr:
         amount: Montant
         edit: Modifier
         title: Catégories
+      change_amount: "Modifier le budget de %{category} (%{amount})"
       filter:
         all: Tous
         aria_label: Filtrer les catégories de budget
