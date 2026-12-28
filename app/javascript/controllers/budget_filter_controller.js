@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 import replaceUrl from "utils/replace_url";
 
 export default class extends Controller {
-  static targets = ["onTrack", "overBudget", "tab"];
+  static targets = ["onTrack", "tab"];
   static values = { filter: { type: String, default: "all" } };
 
   connect() {
@@ -23,12 +23,10 @@ export default class extends Controller {
   filterValueChanged() {
     const filter = this.filterValue;
 
-    if (this.hasOnTrackTarget) {
-      this.onTrackTarget.hidden = filter === "over_budget";
-    }
-
-    if (this.hasOverBudgetTarget) {
-      this.overBudgetTarget.hidden = filter === "on_track";
+    // Groups and sections with nothing over budget. A group that has a problem
+    // stays whole, so its other lines still give the context.
+    for (const element of this.onTrackTargets) {
+      element.hidden = filter === "over_budget";
     }
 
     this.tabTargets.forEach((tab) => {
@@ -44,7 +42,7 @@ export default class extends Controller {
   }
 
   #isValidFilter(filter) {
-    return ["all", "over_budget", "on_track"].includes(filter);
+    return ["all", "over_budget"].includes(filter);
   }
 
   #syncFilterParam() {

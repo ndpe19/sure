@@ -22,6 +22,8 @@ zh-TW:
       icon: 圖示
       auto_adjust: 自動調整
       poor_contrast: 對比不足，請選擇較深的顏色或
+      fixed_expense_hint: "在預算頁面頂端的「固定」區段顯示此分類。"
+      fixed_expense_label: "固定支出"
     destroy_all:
       success: 所有分類已刪除
     index:

@@ -22,6 +22,8 @@ nb:
       icon: Ikon
       auto_adjust: juster automatisk.
       poor_contrast: Dårlig kontrast. Velg en mørkere farge eller
+      fixed_expense_hint: "Vis denne kategorien i delen Faste øverst på budsjettsiden."
+      fixed_expense_label: "Fast utgift"
     index:
       bootstrap: Bruk standarder (anbefalt)
       categories: Kategorier

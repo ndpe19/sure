@@ -40,20 +40,31 @@ uk:
         amount: "Сума"
         edit: "Редагувати"
         title: "Категорії"
-      on_track_categories:
-        short_title: "За планом"
-        title: "За планом"
-      over_budget_categories:
-        short_title: "Понад бюджет"
-        title: "Понад бюджет"
       filter:
         all: "Всі"
         aria_label: "Фільтрувати категорії бюджету"
-        on_track: "За планом"
         over_budget: "Понад бюджет"
       tabs:
         actual: "Фактичний"
         budgeted: "Запланований"
+      columns:
+        actual: "Факт"
+        budget: "Бюджет"
+        remaining: "Залишок"
+      from_last_month: "+%{amount} з минулого місяця"
+      over_count:
+        one: "%{count} перевищено"
+        few: "%{count} перевищено"
+        many: "%{count} перевищено"
+        other: "%{count} перевищено"
+      sections:
+        fixed: "Постійні"
+        flexible: "Гнучкі"
+      unused_categories:
+        one: "Показати %{count} невикористану категорію"
+        few: "Показати %{count} невикористані категорії"
+        many: "Показати %{count} невикористаних категорій"
+        other: "Показати %{count} невикористаної категорії"
     copy_previous_prompt:
       title: "Налаштуйте свій бюджет"
       description: "Ви можете скопіювати свій бюджет з %{source_name} або почати з нуля."
@@ -115,8 +126,6 @@ uk:
       few: '%{count} платежі не зарезервовано: немає обмінного курсу'
       many: '%{count} платежів не зарезервовано: немає обмінного курсу'
       other: '%{count} платежу не зарезервовано: немає обмінного курсу'
-    budget_category:
-      rolled_over: +%{amount} перенесено
     move:
       button_title: Перемістити кошти з цієї категорії
       cancel: Скасувати

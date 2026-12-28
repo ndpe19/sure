@@ -51,20 +51,27 @@ id:
         amount: Jumlah
         edit: Edit
         title: Kategori
-      on_track_categories:
-        short_title: Sesuai Rencana
-        title: Sesuai Rencana
-      over_budget_categories:
-        short_title: Melebihi Anggaran
-        title: Melebihi Anggaran
       filter:
         all: Semua
         aria_label: Filter kategori anggaran
-        on_track: Sesuai Rencana
         over_budget: Melebihi Anggaran
       tabs:
         actual: Aktual
         budgeted: Dianggarkan
+      columns:
+        actual: "Aktual"
+        budget: "Anggaran"
+        remaining: "Sisa"
+      from_last_month: "+%{amount} dari bulan lalu"
+      over_count:
+        one: "%{count} melebihi"
+        other: "%{count} melebihi"
+      sections:
+        fixed: "Tetap"
+        flexible: "Fleksibel"
+      unused_categories:
+        one: "Tampilkan %{count} kategori yang tidak dipakai"
+        other: "Tampilkan %{count} kategori yang tidak dipakai"
     copy_previous_prompt:
       title: "Atur anggaran Anda"
       description: "Anda dapat menyalin anggaran dari %{source_name} atau mulai dari awal."
@@ -84,8 +91,6 @@ id:
       left_to_allocate: sisa untuk dialokasikan
       over_set: "> 100% ditetapkan"
       percent_set: "%{percent} ditetapkan"
-    budget_category:
-      rolled_over: "+%{amount} dialihkan"
     budget_category_form:
       monthly_average: "rata-rata %{amount}/bln"
       rollover_label: Rollover

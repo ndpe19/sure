@@ -22,6 +22,8 @@ de:
       poor_contrast: Schwacher Kontrast, wähl eine dunklere Farbe oder
       trigger_label: Farbe und Symbol wählen
       unassigned: "(nicht zugewiesen)"
+      fixed_expense_hint: "Diese Kategorie im Abschnitt „Fix“ oben auf der Budgetseite anzeigen."
+      fixed_expense_label: "Fixe Ausgabe"
     index:
       bootstrap: Standard verwenden (empfohlen)
       categories: Kategorien

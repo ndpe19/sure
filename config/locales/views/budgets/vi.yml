@@ -40,19 +40,27 @@ vi:
         amount: Số tiền
         edit: Chỉnh sửa
         title: Danh mục
-      on_track_categories:
-        short_title: Đúng kế hoạch
-        title: Đúng kế hoạch
-      over_budget_categories:
-        short_title: Vượt ngân sách
-        title: Vượt ngân sách
       filter:
+        aria_label: "Lọc danh mục ngân sách"
         all: Tất cả
-        on_track: Đúng kế hoạch
         over_budget: Vượt ngân sách
       tabs:
         actual: Thực tế
         budgeted: Ngân sách
+      columns:
+        actual: "Thực tế"
+        budget: "Ngân sách"
+        remaining: "Còn lại"
+      from_last_month: "+%{amount} từ tháng trước"
+      over_count:
+        one: "%{count} vượt"
+        other: "%{count} vượt"
+      sections:
+        fixed: "Cố định"
+        flexible: "Linh hoạt"
+      unused_categories:
+        one: "Hiện %{count} danh mục không dùng"
+        other: "Hiện %{count} danh mục không dùng"
     copy_previous_prompt:
       title: "Thiết lập ngân sách"
       description: "Bạn có thể sao chép ngân sách từ %{source_name} hoặc bắt đầu mới."

@@ -37,19 +37,27 @@ hu:
         amount: Összeg
         edit: Szerkesztés
         title: Kategóriák
-      on_track_categories:
-        short_title: Ütemben
-        title: Ütemben
-      over_budget_categories:
-        short_title: Túllépve
-        title: Túllépve
       filter:
+        aria_label: "Költségvetési kategóriák szűrése"
         all: Mind
-        on_track: Ütemben
         over_budget: Túllépve
       tabs:
         actual: Tényleges
         budgeted: Tervezett
+      columns:
+        actual: "Tényleges"
+        budget: "Keret"
+        remaining: "Maradék"
+      from_last_month: "+%{amount} a múlt hónapról"
+      over_count:
+        one: "%{count} túllépve"
+        other: "%{count} túllépve"
+      sections:
+        fixed: "Rögzített"
+        flexible: "Rugalmas"
+      unused_categories:
+        one: "%{count} nem használt kategória megjelenítése"
+        other: "%{count} nem használt kategória megjelenítése"
     copy_previous_prompt:
       title: "Állítsd be a költségvetésed"
       description: "Átmásolhatod a költségvetésed innen: %{source_name}, vagy kezdhetsz nulláról."

@@ -1,0 +1,17 @@
+<%# locals: (budget_category:, nested:) %>
+<% category = budget_category.category %>
+
+<%= link_to budget_budget_category_path(budget_category.budget, budget_category, **budget_owner_query),
+      class: class_names("flex items-center gap-3 px-4 py-3 focus-ring", "pl-12": nested),
+      data: { turbo_frame: "drawer" } do %>
+  <%= render DS::FilledIcon.new(icon: category.lucide_icon, text: category.display_name, hex_color: category.color, rounded: true) %>
+
+  <div class="min-w-0 flex-1">
+    <p class="text-sm font-medium text-primary truncate"><%= category.display_name %></p>
+    <p class="text-sm text-secondary font-medium privacy-sensitive">
+      <%= t("budget_categories.budget_category_form.monthly_average", amount: budget_category.median_monthly_expense_money.format(precision: 0)) %>
+    </p>
+  </div>
+
+  <p class="shrink-0 text-sm font-medium text-primary whitespace-nowrap privacy-sensitive"><%= format_money(budget_category.actual_spending_money) %></p>
+<% end %>

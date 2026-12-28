@@ -185,6 +185,21 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to categories_url
   end
 
+  test "update marks a parent category as a fixed expense" do
+    patch category_url(categories(:food_and_drink)), params: { category: { fixed_expense: "1" } }
+
+    assert_redirected_to categories_url
+    assert categories(:food_and_drink).reload.fixed_expense?
+  end
+
+  test "the form offers the fixed mark to parent categories only" do
+    get edit_category_url(categories(:food_and_drink))
+    assert_select "[data-color-icon-picker-target='rootOnly']:not([hidden]) input[type=checkbox][name='category[fixed_expense]']", count: 1
+
+    get edit_category_url(categories(:subcategory))
+    assert_select "[data-color-icon-picker-target='rootOnly'][hidden]", count: 1
+  end
+
   test "guest cannot create category" do
     sign_in family_guest
 

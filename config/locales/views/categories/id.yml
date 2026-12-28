@@ -26,6 +26,8 @@ id:
       icon: Ikon
       auto_adjust: sesuaikan otomatis.
       poor_contrast: "Kontras rendah, pilih warna lebih gelap atau"
+      fixed_expense_hint: "Tampilkan kategori ini di bagian Tetap di atas halaman anggaran."
+      fixed_expense_label: "Pengeluaran tetap"
     destroy_all:
       success: Semua kategori berhasil dihapus
     index:

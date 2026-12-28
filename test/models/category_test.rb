@@ -107,6 +107,15 @@ class CategoryTest < ActiveSupport::TestCase
     assert_equal parent.color, category.color, "subcategories inherit their parent's color"
   end
 
+  test "a category that gets a parent loses its fixed mark" do
+    category = @family.categories.create!(name: "Rent", color: "#000000", fixed_expense: true)
+    assert category.fixed_expense?
+
+    category.update!(parent: categories(:food_and_drink))
+
+    assert_not category.reload.fixed_expense?
+  end
+
   test "changing a parent's color updates its subcategories" do
     parent = categories(:food_and_drink)
     subcategory = @family.categories.create!(name: "Color Child", color: "#000000", parent: parent)

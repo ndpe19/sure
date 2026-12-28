@@ -44,8 +44,6 @@ ru:
       few: '%{count} платежа не зарезервированы: нет обменного курса'
       many: '%{count} платежей не зарезервированы: нет обменного курса'
       other: '%{count} платежа не зарезервированы: нет обменного курса'
-    budget_category:
-      rolled_over: +%{amount} перенесено
     move:
       button_title: Перенести деньги из этой категории
       cancel: Отмена
@@ -120,17 +118,28 @@ ru:
       filter:
         all: Все
         aria_label: Фильтр категорий бюджета
-        on_track: В пределах
         over_budget: Превышение
-      on_track_categories:
-        short_title: В пределах
-        title: В пределах
-      over_budget_categories:
-        short_title: Превышение
-        title: Превышение
       tabs:
         actual: Фактический
         budgeted: Запланированный
+      columns:
+        actual: "Факт"
+        budget: "Бюджет"
+        remaining: "Осталось"
+      from_last_month: "+%{amount} с прошлого месяца"
+      over_count:
+        one: "%{count} превышена"
+        few: "%{count} превышены"
+        many: "%{count} превышено"
+        other: "%{count} превышено"
+      sections:
+        fixed: "Постоянные"
+        flexible: "Гибкие"
+      unused_categories:
+        one: "Показать %{count} неиспользуемую категорию"
+        few: "Показать %{count} неиспользуемые категории"
+        many: "Показать %{count} неиспользуемых категорий"
+        other: "Показать %{count} неиспользуемой категории"
     switcher:
       aria_label: Переключить бюджет
       household: Общий

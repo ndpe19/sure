@@ -1,0 +1,34 @@
+<%# locals: (budget:, sections:) %>
+<% titled = sections.many? %>
+
+<div class="@container/budget space-y-4">
+  <div class="px-5 text-xs font-medium text-secondary">
+    <%= render "budgets/category_columns",
+          budgeted: t("budgets.show.columns.budget"),
+          actual: t("budgets.show.columns.actual"),
+          remaining: t("budgets.show.columns.remaining"),
+          labelled: false do %>
+      <span class="truncate"><%= budget.name %></span>
+    <% end %>
+  </div>
+
+  <% sections.each do |section| %>
+    <%= tag.section class: "bg-container-inset rounded-xl p-1",
+          data: (section.over_budget? ? {} : { budget_filter_target: "onTrack" }) do %>
+      <div class="px-4 py-2 text-xs font-medium text-secondary">
+        <%= render "budgets/category_columns",
+              budgeted: tag.span(format_budget_figure(section.budgeted, budget.currency), class: "privacy-sensitive"),
+              actual: tag.span(format_budget_figure(section.actual_spending, budget.currency), class: "privacy-sensitive"),
+              remaining: tag.span(format_budget_figure(section.remaining, budget.currency), class: "privacy-sensitive") do %>
+          <h3 class="uppercase truncate"><%= titled ? t("budgets.show.sections.#{section.key}") : t("budgets.actuals_summary.expenses") %></h3>
+        <% end %>
+      </div>
+
+      <div class="space-y-1">
+        <% section.groups.each do |group| %>
+          <%= render "budgets/category_group", budget: budget, group: group %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

@@ -24,6 +24,8 @@ pl:
       poor_contrast: Słaby kontrast, wybierz ciemniejszy kolor lub
       trigger_label: Wybierz kolor i ikonę
       unassigned: "(nieprzypisana)"
+      fixed_expense_hint: "Pokazuj tę kategorię w sekcji Stałe na górze strony budżetu."
+      fixed_expense_label: "Stały wydatek"
     index:
       bootstrap: Użyj domyślnych (zalecane)
       categories: Kategorie

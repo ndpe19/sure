@@ -21,6 +21,8 @@ hu:
       color: Szín
       icon: Ikon
       poor_contrast: "Gyenge kontraszt, válassz sötétebb színt vagy"
+      fixed_expense_hint: "A kategória a költségvetési oldal tetején, a Rögzített szakaszban jelenik meg."
+      fixed_expense_label: "Rögzített kiadás"
     destroy_all:
       success: Összes kategória törölve
     index:

@@ -51,20 +51,27 @@ en:
         amount: Amount
         edit: Edit
         title: Categories
-      on_track_categories:
-        short_title: On Track
-        title: On Track
-      over_budget_categories:
-        short_title: Over Budget
-        title: Over Budget
       filter:
         all: All
         aria_label: Filter budget categories
-        on_track: On Track
         over_budget: Over Budget
       tabs:
         actual: Actual
         budgeted: Budgeted
+      columns:
+        actual: "Actual"
+        budget: "Budget"
+        remaining: "Remaining"
+      from_last_month: "+%{amount} from last month"
+      over_count:
+        one: "%{count} over"
+        other: "%{count} over"
+      sections:
+        fixed: "Fixed"
+        flexible: "Flexible"
+      unused_categories:
+        one: "Show %{count} unused category"
+        other: "Show %{count} unused categories"
     copy_previous_prompt:
       title: "Set up your budget"
       description: "You can copy your budget from %{source_name} or start fresh."
@@ -84,8 +91,6 @@ en:
       left_to_allocate: left to allocate
       over_set: "> 100% set"
       percent_set: "%{percent} set"
-    budget_category:
-      rolled_over: "+%{amount} rolled over"
     budget_category_form:
       monthly_average: "%{amount}/m avg"
       rollover_label: Rollover

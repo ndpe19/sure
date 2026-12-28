@@ -212,6 +212,16 @@ class Budget < ApplicationRecord
     income_statement.reportable_transactions(period:)
   end
 
+  # How many transactions each category had in the last 12 months, counted with
+  # the eligibility and account scope of the totals. Measured from today and not
+  # from the budget's month, so the budget page keeps one order in every month.
+  def recent_transaction_counts
+    @recent_transaction_counts ||= begin
+      last_year = Period.custom(start_date: 12.months.ago.to_date, end_date: Date.current)
+      income_statement.reportable_transactions(period: last_year).group(:category_id).count
+    end
+  end
+
   # The accounts reportable_transactions counts for this viewer; nil means all.
   def reporting_account_ids
     income_statement.included_account_ids

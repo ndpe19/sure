@@ -1,0 +1,4 @@
+<%# locals: (line:, currency:) %>
+<span class="privacy-sensitive">
+  <%= render DS::Pill.new(label: format_budget_figure(line.remaining, currency), tone: budget_remaining_tone(line.remaining), marker: false, size: :md) %>
+</span>

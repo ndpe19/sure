@@ -17,20 +17,27 @@ de:
         amount: Betrag
         edit: Bearbeiten
         title: Kategorien
-      on_track_categories:
-        short_title: Im Plan
-        title: Im Plan
-      over_budget_categories:
-        short_title: Uber Budget
-        title: Uber Budget
       filter:
         all: Alle
-        on_track: Im Plan
         over_budget: Uber Budget
         aria_label: Budgetkategorien filtern
       tabs:
         actual: Ist
         budgeted: Budgetiert
+      columns:
+        actual: "Ist"
+        budget: "Budget"
+        remaining: "Übrig"
+      from_last_month: "+%{amount} aus dem Vormonat"
+      over_count:
+        one: "%{count} über Budget"
+        other: "%{count} über Budget"
+      sections:
+        fixed: "Fix"
+        flexible: "Flexibel"
+      unused_categories:
+        one: "%{count} ungenutzte Kategorie anzeigen"
+        other: "%{count} ungenutzte Kategorien anzeigen"
     actuals_summary:
       expenses: Ausgaben
       income: Einnahmen
@@ -84,8 +91,6 @@ de:
       left_to_allocate: noch zu verteilen
       over_set: "> 100 % verplant"
       percent_set: "%{percent} verplant"
-    budget_category:
-      rolled_over: "+%{amount} übertragen"
     budget_category_form:
       monthly_average: "%{amount}/M Ø"
       rollover_label: Übertrag

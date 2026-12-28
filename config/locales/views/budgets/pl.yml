@@ -12,8 +12,6 @@ pl:
       many: "%{count} rachunków nie jest zarezerwowanych, brak dostępnego kursu wymiany"
       one: 1 rachunek nie jest zarezerwowany, brak dostępnego kursu wymiany
       other: "%{count} rachunków nie jest zarezerwowanych, brak dostępnego kursu wymiany"
-    budget_category:
-      rolled_over: "+%{amount} przeniesione"
     budget_category_form:
       monthly_average: śr. %{amount}/mies.
       rollover_label: Przenoszenie
@@ -128,17 +126,28 @@ pl:
       filter:
         all: Wszystkie
         aria_label: Filtruj kategorie budżetu
-        on_track: Zgodnie z planem
         over_budget: Przekroczony budżet
-      on_track_categories:
-        short_title: Zgodnie z planem
-        title: Zgodnie z planem
-      over_budget_categories:
-        short_title: Przekroczony budżet
-        title: Przekroczony budżet
       tabs:
         actual: Rzeczywiste
         budgeted: Zaplanowane
+      columns:
+        actual: "Rzeczywiste"
+        budget: "Budżet"
+        remaining: "Pozostało"
+      from_last_month: "+%{amount} z poprzedniego miesiąca"
+      over_count:
+        one: "%{count} przekroczona"
+        few: "%{count} przekroczone"
+        many: "%{count} przekroczonych"
+        other: "%{count} przekroczonych"
+      sections:
+        fixed: "Stałe"
+        flexible: "Elastyczne"
+      unused_categories:
+        one: "Pokaż %{count} nieużywaną kategorię"
+        few: "Pokaż %{count} nieużywane kategorie"
+        many: "Pokaż %{count} nieużywanych kategorii"
+        other: "Pokaż %{count} nieużywanych kategorii"
     switcher:
       aria_label: Przełącz budżet
       household: Gospodarstwo domowe

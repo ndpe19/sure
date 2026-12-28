@@ -30,6 +30,7 @@ class Category < ApplicationRecord
   validate :parent_in_same_family
 
   before_save :inherit_color_from_parent
+  before_save :clear_fixed_expense, if: :subcategory?
   after_update :propagate_color_to_subcategories, if: :saved_change_to_color?
 
   # prepend: runs before dependent: :nullify's own before_destroy, so the
@@ -440,6 +441,11 @@ class Category < ApplicationRecord
   end
 
   private
+    # The mark places a whole group on the budget page, so only its parent holds it.
+    def clear_fixed_expense
+      self.fixed_expense = false
+    end
+
     def propagate_color_to_subcategories
       subcategories.update_all(color: color, updated_at: Time.current)
     end

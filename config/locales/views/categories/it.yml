@@ -22,6 +22,8 @@ it:
       icon: Icona
       auto_adjust: adattamento automatico.
       poor_contrast: "Contrasto scarso, scegli un colore più scuro o"
+      fixed_expense_hint: "Mostra questa categoria nella sezione Fisse, in cima alla pagina del budget."
+      fixed_expense_label: "Spesa fissa"
     destroy_all:
       success: Tutte le categorie eliminate
     index:

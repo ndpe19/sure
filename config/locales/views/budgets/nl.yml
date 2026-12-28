@@ -51,20 +51,27 @@ nl:
         amount: "Bedrag"
         edit: "Bewerken"
         title: "Categorieën"
-      on_track_categories:
-        short_title: "Op schema"
-        title: "Op schema"
-      over_budget_categories:
-        short_title: "Over budget"
-        title: "Over budget"
       filter:
         all: "Alles"
         aria_label: "Budgetcategorieën filteren"
-        on_track: "Op schema"
         over_budget: "Over budget"
       tabs:
         actual: "Werkelijk"
         budgeted: "Gebudgetteerd"
+      columns:
+        actual: "Werkelijk"
+        budget: "Budget"
+        remaining: "Resterend"
+      from_last_month: "+%{amount} van vorige maand"
+      over_count:
+        one: "%{count} over budget"
+        other: "%{count} over budget"
+      sections:
+        fixed: "Vast"
+        flexible: "Flexibel"
+      unused_categories:
+        one: "%{count} ongebruikte categorie tonen"
+        other: "%{count} ongebruikte categorieën tonen"
     copy_previous_prompt:
       title: "Stel uw budget in"
       description: "U kunt uw budget kopiëren van %{source_name} of opnieuw beginnen."
@@ -84,8 +91,6 @@ nl:
       left_to_allocate: "nog toe te wijzen"
       over_set: "> 100% ingesteld"
       percent_set: "%{percent} ingesteld"
-    budget_category:
-      rolled_over: "+%{amount} overgedragen"
     budget_category_form:
       monthly_average: "%{amount}/mnd gem."
       rollover_label: "Overdragen"

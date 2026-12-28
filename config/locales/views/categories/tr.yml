@@ -24,6 +24,8 @@ tr:
       poor_contrast: Zayıf kontrast, daha koyu bir renk seçin veya
       unassigned: "(atanmamış)"
       trigger_label: Renk ve simge seçin
+      fixed_expense_hint: "Bu kategoriyi bütçe sayfasının üstündeki Sabit bölümünde göster."
+      fixed_expense_label: "Sabit gider"
     index:
       bootstrap: Varsayılanları kullan (önerilir)
       categories: Kategoriler

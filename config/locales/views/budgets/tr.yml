@@ -43,8 +43,6 @@ tr:
     bills_reserved_unconvertible:
       one: '%{count} fatura için tutar ayrılamadı, döviz kuru mevcut değil'
       other: '%{count} fatura için tutar ayrılamadı, döviz kuru mevcut değil'
-    budget_category:
-      rolled_over: +%{amount} devredildi
     move:
       button_title: Bu kategoriden para taşı
       cancel: İptal
@@ -119,17 +117,24 @@ tr:
       filter:
         all: Tümü
         aria_label: Bütçe kategorilerini filtrele
-        on_track: Yolunda
         over_budget: Bütçe Aşıldı
-      on_track_categories:
-        short_title: Yolunda
-        title: Yolunda
-      over_budget_categories:
-        short_title: Bütçe Aşıldı
-        title: Bütçe Aşıldı
       tabs:
         actual: Gerçekleşen
         budgeted: Bütçelenen
+      columns:
+        actual: "Gerçekleşen"
+        budget: "Bütçe"
+        remaining: "Kalan"
+      from_last_month: "geçen aydan +%{amount}"
+      over_count:
+        one: "%{count} aşıldı"
+        other: "%{count} aşıldı"
+      sections:
+        fixed: "Sabit"
+        flexible: "Esnek"
+      unused_categories:
+        one: "Kullanılmayan %{count} kategoriyi göster"
+        other: "Kullanılmayan %{count} kategoriyi göster"
     switcher:
       aria_label: Bütçe değiştir
       household: Hane
