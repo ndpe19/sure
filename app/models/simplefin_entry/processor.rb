@@ -167,8 +167,7 @@ class SimplefinEntry::Processor
     # Epochs parsed as UTC timestamps via DateUtils
     def date
       # Prefer transaction date for revolving debt (credit cards/loans); otherwise prefer posted date
-      acct_type = simplefin_account&.account_type.to_s.strip.downcase.tr(" ", "_")
-      if %w[credit_card credit loan mortgage].include?(acct_type)
+      if revolving_debt?
         t = transacted_date
         return t if t
         p = posted_date
@@ -181,6 +180,15 @@ class SimplefinEntry::Processor
       end
       Rails.logger.error("SimpleFin transaction missing posted/transacted date: #{data.inspect}")
       raise ArgumentError, "Invalid date format: #{data[:posted].inspect} / #{data[:transacted_at].inspect}"
+    end
+
+    # SimpleFIN usually sends no account type, which is stored as "unknown", so
+    # the type of the linked Sure account counts too.
+    def revolving_debt?
+      return true if account&.accountable_type.in?(%w[CreditCard Loan])
+
+      acct_type = simplefin_account&.account_type.to_s.strip.downcase.tr(" ", "_")
+      %w[credit_card credit loan mortgage].include?(acct_type)
     end
 
     def posted_date
