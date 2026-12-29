@@ -34,3 +34,20 @@ tr:
       pending_marker: bekliyor
       runway: '%{months} ay yeter · %{pace}/ay'
       all_goals: Tüm hedefler
+      covers:
+        one: "%{months} ay yeter"
+        other: "%{months} ay yeter"
+      covers_part:
+        one: "1 ayın %{months} ayını karşılıyor"
+        other: "%{count} ayın %{months} ayını karşılıyor"
+      needs_monthly: "Ayda %{amount} gerekiyor"
+    goals_monthly_total:
+      title: "Her ay"
+      needed:
+        one: "Tarihli 1 hedef için gereken"
+        other: "Tarihli %{count} hedef için gereken"
+      usually_left: "Genelde birikime kalan"
+      short: "Her ay eksik kalan"
+      spare: "Her ay boşta kalan"
+      explainer: "Genelde kalan, son 12 aydaki olağan gelirinizden olağan harcamanızın çıkarılmasıdır. Yatırımlara aktarılan para harcama sayılmaz."
+      no_income: "Karşılaştırmak için son 12 ayda gelir yok."

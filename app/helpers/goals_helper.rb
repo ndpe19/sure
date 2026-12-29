@@ -20,6 +20,18 @@ module GoalsHelper
     )
   end
 
+  # "Covers 4.4 of 6 months" while a reserve is short, "Covers 6.5 months" once
+  # it is whole.
+  def goal_months_covered_label(goal)
+    months = number_with_precision(goal.months_covered, precision: 1, strip_insignificant_zeros: true)
+
+    if goal.months_covered < goal.target_months
+      t("plans.goals_card.covers_part", months: months, count: goal.target_months)
+    else
+      t("plans.goals_card.covers", months: months, count: goal.months_covered)
+    end
+  end
+
   # Fixed earmarks on `account` held by goals OTHER than the one being
   # edited, read from a pooled map loaded once per render
   # (Goal.pooled_allocations_for) rather than per account — the form lists

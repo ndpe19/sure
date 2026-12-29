@@ -40,6 +40,29 @@ pl:
       pending_marker: oczekuje
       runway: "%{months} mies. zapasu · %{pace}/mies."
       title: Twoje cele
+      covers:
+        one: "Wystarcza na %{months} miesiąc"
+        few: "Wystarcza na %{months} miesiące"
+        many: "Wystarcza na %{months} miesięcy"
+        other: "Wystarcza na %{months} miesiąca"
+      covers_part:
+        one: "Wystarcza na %{months} z 1 miesiąca"
+        few: "Wystarcza na %{months} z %{count} miesięcy"
+        many: "Wystarcza na %{months} z %{count} miesięcy"
+        other: "Wystarcza na %{months} z %{count} miesięcy"
+      needs_monthly: "Potrzeba %{amount}/mies."
+    goals_monthly_total:
+      title: "Co miesiąc"
+      needed:
+        one: "Potrzebne na 1 cel z datą"
+        few: "Potrzebne na %{count} cele z datą"
+        many: "Potrzebne na %{count} celów z datą"
+        other: "Potrzebne na %{count} celu z datą"
+      usually_left: "Zwykle zostaje na oszczędności"
+      short: "Brakuje co miesiąc"
+      spare: "Nadal wolne co miesiąc"
+      explainer: "To, co zwykle zostaje, to Twoje typowe dochody minus typowe wydatki z ostatnich 12 miesięcy. Pieniądze przeniesione do inwestycji nie liczą się jako wydatek."
+      no_income: "Brak dochodów z ostatnich 12 miesięcy do porównania."
     show:
       subtitle: 'Zdecyduj, na co idą Twoje pieniądze: co wydajesz, a co oszczędzasz.'
       title: Plan

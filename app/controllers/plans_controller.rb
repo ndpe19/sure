@@ -28,6 +28,7 @@ class PlansController < ApplicationController
                                      .count
 
     @retirement_plan = RetirementPlan.for(Current.user)
+    @goals_monthly_total = Goal::MonthlyTotal.new(@goals, retirement_plan: @retirement_plan, as_of: @as_of)
     # Medians and converted balances are not free, so they wait for a saved plan.
     @retirement_projection = @retirement_plan.projection(as_of: @as_of) if @retirement_plan.persisted?
 

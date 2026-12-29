@@ -37,3 +37,20 @@ pt-BR:
       pending_marker: pendente
       runway: dura %{months} meses · %{pace}/mês
       all_goals: Todas as metas
+      covers:
+        one: "Cobre %{months} mês"
+        other: "Cobre %{months} meses"
+      covers_part:
+        one: "Cobre %{months} de 1 mês"
+        other: "Cobre %{months} de %{count} meses"
+      needs_monthly: "Precisa de %{amount}/mês"
+    goals_monthly_total:
+      title: "A cada mês"
+      needed:
+        one: "Necessário para 1 meta com data"
+        other: "Necessário para %{count} metas com data"
+      usually_left: "Costuma sobrar para poupar"
+      short: "Falta a cada mês"
+      spare: "Ainda livre a cada mês"
+      explainer: "O que costuma sobrar é a sua renda típica menos os seus gastos típicos dos últimos 12 meses. Dinheiro movido para investimentos não conta como gasto."
+      no_income: "Nenhuma renda nos últimos 12 meses para comparar."

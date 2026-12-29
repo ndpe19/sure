@@ -34,3 +34,20 @@ it:
       pending_marker: in attesa
       runway: "%{months} mesi di autonomia · %{pace}/mese"
       all_goals: Tutti gli obiettivi
+      covers:
+        one: "Copre %{months} mese"
+        other: "Copre %{months} mesi"
+      covers_part:
+        one: "Copre %{months} di 1 mese"
+        other: "Copre %{months} di %{count} mesi"
+      needs_monthly: "Richiede %{amount}/mese"
+    goals_monthly_total:
+      title: "Ogni mese"
+      needed:
+        one: "Necessario per 1 obiettivo con data"
+        other: "Necessario per %{count} obiettivi con data"
+      usually_left: "Di solito resta da risparmiare"
+      short: "Manca ogni mese"
+      spare: "Ancora libero ogni mese"
+      explainer: "Quello che di solito resta sono le tue entrate tipiche meno le tue spese tipiche degli ultimi 12 mesi. Il denaro spostato negli investimenti non conta come spesa."
+      no_income: "Nessuna entrata negli ultimi 12 mesi con cui confrontare."

@@ -62,6 +62,38 @@ class PlansControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, response.body.scan(I18n.t("plans.goals_card.currency_warning", count: 2, currencies: "EUR")).size
   end
 
+  test "the goals card shows the months an emergency fund covers and what a dated goal needs" do
+    family = @user.family
+    family.goals.destroy_all
+    IncomeStatement.any_instance.stubs(:median_expense).returns(BigDecimal("5000"))
+    IncomeStatement.any_instance.stubs(:median_income).returns(BigDecimal("6000"))
+    fund = Account.create!(family: family, accountable: Depository.new, name: "Fund", currency: "USD", balance: 22_000)
+    family.goals.create!(name: "Emergency", currency: "USD", kind: "maintained", target_mode: "months_of_expenses", target_months: 6) do |g|
+      g.goal_accounts.build(account: fund)
+    end
+    car = Account.create!(family: family, accountable: Depository.new, name: "Car", currency: "USD", balance: 0)
+    family.goals.create!(name: "Car", currency: "USD", target_amount: 12_000, target_date: 300.days.from_now.to_date) do |g|
+      g.goal_accounts.build(account: car)
+    end
+
+    get plan_url
+
+    assert_response :success
+    assert_match I18n.t("plans.goals_card.covers_part", months: "4.4", count: 6), response.body
+    assert_match I18n.t("plans.goals_card.needs_monthly", amount: "$1,200"), response.body
+    assert_equal [ "$1,200", "$1,000", "$200" ], css_select("[data-goals-monthly-total] dd").map { |dd| dd.text.strip }
+    assert_match I18n.t("plans.goals_monthly_total.short"), response.body
+  end
+
+  test "the goals card has no monthly total without a dated goal" do
+    @user.family.goals.where.not(target_date: nil).destroy_all
+
+    get plan_url
+
+    assert_response :success
+    assert_select "[data-goals-monthly-total]", count: 0
+  end
+
   test "redirects users without preview access to budgets" do
     @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => false))
 

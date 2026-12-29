@@ -1,4 +1,4 @@
-<%# locals: (goals:, summary:, linkable_account_count:, family_has_goals:) %>
+<%# locals: (goals:, summary:, monthly_total:, linkable_account_count:, family_has_goals:) %>
 
 <%= render DS::Card.new do %>
   <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -79,6 +79,10 @@
       </div>
     <% end %>
 
+    <% if monthly_total.any? %>
+      <%= render "plans/goals_monthly_total", monthly_total: monthly_total %>
+    <% end %>
+
     <p class="mt-6 mb-1 text-[11px] font-medium uppercase tracking-wide text-secondary"><%= t(".active_goals") %></p>
     <div class="flex-1">
       <% shown_goals = goals.first(5) %>
@@ -86,8 +90,10 @@
         <%= link_to goal_path(goal), class: "flex items-center gap-3 py-2.5 group #{"border-b border-divider" unless index == shown_goals.size - 1}" do %>
           <%= render Goals::AvatarComponent.new(goal: goal, size: "md") %>
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 mb-1">
-              <span class="text-sm font-medium text-primary truncate"><%= goal.name %></span>
+            <%# Wraps, so on a phone the pill moves below the name instead of
+                cutting it down to its first letter. %>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+              <span class="max-w-full text-sm font-medium text-primary truncate"><%= goal.name %></span>
               <%= render Goals::StatusPillComponent.new(goal: goal) %>
               <% if goal.open_pledges.any? %>
                 <span class="text-xs text-warning shrink-0">· <%= t(".pending_marker") %></span>
@@ -104,6 +110,13 @@
             <% elsif goal.months_of_runway.present? %>
               <p class="text-xs text-subdued">
                 <%= t(".runway", months: goal.months_of_runway, pace: goal.pace_money.format(precision: 0)) %>
+              </p>
+            <% end %>
+            <% if goal.months_covered %>
+              <p class="text-xs text-subdued mt-1"><%= goal_months_covered_label(goal) %></p>
+            <% elsif goal.monthly_need %>
+              <p class="text-xs text-subdued tabular-nums mt-1 privacy-sensitive">
+                <%= t(".needs_monthly", amount: goal.monthly_need_money.format(precision: 0)) %>
               </p>
             <% end %>
           </div>

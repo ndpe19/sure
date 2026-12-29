@@ -37,3 +37,20 @@ nl:
       pending_marker: "in behandeling"
       runway: "%{months} mnd te gaan · %{pace}/mnd"
       all_goals: "Alle doelen"
+      covers:
+        one: "Dekt %{months} maand"
+        other: "Dekt %{months} maanden"
+      covers_part:
+        one: "Dekt %{months} van 1 maand"
+        other: "Dekt %{months} van %{count} maanden"
+      needs_monthly: "Vraagt %{amount}/mnd"
+    goals_monthly_total:
+      title: "Elke maand"
+      needed:
+        one: "Nodig voor 1 doel met een datum"
+        other: "Nodig voor %{count} doelen met een datum"
+      usually_left: "Meestal over om te sparen"
+      short: "Tekort per maand"
+      spare: "Nog vrij per maand"
+      explainer: "Wat meestal overblijft zijn uw gebruikelijke inkomsten min uw gebruikelijke uitgaven van de laatste 12 maanden. Geld dat naar beleggingen gaat, telt niet als uitgave."
+      no_income: "Geen inkomsten in de laatste 12 maanden om mee te vergelijken."

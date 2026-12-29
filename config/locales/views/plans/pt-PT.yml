@@ -34,3 +34,20 @@ pt-PT:
       pending_marker: por confirmar
       runway: "%{months} meses de reserva · %{pace}/mês"
       all_goals: Todos os objetivos
+      covers:
+        one: "Cobre %{months} mês"
+        other: "Cobre %{months} meses"
+      covers_part:
+        one: "Cobre %{months} de 1 mês"
+        other: "Cobre %{months} de %{count} meses"
+      needs_monthly: "Precisa de %{amount}/mês"
+    goals_monthly_total:
+      title: "Todos os meses"
+      needed:
+        one: "Necessário para 1 objetivo com data"
+        other: "Necessário para %{count} objetivos com data"
+      usually_left: "Costuma sobrar para poupar"
+      short: "Falta todos os meses"
+      spare: "Ainda livre todos os meses"
+      explainer: "O que costuma sobrar são os seus rendimentos habituais menos as suas despesas habituais dos últimos 12 meses. O dinheiro movido para investimentos não conta como despesa."
+      no_income: "Sem rendimentos nos últimos 12 meses para comparar."
