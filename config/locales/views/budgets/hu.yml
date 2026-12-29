@@ -21,6 +21,11 @@ hu:
       over: "%{amount} túllépve"
       left: "%{amount} maradt"
       spent: "%{amount} elköltve"
+    confirmations:
+      create:
+        success:
+          one: "A költségvetés alkalmazva erre és %{count} későbbi hónapra"
+          other: "A költségvetés alkalmazva erre és %{count} későbbi hónapra"
     edit:
       setup_title: "Állítsd be a költségvetésed"
       setup_description: "Add meg a havi bevételeidet és tervezett kiadásaidat a költségvetés beállításához."
@@ -29,6 +34,14 @@ hu:
       autosuggest_title: "Bevételi és kiadási keret automatikus javaslata"
       autosuggest_description: "Ez a tranzakcióelőzmények alapján készül. Az AI hibázhat, ellenőrizd folytatás előtt."
       continue: "Folytatás"
+    rest_of_year:
+      label: "Alkalmazás %{year} hátralévő részére"
+      plan_hint:
+        one: "Ezekre cseréli %{count} későbbi hónap kategóriakereteit"
+        other: "Ezekre cseréli %{count} későbbi hónap kategóriakereteit"
+      totals_hint:
+        one: "Mindkét összeget beállítja további %{count} hónapra is"
+        other: "Mindkét összeget beállítja további %{count} hónapra is"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"

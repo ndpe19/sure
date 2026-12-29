@@ -71,6 +71,11 @@ de:
       description: Du kannst dein Budget aus %{source_name} übernehmen oder neu anfangen.
       fresh_button: Neu anfangen
       title: Budget einrichten
+    confirmations:
+      create:
+        success:
+          one: "Budget auf diesen und %{count} späteren Monat angewendet"
+          other: "Budget auf diesen und %{count} spätere Monate angewendet"
     edit:
       autosuggest_description: Grundlage ist dein bisheriger Transaktionsverlauf. KI kann sich irren, prüf die Werte vor dem Fortfahren.
       autosuggest_title: Einnahmen & Ausgaben automatisch vorschlagen
@@ -79,6 +84,14 @@ de:
       expected_income: Erwartete Einnahmen
       setup_description: Trag unten deine monatlichen Einnahmen und geplanten Ausgaben ein, um dein Budget einzurichten.
       setup_title: Budget einrichten
+    rest_of_year:
+      label: "Auf den Rest von %{year} anwenden"
+      plan_hint:
+        one: "Ersetzt die Kategoriebudgets von %{count} späteren Monat durch diese"
+        other: "Ersetzt die Kategoriebudgets von %{count} späteren Monaten durch diese"
+      totals_hint:
+        one: "Setzt beide Beträge auch in %{count} späteren Monat"
+        other: "Setzt beide Beträge auch in %{count} späteren Monaten"
     over_allocation_warning:
       fix_allocations: Zuweisungen korrigieren
       over_allocated_message: Du hast mehr verplant, als dein Budget hergibt. Bitte korrigiere die Zuweisungen.

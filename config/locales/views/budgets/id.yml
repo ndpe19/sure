@@ -27,6 +27,11 @@ id:
       over: "%{amount} lebih"
       left: "sisa %{amount}"
       spent: "%{amount} terpakai"
+    confirmations:
+      create:
+        success:
+          one: "Anggaran diterapkan untuk bulan ini dan %{count} bulan berikutnya"
+          other: "Anggaran diterapkan untuk bulan ini dan %{count} bulan berikutnya"
     edit:
       setup_title: "Atur anggaran Anda"
       setup_description: "Masukkan pendapatan bulanan dan rencana pengeluaran Anda di bawah ini untuk mengatur anggaran."
@@ -35,6 +40,14 @@ id:
       autosuggest_title: "Saran otomatis anggaran pemasukan & pengeluaran"
       autosuggest_description: "Ini akan didasarkan pada riwayat transaksi. AI dapat membuat kesalahan, verifikasi sebelum melanjutkan."
       continue: "Lanjutkan"
+    rest_of_year:
+      label: "Terapkan ke sisa tahun %{year}"
+      plan_hint:
+        one: "Mengganti anggaran kategori %{count} bulan berikutnya dengan ini"
+        other: "Mengganti anggaran kategori %{count} bulan berikutnya dengan ini"
+      totals_hint:
+        one: "Juga menetapkan kedua jumlah untuk %{count} bulan berikutnya"
+        other: "Juga menetapkan kedua jumlah untuk %{count} bulan berikutnya"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"

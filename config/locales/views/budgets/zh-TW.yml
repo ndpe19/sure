@@ -27,6 +27,11 @@ zh-TW:
       over: 超支 %{amount}
       left: 剩餘 %{amount}
       spent: 已花費 %{amount}
+    confirmations:
+      create:
+        success:
+          one: "預算已套用到本月及後續 %{count} 個月"
+          other: "預算已套用到本月及後續 %{count} 個月"
     edit:
       setup_title: 設定您的預算
       setup_description: 在下方輸入您每月的收入與計畫支出，以完成預算設定。
@@ -35,6 +40,14 @@ zh-TW:
       autosuggest_title: 自動建議收入與支出預算
       autosuggest_description: 這會依據您的交易紀錄推算。AI 可能會出錯，請確認後再繼續。
       continue: 繼續
+    rest_of_year:
+      label: "套用到 %{year} 年剩餘月份"
+      plan_hint:
+        one: "以這些金額取代後續 %{count} 個月的類別預算"
+        other: "以這些金額取代後續 %{count} 個月的類別預算"
+      totals_hint:
+        one: "同時設定後續 %{count} 個月的這兩項金額"
+        other: "同時設定後續 %{count} 個月的這兩項金額"
     name:
       custom_range: '%{start} - %{end_date}'
       month_year: '%{month}'

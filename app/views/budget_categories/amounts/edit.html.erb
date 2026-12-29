@@ -18,13 +18,12 @@
     <% end %>
 
     <% if @later_budgets_count.positive? %>
-      <label class="flex items-start gap-2 cursor-pointer">
-        <%= f.checkbox :future_months, { checked: true, include_hidden: false, class: "checkbox checkbox--light shrink-0 mt-0.5" } %>
-        <span>
-          <%= t(".future_months") %>
-          <span class="block text-xs text-secondary"><%= t(".later_months", count: @later_budgets_count) %></span>
-        </span>
-      </label>
+      <%= render "budgets/later_months_option",
+            name: "budget_category[future_months]",
+            id: dom_id(@budget_category, :future_months),
+            checked: true,
+            label: t(".future_months"),
+            hint: t(".later_months", count: @later_budgets_count) %>
     <% end %>
 
     <%= f.submit t(".save") %>

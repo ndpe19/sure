@@ -22,7 +22,14 @@ class BudgetsController < ApplicationController
 
   def update
     @budget.update!(budget_params)
-    redirect_to budget_budget_categories_path(@budget, **budget_owner_query)
+
+    if params[:rest_of_year] == "1"
+      Budget::RestOfYear.new(@budget).apply_totals!
+      # The next step offers the same choice for the categories, already ticked.
+      redirect_to budget_budget_categories_path(@budget, rest_of_year: 1, **budget_owner_query)
+    else
+      redirect_to budget_budget_categories_path(@budget, **budget_owner_query)
+    end
   end
 
   def copy_previous

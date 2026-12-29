@@ -24,6 +24,11 @@ vi:
       over: "%{amount} vượt"
       left: "%{amount} còn lại"
       spent: "%{amount} đã chi"
+    confirmations:
+      create:
+        success:
+          one: "Đã áp dụng ngân sách cho tháng này và %{count} tháng sau"
+          other: "Đã áp dụng ngân sách cho tháng này và %{count} tháng sau"
     edit:
       setup_title: "Thiết lập ngân sách"
       setup_description: "Nhập thu nhập hàng tháng và chi tiêu kế hoạch bên dưới để thiết lập ngân sách."
@@ -32,6 +37,14 @@ vi:
       autosuggest_title: "Tự động đề xuất ngân sách thu nhập & chi tiêu"
       autosuggest_description: "Dựa trên lịch sử giao dịch. AI có thể mắc lỗi, hãy xác minh trước khi tiếp tục."
       continue: "Tiếp tục"
+    rest_of_year:
+      label: "Áp dụng cho phần còn lại của năm %{year}"
+      plan_hint:
+        one: "Thay ngân sách danh mục của %{count} tháng sau bằng các số này"
+        other: "Thay ngân sách danh mục của %{count} tháng sau bằng các số này"
+      totals_hint:
+        one: "Cũng đặt cả hai số tiền cho %{count} tháng sau"
+        other: "Cũng đặt cả hai số tiền cho %{count} tháng sau"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"

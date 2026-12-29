@@ -27,6 +27,11 @@ pt-PT:
       over: "%{amount} excedido"
       left: "%{amount} restante"
       spent: "%{amount} gasto"
+    confirmations:
+      create:
+        success:
+          one: "Orçamento aplicado a este mês e a %{count} mês posterior"
+          other: "Orçamento aplicado a este mês e a %{count} meses posteriores"
     edit:
       setup_title: "Configure o seu orçamento"
       setup_description: "Introduza os seus rendimentos mensais e os gastos planeados abaixo para configurar o seu orçamento."
@@ -35,6 +40,14 @@ pt-PT:
       autosuggest_title: "Sugestão automática de orçamento de rendimentos e gastos"
       autosuggest_description: "Isto será baseado no histórico de transações. A IA pode cometer erros, verifique antes de continuar."
       continue: "Continuar"
+    rest_of_year:
+      label: "Aplicar ao resto de %{year}"
+      plan_hint:
+        one: "Substitui os orçamentos por categoria de %{count} mês posterior por estes"
+        other: "Substitui os orçamentos por categoria de %{count} meses posteriores por estes"
+      totals_hint:
+        one: "Também define os dois valores em %{count} mês posterior"
+        other: "Também define os dois valores em %{count} meses posteriores"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"

@@ -1,6 +1,7 @@
 require "application_system_test_case"
 
 class BudgetCategoriesTest < ApplicationSystemTestCase
+  include ActionView::RecordIdentifier
   include EntriesTestHelper
 
   setup do
@@ -89,6 +90,22 @@ class BudgetCategoriesTest < ApplicationSystemTestCase
 
     assert_selector "button[aria-label='Change the budget of Fun presentation ($120)']"
     assert_no_text "Dining presentation"
+  end
+
+  test "the setup repeats an amount typed just before the confirmation in the rest of the year" do
+    october = Budget.find_or_bootstrap(@budget.family, start_date: Date.new(Date.current.year + 1, 10, 1))
+    october.update!(budgeted_spending: 500, expected_income: 900)
+    visit budget_budget_categories_path(october)
+
+    check "Apply to the rest of #{october.start_date.year}"
+    fill_in dom_id(october.budget_categories.find_by!(category: @fun.category), :budgeted_spending), with: "120"
+    click_button "Confirm"
+
+    assert_text "Budget applied to this month and 2 later months"
+    3.times do |months|
+      budget = @budget.family.budgets.find_by!(start_date: october.start_date + months.months)
+      assert_equal 120, budget.budget_categories.find_by!(category: @fun.category).budgeted_spending
+    end
   end
 
   private

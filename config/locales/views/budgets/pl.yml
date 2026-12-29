@@ -122,6 +122,13 @@ pl:
       description: Możesz skopiować budżet z %{source_name} lub zacząć od zera.
       fresh_button: Zacznij od zera
       title: Skonfiguruj swój budżet
+    confirmations:
+      create:
+        success:
+          one: "Zastosowano budżet do tego i %{count} późniejszego miesiąca"
+          few: "Zastosowano budżet do tego i %{count} późniejszych miesięcy"
+          many: "Zastosowano budżet do tego i %{count} późniejszych miesięcy"
+          other: "Zastosowano budżet do tego i %{count} późniejszego miesiąca"
     edit:
       autosuggest_description: Będzie oparte na historii transakcji. AI może się mylić,
         sprawdź przed kontynuowaniem.
@@ -132,6 +139,18 @@ pl:
       setup_description: Wpisz poniżej swoje miesięczne zarobki i planowane wydatki,
         żeby skonfigurować budżet.
       setup_title: Skonfiguruj budżet
+    rest_of_year:
+      label: "Zastosuj do końca roku %{year}"
+      plan_hint:
+        one: "Zastępuje budżety kategorii w %{count} późniejszym miesiącu tymi"
+        few: "Zastępuje budżety kategorii w %{count} późniejszych miesiącach tymi"
+        many: "Zastępuje budżety kategorii w %{count} późniejszych miesiącach tymi"
+        other: "Zastępuje budżety kategorii w %{count} późniejszego miesiąca tymi"
+      totals_hint:
+        one: "Ustawia obie kwoty także w %{count} późniejszym miesiącu"
+        few: "Ustawia obie kwoty także w %{count} późniejszych miesiącach"
+        many: "Ustawia obie kwoty także w %{count} późniejszych miesiącach"
+        other: "Ustawia obie kwoty także w %{count} późniejszego miesiąca"
     name:
       custom_range: "%{start} do %{end_date}"
       month_year: "%{month}"

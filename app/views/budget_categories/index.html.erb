@@ -20,7 +20,7 @@
           <%= render "budget_categories/no_categories" %>
         </div>
       <% else %>
-        <div class="max-w-md mx-auto" data-controller="budget-move">
+        <div class="max-w-md mx-auto" data-controller="budget-move budget-confirm" data-action="change->budget-confirm#edited turbo:submit-start->budget-confirm#saving turbo:submit-end->budget-confirm#saved">
           <%= render "budget_categories/allocation_progress", budget: @budget %>
 
           <div class="space-y-4 mb-4">
@@ -44,6 +44,14 @@
 
             <%= render "budget_categories/uncategorized_budget_category_form", budget: @budget %>
           </div>
+
+          <%# Outside the confirm button, which is replaced after each saved amount. %>
+          <%= render "budgets/rest_of_year_option",
+                budget: @budget,
+                hint: :plan_hint,
+                form_id: dom_id(@budget, :confirm_form),
+                checked: params[:rest_of_year] == "1",
+                class_name: "mb-4" %>
 
           <%= render "budget_categories/confirm_button", budget: @budget %>
 

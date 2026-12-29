@@ -108,6 +108,11 @@ tr:
         başlayabilirsiniz.
       fresh_button: Sıfırdan başla
       title: Bütçenizi kurun
+    confirmations:
+      create:
+        success:
+          one: "Bütçe bu aya ve sonraki %{count} aya uygulandı"
+          other: "Bütçe bu aya ve sonraki %{count} aya uygulandı"
     edit:
       autosuggest_description: Bu, işlem geçmişinize dayanacaktır. Yapay zeka hata
         yapabilir, devam etmeden önce doğrulayın.
@@ -118,6 +123,14 @@ tr:
       setup_description: Bütçenizi kurmak için aşağıya aylık kazancınızı ve planlanan
         harcamanızı girin.
       setup_title: Bütçenizi kurun
+    rest_of_year:
+      label: "%{year} yılının geri kalanına uygula"
+      plan_hint:
+        one: "Sonraki %{count} ayın kategori bütçelerini bunlarla değiştirir"
+        other: "Sonraki %{count} ayın kategori bütçelerini bunlarla değiştirir"
+      totals_hint:
+        one: "Sonraki %{count} ayda da iki tutarı ayarlar"
+        other: "Sonraki %{count} ayda da iki tutarı ayarlar"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"

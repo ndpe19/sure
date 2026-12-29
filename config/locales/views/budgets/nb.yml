@@ -27,6 +27,11 @@ nb:
       over: '%{amount} over'
       left: '%{amount} igjen'
       spent: '%{amount} brukt'
+    confirmations:
+      create:
+        success:
+          one: "Budsjettet er brukt for denne måneden og %{count} senere måned"
+          other: "Budsjettet er brukt for denne måneden og %{count} senere måneder"
     edit:
       setup_title: Sett opp budsjettet ditt
       setup_description: Skriv inn månedlig inntekt og planlagt forbruk nedenfor for å sette opp budsjettet.
@@ -35,6 +40,14 @@ nb:
       autosuggest_title: Foreslå inntekts- og forbruksbudsjett automatisk
       autosuggest_description: Dette baseres på transaksjonshistorikken. AI kan gjøre feil, så kontroller før du fortsetter.
       continue: Fortsett
+    rest_of_year:
+      label: "Bruk for resten av %{year}"
+      plan_hint:
+        one: "Erstatter kategoribudsjettene i %{count} senere måned med disse"
+        other: "Erstatter kategoribudsjettene i %{count} senere måneder med disse"
+      totals_hint:
+        one: "Angir også begge beløpene i %{count} senere måned"
+        other: "Angir også begge beløpene i %{count} senere måneder"
     name:
       custom_range: '%{start} – %{end_date}'
       month_year: '%{month}'

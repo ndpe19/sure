@@ -377,29 +377,39 @@ class Budget < ApplicationRecord
     raise ArgumentError, "source budget must precede target budget" unless source_budget.start_date < start_date
 
     Budget.transaction do
-      update!(
-        budgeted_spending: source_budget.budgeted_spending,
-        expected_income: source_budget.expected_income
-      )
-
-      target_by_category = budget_categories.index_by(&:category_id)
-
-      source_budget.budget_categories.each do |source_bc|
-        target_bc = target_by_category[source_bc.category_id]
-        next unless target_bc
-
-        # The toggle is a preference and travels with the copy; the amount
-        # is derived state that only Budget::RolloverCalculator may write.
-        target_bc.update!(
-          budgeted_spending: source_bc.budgeted_spending,
-          rollover_enabled: source_bc.rollover_enabled
-        )
-      end
+      copy_plan_from(source_budget)
 
       # Copying the toggle changes what the chain should hold, and this runs
       # after find_or_bootstrap already recomputed it. Recompute again so the
       # target doesn't sit on a zero carry until the next page load.
       Budget::RolloverCalculator.new(family: family, user: user).recompute!
+    end
+  end
+
+  def copy_totals_from(source_budget)
+    update!(
+      budgeted_spending: source_budget.budgeted_spending,
+      expected_income: source_budget.expected_income
+    )
+  end
+
+  # Copies the totals and every category line. The carry depends on the copied
+  # lines, so the caller must recompute the rollover chain afterwards.
+  def copy_plan_from(source_budget)
+    copy_totals_from(source_budget)
+
+    target_by_category = budget_categories.index_by(&:category_id)
+
+    source_budget.budget_categories.each do |source_bc|
+      target_bc = target_by_category[source_bc.category_id]
+      next unless target_bc
+
+      # The toggle is a preference and travels with the copy; the amount
+      # is derived state that only Budget::RolloverCalculator may write.
+      target_bc.update!(
+        budgeted_spending: source_bc.budgeted_spending,
+        rollover_enabled: source_bc.rollover_enabled
+      )
     end
   end
 

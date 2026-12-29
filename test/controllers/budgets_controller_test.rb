@@ -242,6 +242,45 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label^=?]", "Change the budget of Uncategorized", count: 0
   end
 
+  test "update changes only its own month by default" do
+    october = Date.new(Date.current.year + 1, 10, 1)
+    budget = Budget.find_or_bootstrap(@user.family, start_date: october)
+
+    assert_no_difference "Budget.count" do
+      patch budget_path(budget), params: { budget: { budgeted_spending: 700, expected_income: 1000 } }
+    end
+
+    assert_redirected_to budget_budget_categories_path(budget)
+    assert_equal 700, budget.reload.budgeted_spending
+  end
+
+  test "update sets the totals of the rest of the year and keeps the choice for the categories" do
+    october = Date.new(Date.current.year + 1, 10, 1)
+    budget = Budget.find_or_bootstrap(@user.family, start_date: october)
+
+    patch budget_path(budget), params: { budget: { budgeted_spending: 700, expected_income: 1000 }, rest_of_year: "1" }
+
+    assert_redirected_to budget_budget_categories_path(budget, rest_of_year: 1)
+    later = @user.family.budgets.where(start_date: [ october + 1.month, october + 2.months ])
+    assert_equal [ [ 700, 1000 ] ] * 2, later.map { |month| [ month.budgeted_spending, month.expected_income ] }
+
+    follow_redirect!
+    assert_select "input[type=checkbox][name=rest_of_year][checked][form=?]", dom_id(budget, :confirm_form), count: 1
+    assert_select "form##{dom_id(budget, :confirm_form)}[action=?]", budget_confirmation_path(budget), count: 1
+  end
+
+  test "the setup offers the rest of the year, but not in its last month" do
+    year = Date.current.year + 1
+
+    get edit_budget_path("nov-#{year}")
+    assert_select "label", text: /Apply to the rest of #{year}\s+Also sets both amounts in 1 later month/
+    assert_select "input[type=checkbox][name=rest_of_year][checked]", count: 0
+
+    get edit_budget_path("dec-#{year}")
+    assert_response :success
+    assert_select "input[name=rest_of_year]", count: 0
+  end
+
   private
     def add_budget_line(budget, name, budgeted: 0, **attributes)
       category = budget.family.categories.create!(name: name, color: "#4da568", **attributes)

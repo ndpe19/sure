@@ -27,6 +27,11 @@ nl:
       over: "%{amount} over budget"
       left: "%{amount} over"
       spent: "%{amount} uitgegeven"
+    confirmations:
+      create:
+        success:
+          one: "Budget toegepast op deze maand en %{count} latere maand"
+          other: "Budget toegepast op deze maand en %{count} latere maanden"
     edit:
       setup_title: "Stel uw budget in"
       setup_description: "Voer hieronder uw maandelijkse inkomsten en geplande uitgaven in om uw budget in te stellen."
@@ -35,6 +40,14 @@ nl:
       autosuggest_title: "Inkomsten- en uitgavenbudget automatisch voorstellen"
       autosuggest_description: "Dit is gebaseerd op de transactiegeschiedenis. AI kan fouten maken, controleer voordat u doorgaat."
       continue: "Doorgaan"
+    rest_of_year:
+      label: "Toepassen op de rest van %{year}"
+      plan_hint:
+        one: "Vervangt de categoriebudgetten van %{count} latere maand door deze"
+        other: "Vervangt de categoriebudgetten van %{count} latere maanden door deze"
+      totals_hint:
+        one: "Stelt beide bedragen ook in voor %{count} latere maand"
+        other: "Stelt beide bedragen ook in voor %{count} latere maanden"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"

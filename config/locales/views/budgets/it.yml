@@ -24,6 +24,11 @@ it:
       over: "%{amount} in eccesso"
       left: "%{amount} rimasto"
       spent: "%{amount} speso"
+    confirmations:
+      create:
+        success:
+          one: "Budget applicato a questo mese e a %{count} mese successivo"
+          other: "Budget applicato a questo mese e a %{count} mesi successivi"
     edit:
       setup_title: "Configura il tuo budget"
       setup_description: "Inserisci le tue entrate mensili e le spese pianificate per configurare il budget."
@@ -32,6 +37,14 @@ it:
       autosuggest_title: "Suggerisci automaticamente entrate e spese"
       autosuggest_description: "Si baserà sulla cronologia delle transazioni. L'AI può commettere errori, verifica prima di continuare."
       continue: "Continua"
+    rest_of_year:
+      label: "Applica al resto del %{year}"
+      plan_hint:
+        one: "Sostituisce i budget per categoria di %{count} mese successivo con questi"
+        other: "Sostituisce i budget per categoria di %{count} mesi successivi con questi"
+      totals_hint:
+        one: "Imposta entrambi gli importi anche in %{count} mese successivo"
+        other: "Imposta entrambi gli importi anche in %{count} mesi successivi"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"
