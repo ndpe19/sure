@@ -788,7 +788,7 @@ class PagesController < ApplicationController
       category_ids = category_filter.category_ids
 
       cumulative_series = ->(period) do
-        daily = income_statement.daily_expense_series(period: period, category_ids: category_ids).index_by(&:date)
+        daily = income_statement.net_daily_expense_series(period: period, category_ids: category_ids).index_by(&:date)
         cumulative_spending_series(period, daily)
       end
 
@@ -907,11 +907,13 @@ class PagesController < ApplicationController
       # doesn't report totals for its not-yet-arrived days.
       selected_end_date = [ selected_month.end_of_month, Date.current ].min
       selected_period = Period.custom(start_date: selected_month, end_date: selected_end_date)
-      selected_totals = income_statement.totals_for(selected_period, account_ids: account_ids)
 
       # One grouped query for every bar rather than a totals query per month.
+      # Refunds lower the spending of their category, as in Reports.
       chart_period = Period.custom(start_date: months.first, end_date: selected_end_date)
-      monthly_totals = income_statement.monthly_income_expense_totals(period: chart_period, account_ids: account_ids)
+      monthly_totals = income_statement.net_monthly_totals(period: chart_period, account_ids: account_ids)
+      selected_totals = monthly_totals.fetch(selected_month, { income: 0.to_d, expense: 0.to_d })
+      currency = income_statement.family.currency
 
       bars = months.map do |month_start|
         end_date = [ month_start.end_of_month, Date.current ].min
@@ -937,9 +939,9 @@ class PagesController < ApplicationController
         bars: bars,
         period: selected_period,
         month: selected_month,
-        income: selected_totals.income_money,
-        expense: selected_totals.expense_money,
-        balance: selected_totals.income_money - selected_totals.expense_money,
+        income: Money.new(selected_totals[:income], currency),
+        expense: Money.new(selected_totals[:expense], currency),
+        balance: Money.new(selected_totals[:income] - selected_totals[:expense], currency),
         account_ids: account_ids
       }
     end

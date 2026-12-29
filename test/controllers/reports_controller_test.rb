@@ -1331,6 +1331,30 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tr[data-category='category-#{subcategory_games.id}']", text: /^Games/
   end
 
+  test "a refund lowers its category's spending in the cards, the breakdown and the export" do
+    account = @family.accounts.create!(name: "Refund Card", currency: @family.currency, balance: 0, accountable: CreditCard.new)
+    parent = @family.categories.create!(name: "Home goods")
+    furniture = @family.categories.create!(name: "Sofas", parent: parent)
+    tag = @family.tags.create!(name: "Refund test")
+    [ [ 1000, 5 ], [ 200, 6 ], [ -900, 20 ] ].each do |amount, day|
+      create_transaction(account: account, amount: amount, category: furniture, date: Date.new(2024, 3, day))
+        .transaction.tags << tag
+    end
+    params = { period_type: :custom, start_date: "2024-03-01", end_date: "2024-03-31", filter_tag_ids: [ tag.id ] }
+
+    get reports_path(params)
+    assert_response :ok
+    assert_select "tr[data-category='category-#{parent.id}']", count: 1, text: /\$300\.00/
+    assert_select "tr[data-category='category-#{furniture.id}']", count: 1, text: /\$300\.00/
+    assert_select ".text-2xl", text: "$300.00"
+    assert_select ".text-2xl", text: "$0.00"
+
+    get export_transactions_reports_path(params.merge(format: :csv))
+    rows = CSV.parse(response.body)
+    assert_includes rows, [ "Sofas", "$300.00", "$300.00" ]
+    assert_not_includes rows.map(&:first), "INCOME"
+  end
+
   test "index lets keyboard users scroll the breakdown table" do
     create_transaction(account: @family.accounts.first, name: "Lunch", amount: 15, category: categories(:food_and_drink))
 

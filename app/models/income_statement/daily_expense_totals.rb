@@ -10,13 +10,15 @@ class IncomeStatement::DailyExpenseTotals
 
   # `by_category: true` splits each day's total by the transactions'
   # category_id (nil for uncategorized), so callers can narrow the series to
-  # some categories without another query.
-  def initialize(family, transactions_scope:, date_range:, included_account_ids: nil, by_category: false)
+  # some categories without another query. `classification: "income"` sums the
+  # money in instead, which is what refunds are read from.
+  def initialize(family, transactions_scope:, date_range:, included_account_ids: nil, by_category: false, classification: "expense")
     @family = family
     @transactions_scope = transactions_scope
     @date_range = date_range
     @included_account_ids = included_account_ids
     @by_category = by_category
+    @classification = classification
 
     validate_date_range!
   end
@@ -44,7 +46,7 @@ class IncomeStatement::DailyExpenseTotals
 
     # Mirrors IncomeStatement::Totals' transactions subquery, but groups by
     # entry date (and category, when asked) instead of category alone, and
-    # keeps only the expense rows. The classification CASE is repeated in the
+    # keeps only the rows of one classification. The classification CASE is repeated in the
     # GROUP BY (rather than referenced by alias) because only some databases
     # accept aliases there.
     def query_sql_body
@@ -68,7 +70,7 @@ class IncomeStatement::DailyExpenseTotals
             #{include_finance_accounts_sql}
           GROUP BY ae.date, #{category_column_sql("at.category_id")}#{classification_sql("at")}
         ) daily
-        WHERE classification = 'expense'
+        WHERE classification = :classification
         ORDER BY day
       SQL
     end
@@ -80,7 +82,7 @@ class IncomeStatement::DailyExpenseTotals
     end
 
     def sql_params
-      params = base_sql_params(start_date: @date_range.begin, end_date: @date_range.end)
+      params = base_sql_params(start_date: @date_range.begin, end_date: @date_range.end, classification: @classification)
       params[:included_account_ids] = @included_account_ids if @included_account_ids
       params
     end
