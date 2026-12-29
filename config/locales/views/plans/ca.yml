@@ -34,3 +34,20 @@ ca:
       pending_marker: pendent
       runway: '%{months} mesos de marge · %{pace}/mes'
       all_goals: Tots els objectius
+      covers:
+        one: "Cobreix %{months} mes"
+        other: "Cobreix %{months} mesos"
+      covers_part:
+        one: "Cobreix %{months} d'1 mes"
+        other: "Cobreix %{months} de %{count} mesos"
+      needs_monthly: "Necessita %{amount}/mes"
+    goals_monthly_total:
+      title: "Cada mes"
+      needed:
+        one: "Necessari per a 1 objectiu amb data"
+        other: "Necessari per a %{count} objectius amb data"
+      usually_left: "Sol quedar per estalviar"
+      short: "Falta cada mes"
+      spare: "Encara lliure cada mes"
+      explainer: "El que sol quedar són els teus ingressos habituals menys les teves despeses habituals dels últims 12 mesos. Els diners moguts a inversions no compten com a despesa."
+      no_income: "No hi ha ingressos en els últims 12 mesos per comparar."

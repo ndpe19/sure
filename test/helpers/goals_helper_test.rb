@@ -11,6 +11,15 @@ class GoalsHelperTest < ActionView::TestCase
     )
   end
 
+  test "the months a reserve covers name the target only while it is short" do
+    reserve = Goal.new(target_months: 6)
+
+    { "4.4" => "Covers 4.4 of 6 months", "6" => "Covers 6 months", "7.25" => "Covers 7.3 months" }.each do |months, label|
+      reserve.stubs(:months_covered).returns(BigDecimal(months))
+      assert_equal label, goal_months_covered_label(reserve)
+    end
+  end
+
   test "sums the fixed earmarks other goals hold on the account" do
     build_goal("A", 2_000)
     build_goal("B", 1_500)

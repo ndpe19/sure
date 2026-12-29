@@ -34,6 +34,23 @@ fr:
       pending_marker: en attente
       runway: "%{months} mois d'autonomie · %{pace}/mois"
       title: Vos objectifs
+      covers:
+        one: "Couvre %{months} mois"
+        other: "Couvre %{months} mois"
+      covers_part:
+        one: "Couvre %{months} mois sur 1"
+        other: "Couvre %{months} mois sur %{count}"
+      needs_monthly: "Demande %{amount}/mois"
+    goals_monthly_total:
+      title: "Chaque mois"
+      needed:
+        one: "Nécessaire pour 1 objectif daté"
+        other: "Nécessaire pour %{count} objectifs datés"
+      usually_left: "Reste d'habitude à épargner"
+      short: "Manque chaque mois"
+      spare: "Encore libre chaque mois"
+      explainer: "Ce qui reste d'habitude correspond à vos revenus habituels moins vos dépenses habituelles des 12 derniers mois. L'argent placé en investissements ne compte pas comme une dépense."
+      no_income: "Aucun revenu sur les 12 derniers mois pour comparer."
     show:
       subtitle: 'Décidez où va votre argent : ce que vous dépensez et ce que vous épargnez.'
       title: Plan

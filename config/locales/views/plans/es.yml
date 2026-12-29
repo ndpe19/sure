@@ -37,3 +37,20 @@ es:
       pending_marker: pendiente
       runway: "%{months} meses de margen · %{pace}/mes"
       all_goals: Todos los objetivos
+      covers:
+        one: "Cubre %{months} mes"
+        other: "Cubre %{months} meses"
+      covers_part:
+        one: "Cubre %{months} de 1 mes"
+        other: "Cubre %{months} de %{count} meses"
+      needs_monthly: "Necesita %{amount}/mes"
+    goals_monthly_total:
+      title: "Cada mes"
+      needed:
+        one: "Necesario para 1 objetivo con fecha"
+        other: "Necesario para %{count} objetivos con fecha"
+      usually_left: "Suele quedar para ahorrar"
+      short: "Falta cada mes"
+      spare: "Aún libre cada mes"
+      explainer: "Lo que suele quedar son tus ingresos habituales menos tus gastos habituales de los últimos 12 meses. El dinero movido a inversiones no cuenta como gasto."
+      no_income: "No hay ingresos en los últimos 12 meses con los que comparar."

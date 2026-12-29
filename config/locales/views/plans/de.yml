@@ -37,3 +37,20 @@ de:
       currency_warning:
         one: "1 Ziel lässt Guthaben in %{currencies} unberücksichtigt (noch kein Wechselkurs)."
         other: "%{count} Ziele lassen Guthaben in %{currencies} unberücksichtigt (noch kein Wechselkurs)."
+      covers:
+        one: "Reicht für %{months} Monat"
+        other: "Reicht für %{months} Monate"
+      covers_part:
+        one: "Reicht für %{months} von 1 Monat"
+        other: "Reicht für %{months} von %{count} Monaten"
+      needs_monthly: "Braucht %{amount}/Mon."
+    goals_monthly_total:
+      title: "Jeden Monat"
+      needed:
+        one: "Benötigt für 1 Ziel mit Datum"
+        other: "Benötigt für %{count} Ziele mit Datum"
+      usually_left: "Bleibt meist zum Sparen"
+      short: "Fehlt jeden Monat"
+      spare: "Bleibt jeden Monat frei"
+      explainer: "Was meist bleibt, sind deine typischen Einnahmen minus deine typischen Ausgaben der letzten 12 Monate. In Anlagen verschobenes Geld zählt nicht als Ausgabe."
+      no_income: "Keine Einnahmen in den letzten 12 Monaten zum Vergleichen."

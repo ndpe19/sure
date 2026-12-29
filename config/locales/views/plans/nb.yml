@@ -37,3 +37,20 @@ nb:
       currency_warning:
         one: "%{count} mål utelater saldoer i %{currencies} (ingen valutakurs ennå)."
         other: "%{count} mål utelater saldoer i %{currencies} (ingen valutakurs ennå)."
+      covers:
+        one: "Dekker %{months} måned"
+        other: "Dekker %{months} måneder"
+      covers_part:
+        one: "Dekker %{months} av 1 måned"
+        other: "Dekker %{months} av %{count} måneder"
+      needs_monthly: "Trenger %{amount}/md."
+    goals_monthly_total:
+      title: "Hver måned"
+      needed:
+        one: "Trengs til 1 mål med dato"
+        other: "Trengs til %{count} mål med dato"
+      usually_left: "Vanligvis igjen til sparing"
+      short: "Mangler hver måned"
+      spare: "Fortsatt ledig hver måned"
+      explainer: "Det som vanligvis er igjen, er dine typiske inntekter minus dine typiske utgifter de siste 12 månedene. Penger flyttet til investeringer regnes ikke som utgifter."
+      no_income: "Ingen inntekter de siste 12 månedene å sammenligne med."

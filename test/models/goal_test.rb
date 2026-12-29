@@ -765,6 +765,34 @@ class GoalTest < ActiveSupport::TestCase
     assert_equal BigDecimal("3000"), goal.reload.target_amount.to_d
   end
 
+  test "months covered follow the balance and never round up to a whole reserve" do
+    IncomeStatement.any_instance.stubs(:median_expense).returns(BigDecimal("6242.53"))
+    goal = reserve_goal(balance: 27_392, target: 1_000)
+    assert_nil goal.months_covered, "a floor typed as an amount says nothing about months"
+
+    goal.update!(target_mode: "months_of_expenses", target_months: 6)
+    { 27_392 => "4.4", 0 => "0", 37_400 => "5.9", 37_455.18 => "6", 40_600 => "6.5" }.each do |balance, months|
+      goal.linked_accounts.first.update!(balance: balance)
+      assert_equal BigDecimal(months), Goal.find(goal.id).months_covered, "with #{balance}"
+    end
+  end
+
+  test "monthly need is the monthly amount, and near the deadline no more than what is missing" do
+    pot = Account.create!(family: @family, accountable: Depository.new, name: "Need pot", currency: "USD", balance: 400)
+    goal = @family.goals.create!(name: "Need", currency: "USD", target_amount: 1_000, target_date: 60.days.from_now.to_date) do |g|
+      g.goal_accounts.build(account: pot)
+    end
+    assert_equal BigDecimal("300"), goal.monthly_need
+
+    goal.update!(target_date: 3.days.from_now.to_date)
+    near = Goal.find(goal.id)
+    assert_equal BigDecimal("6000"), near.monthly_target_amount
+    assert_equal BigDecimal("600"), near.monthly_need
+
+    near.pause!
+    assert_nil Goal.find(goal.id).monthly_need
+  end
+
   # A reserve created in months mode must be right immediately: waiting for
   # the 1st would make the feature's first impression its least convincing.
   test "creating a months-mode reserve computes its floor straight away" do

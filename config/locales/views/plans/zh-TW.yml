@@ -34,3 +34,20 @@ zh-TW:
       pending_marker: 待確認
       runway: 可支撐 %{months} 個月 · 每月 %{pace}
       all_goals: 所有目標
+      covers:
+        one: "可支應 %{months} 個月"
+        other: "可支應 %{months} 個月"
+      covers_part:
+        one: "可支應 %{months}／1 個月"
+        other: "可支應 %{months}／%{count} 個月"
+      needs_monthly: "每月需 %{amount}"
+    goals_monthly_total:
+      title: "每月"
+      needed:
+        one: "1 個有日期的目標所需"
+        other: "%{count} 個有日期的目標所需"
+      usually_left: "通常可用於儲蓄"
+      short: "每月缺口"
+      spare: "每月仍可自由運用"
+      explainer: "通常結餘是您過去 12 個月的典型收入減去典型支出。轉入投資的資金不計為支出。"
+      no_income: "過去 12 個月沒有可供比較的收入。"

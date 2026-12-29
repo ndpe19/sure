@@ -37,3 +37,20 @@ id:
       pending_marker: tertunda
       runway: "ketahanan dana %{months} bln · %{pace}/bln"
       all_goals: Semua target
+      covers:
+        one: "Cukup untuk %{months} bulan"
+        other: "Cukup untuk %{months} bulan"
+      covers_part:
+        one: "Cukup untuk %{months} dari 1 bulan"
+        other: "Cukup untuk %{months} dari %{count} bulan"
+      needs_monthly: "Perlu %{amount}/bln"
+    goals_monthly_total:
+      title: "Setiap bulan"
+      needed:
+        one: "Diperlukan untuk 1 target bertanggal"
+        other: "Diperlukan untuk %{count} target bertanggal"
+      usually_left: "Biasanya tersisa untuk ditabung"
+      short: "Kurang setiap bulan"
+      spare: "Masih bebas setiap bulan"
+      explainer: "Yang biasanya tersisa adalah pemasukan biasa Anda dikurangi pengeluaran biasa Anda selama 12 bulan terakhir. Uang yang dipindahkan ke investasi tidak dihitung sebagai pengeluaran."
+      no_income: "Tidak ada pemasukan dalam 12 bulan terakhir untuk dibandingkan."

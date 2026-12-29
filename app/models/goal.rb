@@ -908,6 +908,33 @@ class Goal < ApplicationRecord
     end
   end
 
+  # What this goal asks for in a month while it is being saved for, or nil when
+  # nothing is due: no deadline, a reserve, not active, or already whole. Never
+  # more than what is missing: in the last month monthly_target_amount is a
+  # rate, and stands above the whole remainder.
+  def monthly_need
+    return nil unless active? && one_off? && target_date.present? && remaining_amount.to_d.positive?
+
+    [ monthly_target_amount.to_d, remaining_amount.to_d ].min
+  end
+
+  def monthly_need_money
+    monthly_need && Money.new(monthly_need, currency)
+  end
+
+  # Months of usual expenses a reserve covers now, or nil unless its target is
+  # set in months. Read from the stored target, not from a fresh median, so it
+  # agrees with the target and progress printed beside it between two refreshes
+  # (see RefreshMaintainedGoalTargetsJob).
+  def months_covered
+    return nil unless maintained? && months_of_expenses_target? && target_months.to_i.positive?
+    return nil unless target_amount.to_d.positive?
+
+    months = (current_balance.to_d * target_months / target_amount.to_d).round(1)
+    # Rounding must not call a reserve whole while money is still missing.
+    remaining_amount.to_d.positive? ? [ months, target_months - 0.1.to_d ].min : months
+  end
+
   # Monthly pace: average net inflow into the linked accounts over the last 90
   # days, or the last year for investment and crypto accounts (see
   # Goal.pace_for). Transfers between linked accounts net to zero (both sides

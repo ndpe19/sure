@@ -247,6 +247,22 @@ zero; the pledge CTA inside the alert pre-fills with this delta, so
 accepting it once funds the gap rather than stacking the full required
 rate on top.
 
+## Monthly need and months covered
+
+The Plan page's goals card prints two figures the goals index does not:
+
+- `Goal#months_covered`: how many months of expenses a reserve with a target in
+  months holds now. It divides by the stored target, not by a fresh median, so
+  it agrees with the target and the bar beside it. It never rounds up to the
+  full number of months while the reserve is short.
+- `Goal::MonthlyTotal`: the sum of `Goal#monthly_need` over active one-off goals
+  with a target date, next to usual income minus usual spending.
+  `monthly_need` is `monthly_target_amount` capped at `remaining_amount`.
+  Reserves have no deadline, so they have no monthly amount. The usual figures
+  come from `RetirementPlan#annual_income` and `#annual_expenses`: the viewer's
+  accounts, the last 12 whole months, investment contributions not counted as
+  spending (they feed goals, so counting them would take them off twice).
+
 ## Pledge match window
 
 `GoalPledge#matches?` checks three things:
