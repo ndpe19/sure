@@ -48,13 +48,42 @@ class Goal::MonthlyTotalTest < ActiveSupport::TestCase
     assert_equal Money.new(720, "USD"), total.needed_money
   end
 
-  test "compares with usual income minus usual spending, without investment contributions" do
+  test "compares with average income minus average spending, without investment contributions" do
     goal("Car", target: 6_000)
     monthly_cash_flow(income: 5_000, spending: 3_000, invested: 1_200)
 
     assert @family.investment_contributions_as_spending?
-    assert_equal Money.new(2_000, "USD"), total.usually_left_money
+    assert_equal Money.new(2_000, "USD"), total.average_left_money
     assert_equal Money.new(1_400, "USD"), total.difference_money
+  end
+
+  test "a payment made in only one of the months still lowers what is left" do
+    goal("Car", target: 6_000)
+    checking = monthly_cash_flow(income: 5_000, spending: 3_000)
+    create_transaction(account: checking, date: Date.new(2026, 10, 15), amount: 3_000, name: "Tax")
+
+    assert_equal Money.new(1_000, "USD"), total.average_left_money
+  end
+
+  test "averages the last 12 whole months, or as many as there are" do
+    goal("Car", target: 6_000)
+    checking = monthly_cash_flow(income: 5_000, spending: 3_000)
+    create_transaction(account: checking, date: @as_of, amount: -9_000, name: "This month")
+    assert_equal 3, total.months_averaged
+    assert_equal Money.new(2_000, "USD"), total.average_left_money
+
+    create_transaction(account: checking, date: Date.new(2025, 11, 30), amount: -9_000, name: "13 months ago")
+    assert_equal 12, total.months_averaged
+    assert_equal Money.new(500, "USD"), total.average_left_money # 6,000 / 12
+  end
+
+  test "has nothing to compare with before the first whole month" do
+    goal("Car", target: 6_000)
+    checking = @family.accounts.create!(name: "Checking", owner: @user, accountable: Depository.new, currency: "USD", balance: 0)
+    create_transaction(account: checking, date: @as_of, amount: -5_000)
+
+    assert_equal 0, total.months_averaged
+    assert_nil total.average_left_money
   end
 
   test "the difference is negative when the goals need more than is left" do
@@ -68,13 +97,13 @@ class Goal::MonthlyTotalTest < ActiveSupport::TestCase
     goal("Car", target: 6_000)
     monthly_cash_flow(spending: 3_000)
 
-    assert_nil total.usually_left_money
+    assert_nil total.average_left_money
     assert_nil total.difference_money
   end
 
   private
     def total
-      Goal::MonthlyTotal.new(Goal.active_prepared_for(@family), retirement_plan: RetirementPlan.for(@user), as_of: @as_of)
+      Goal::MonthlyTotal.new(Goal.active_prepared_for(@family), user: @user, as_of: @as_of)
     end
 
     # 300 days out, so the monthly amount is a tenth of what is missing.
@@ -93,5 +122,6 @@ class Goal::MonthlyTotalTest < ActiveSupport::TestCase
         create_transaction(account: checking, date: date, amount: spending) if spending.positive?
         create_transaction(account: checking, date: date, amount: invested, kind: "investment_contribution") if invested.positive?
       end
+      checking
     end
 end

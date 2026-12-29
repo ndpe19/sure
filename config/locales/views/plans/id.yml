@@ -49,8 +49,10 @@ id:
       needed:
         one: "Diperlukan untuk 1 target bertanggal"
         other: "Diperlukan untuk %{count} target bertanggal"
-      usually_left: "Biasanya tersisa untuk ditabung"
+      average_left: "Sisa pada bulan rata-rata"
       short: "Kurang setiap bulan"
       spare: "Masih bebas setiap bulan"
-      explainer: "Yang biasanya tersisa adalah pemasukan biasa Anda dikurangi pengeluaran biasa Anda selama 12 bulan terakhir. Uang yang dipindahkan ke investasi tidak dihitung sebagai pengeluaran."
+      explainer:
+        one: "Rata-rata pemasukan Anda dikurangi pengeluaran selama 1 bulan terakhir. Pembayaran besar, seperti pajak, sudah termasuk. Uang yang dipindahkan ke investasi tidak dihitung sebagai pengeluaran."
+        other: "Rata-rata pemasukan Anda dikurangi pengeluaran selama %{count} bulan terakhir. Pembayaran besar, seperti pajak, sudah termasuk. Uang yang dipindahkan ke investasi tidak dihitung sebagai pengeluaran."
       no_income: "Tidak ada pemasukan dalam 12 bulan terakhir untuk dibandingkan."

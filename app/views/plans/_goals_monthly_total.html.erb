@@ -6,10 +6,10 @@
     <%= render DS::DetailRow.new(label: t(".needed", count: monthly_total.goals_count),
                                  value: monthly_total.needed_money.format(precision: 0),
                                  value_class: "tabular-nums privacy-sensitive") %>
-    <% if monthly_total.usually_left_money %>
+    <% if monthly_total.average_left_money %>
       <% short = monthly_total.difference_money.negative? %>
-      <%= render DS::DetailRow.new(label: t(".usually_left"),
-                                   value: monthly_total.usually_left_money.format(precision: 0),
+      <%= render DS::DetailRow.new(label: t(".average_left"),
+                                   value: monthly_total.average_left_money.format(precision: 0),
                                    value_class: "tabular-nums privacy-sensitive") %>
       <%= render DS::DetailRow.new(label: short ? t(".short") : t(".spare"), class: "border-t border-divider pt-1.5") do |row| %>
         <% row.with_value do %>
@@ -19,6 +19,6 @@
     <% end %>
   </dl>
   <p class="mt-2 text-xs text-subdued">
-    <%= monthly_total.usually_left_money ? t(".explainer") : t(".no_income") %>
+    <%= monthly_total.average_left_money ? t(".explainer", count: monthly_total.months_averaged) : t(".no_income") %>
   </p>
 </div>

@@ -46,8 +46,10 @@ tr:
       needed:
         one: "Tarihli 1 hedef için gereken"
         other: "Tarihli %{count} hedef için gereken"
-      usually_left: "Genelde birikime kalan"
+      average_left: "Ortalama bir ayda kalan"
       short: "Her ay eksik kalan"
       spare: "Her ay boşta kalan"
-      explainer: "Genelde kalan, son 12 aydaki olağan gelirinizden olağan harcamanızın çıkarılmasıdır. Yatırımlara aktarılan para harcama sayılmaz."
+      explainer:
+        one: "Son 1 aydaki gelirinizden harcamanız çıkarılınca kalan tutarın aylık ortalaması. Vergi gibi büyük ödemeler dahildir. Yatırımlara aktarılan para harcama sayılmaz."
+        other: "Son %{count} aydaki gelirinizden harcamanız çıkarılınca kalan tutarın aylık ortalaması. Vergi gibi büyük ödemeler dahildir. Yatırımlara aktarılan para harcama sayılmaz."
       no_income: "Karşılaştırmak için son 12 ayda gelir yok."

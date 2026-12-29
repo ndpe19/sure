@@ -49,8 +49,10 @@ es:
       needed:
         one: "Necesario para 1 objetivo con fecha"
         other: "Necesario para %{count} objetivos con fecha"
-      usually_left: "Suele quedar para ahorrar"
+      average_left: "Queda en un mes medio"
       short: "Falta cada mes"
       spare: "Aún libre cada mes"
-      explainer: "Lo que suele quedar son tus ingresos habituales menos tus gastos habituales de los últimos 12 meses. El dinero movido a inversiones no cuenta como gasto."
+      explainer:
+        one: "Media de tus ingresos menos tus gastos durante el último mes. Incluye los pagos grandes, como los impuestos. El dinero movido a inversiones no cuenta como gasto."
+        other: "Media de tus ingresos menos tus gastos durante los últimos %{count} meses. Incluye los pagos grandes, como los impuestos. El dinero movido a inversiones no cuenta como gasto."
       no_income: "No hay ingresos en los últimos 12 meses con los que comparar."

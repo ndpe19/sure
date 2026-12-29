@@ -46,8 +46,10 @@ pt-PT:
       needed:
         one: "Necessário para 1 objetivo com data"
         other: "Necessário para %{count} objetivos com data"
-      usually_left: "Costuma sobrar para poupar"
+      average_left: "Sobra num mês médio"
       short: "Falta todos os meses"
       spare: "Ainda livre todos os meses"
-      explainer: "O que costuma sobrar são os seus rendimentos habituais menos as suas despesas habituais dos últimos 12 meses. O dinheiro movido para investimentos não conta como despesa."
+      explainer:
+        one: "Média dos seus rendimentos menos as suas despesas no último mês. Os pagamentos grandes, como os impostos, estão incluídos. O dinheiro movido para investimentos não conta como despesa."
+        other: "Média dos seus rendimentos menos as suas despesas nos últimos %{count} meses. Os pagamentos grandes, como os impostos, estão incluídos. O dinheiro movido para investimentos não conta como despesa."
       no_income: "Sem rendimentos nos últimos 12 meses para comparar."

@@ -49,8 +49,10 @@ de:
       needed:
         one: "Benötigt für 1 Ziel mit Datum"
         other: "Benötigt für %{count} Ziele mit Datum"
-      usually_left: "Bleibt meist zum Sparen"
+      average_left: "Bleibt im Durchschnittsmonat"
       short: "Fehlt jeden Monat"
       spare: "Bleibt jeden Monat frei"
-      explainer: "Was meist bleibt, sind deine typischen Einnahmen minus deine typischen Ausgaben der letzten 12 Monate. In Anlagen verschobenes Geld zählt nicht als Ausgabe."
+      explainer:
+        one: "Durchschnitt deiner Einnahmen minus Ausgaben des letzten Monats. Große Zahlungen wie Steuern sind enthalten. In Anlagen verschobenes Geld zählt nicht als Ausgabe."
+        other: "Durchschnitt deiner Einnahmen minus Ausgaben der letzten %{count} Monate. Große Zahlungen wie Steuern sind enthalten. In Anlagen verschobenes Geld zählt nicht als Ausgabe."
       no_income: "Keine Einnahmen in den letzten 12 Monaten zum Vergleichen."

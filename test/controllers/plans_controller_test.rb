@@ -66,7 +66,7 @@ class PlansControllerTest < ActionDispatch::IntegrationTest
     family = @user.family
     family.goals.destroy_all
     IncomeStatement.any_instance.stubs(:median_expense).returns(BigDecimal("5000"))
-    IncomeStatement.any_instance.stubs(:median_income).returns(BigDecimal("6000"))
+    Goal::MonthlyTotal.any_instance.stubs(average_left_money: Money.new(1_000, "USD"), months_averaged: 12)
     fund = Account.create!(family: family, accountable: Depository.new, name: "Fund", currency: "USD", balance: 22_000)
     family.goals.create!(name: "Emergency", currency: "USD", kind: "maintained", target_mode: "months_of_expenses", target_months: 6) do |g|
       g.goal_accounts.build(account: fund)
