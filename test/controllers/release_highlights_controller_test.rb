@@ -84,4 +84,13 @@ class ReleaseHighlightsControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_equal Sure.version.to_release_tag, @user.reload.last_seen_release_tag
   end
+
+  # It runs beside other requests, so its older copy of the session must not
+  # replace theirs.
+  test "show does not send the session cookie back" do
+    get release_highlight_url
+
+    assert_response :no_content
+    assert_no_match Rails.application.config.session_options[:key], response.headers["Set-Cookie"].to_s
+  end
 end
