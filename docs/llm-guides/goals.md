@@ -192,8 +192,10 @@ claimed. No account, balance, entry or transaction is removed. Reuse
 `Goal#deletion_confirm` rather than building a second `CustomConfirm` at
 a new call site.
 
-`Goal#pace` is the rolling 90-day net inflow into the linked accounts,
-divided by three. The query joins `entries` with `transactions`
+`Goal#pace` is the average monthly net inflow into the linked accounts, over
+the last 90 days (divided by three). Investment and crypto accounts are averaged
+over the last 365 days instead (or their history, when shorter, but never under
+90 days), because IRA and 401k contributions arrive a few times a year. The query joins `entries` with `transactions`
 (valuations excluded by join shape), drops excluded entries, and drops
 pending provider transactions via `Transaction.excluding_pending`. This
 last filter matters: a pending Plaid deposit that later reverses would
@@ -205,7 +207,8 @@ show 0. Each linked account therefore takes exactly one of four paths, in
 this order:
 
 1. **Transactions.** At least one counted transaction in the 90-day
-   window: the net inflow above, divided by three. Unchanged.
+   window: the net inflow above. The 90 days decide the path for every account
+   type; only the averaging window is longer for investment and crypto.
 2. **Balance.** Otherwise, a `reconciliation` or `current_anchor` valuation
    in the trailing 365 days: the account's balance today minus the
    `end_balance` of its latest balance row on or before a year ago,
@@ -390,6 +393,10 @@ matches "net change in balance," not "intentional savings." A user
 living paycheck-to-paycheck shows near-zero pace even when they
 consciously transfer money in. Isolating intentional savings would need
 transfer-pair detection.
+
+A brokerage whose purchases and cash sweeps arrive as plain transactions (some
+SimpleFIN and CSV sources) nets every deposit to zero. Exclude those internal
+lines: pace skips excluded entries, and balances do not change.
 
 Status transitions on a single sub-pace month. The current behaviour is
 honest but jarring; a two-month moving condition or a recovery banner

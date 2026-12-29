@@ -278,27 +278,59 @@ class Goal < ApplicationRecord
 
   attr_writer :market_flows
 
-  # Family-wide map of each linked account's net inflow over the trailing
-  # 90 days, per entry currency (account_id => { currency => net Entry#amount
-  # sum }) — the same aggregate #pace computes per goal. Injected alongside
+  PACE_DAYS = 90
+  LONG_PACE_DAYS = 365
+  # Contributions to these accounts arrive a few times a year (an IRA, a 401k),
+  # so a 90-day window reads zero for most of the year and far too much after
+  # each deposit.
+  LONG_PACE_ACCOUNT_TYPES = %w[Investment Crypto].freeze
+
+  # Family-wide map of each linked account's average monthly net flow, per
+  # entry currency (account_id => { currency => monthly Entry#amount net }), in
+  # the entry sign convention (inflow is negative). Injected alongside
   # pooled_allocations/market_flows so sorting/rendering N goals
   # (active_display_sort calls goal.status, which reaches #pace for any goal
-  # with a target_date) fires one grouped query instead of one Entry.sum per
-  # goal.
+  # with a target_date) costs a fixed number of queries instead of one per goal.
+  #
+  # Only accounts with a counted transaction in the last 90 days are in it.
+  # They are averaged over those 90 days, except LONG_PACE_ACCOUNT_TYPES, which
+  # are averaged over the last year, or over their history when that is shorter.
   def self.pace_for(family, account_ids: linked_account_ids_for(family))
     return {} if account_ids.empty?
 
+    recent = pace_entries(account_ids, PACE_DAYS).group(:account_id, :currency).sum(:amount)
+    recent_ids = recent.keys.map(&:first).uniq
+    return {} if recent_ids.empty?
+
+    long_ids = Account.where(id: recent_ids, accountable_type: LONG_PACE_ACCOUNT_TYPES).pluck(:id)
+    months = Hash.new(3)
+    nets = recent
+
+    if long_ids.any?
+      yearly = pace_entries(long_ids, LONG_PACE_DAYS)
+      nets = recent.reject { |(account_id, _), _| long_ids.include?(account_id) }
+                   .merge(yearly.group(:account_id, :currency).sum(:amount))
+      # Any transaction, excluded or not: excluding the older ones must not
+      # shorten the history and raise the average.
+      Entry.where(account_id: long_ids, entryable_type: "Transaction").group(:account_id).minimum(:date).each do |account_id, first_date|
+        days = (Date.current - first_date).to_i.clamp(PACE_DAYS, LONG_PACE_DAYS)
+        months[account_id] = days == PACE_DAYS ? 3 : days * 12 / LONG_PACE_DAYS.to_d
+      end
+    end
+
+    nets.each_with_object({}) do |((account_id, currency), amount), totals|
+      (totals[account_id] ||= {})[currency] = amount / months[account_id]
+    end
+  end
+
+  def self.pace_entries(account_ids, days)
     Entry
       .joins("INNER JOIN transactions ON transactions.id = entries.entryable_id AND entries.entryable_type = 'Transaction'")
-      .where(account_id: account_ids, date: 90.days.ago.to_date..Date.current)
+      .where(account_id: account_ids, date: days.days.ago.to_date..Date.current)
       .where(excluded: false)
       .merge(Transaction.excluding_pending)
-      .group(:account_id, :currency)
-      .sum(:amount)
-      .each_with_object({}) do |((account_id, currency), amount), totals|
-        (totals[account_id] ||= {})[currency] = amount
-      end
   end
+  private_class_method :pace_entries
 
   attr_writer :pooled_pace
 
@@ -876,8 +908,9 @@ class Goal < ApplicationRecord
     end
   end
 
-  # 90-day rolling monthly pace: net inflow into linked accounts divided by
-  # three months. Transfers between linked accounts net to zero (both sides
+  # Monthly pace: average net inflow into the linked accounts over the last 90
+  # days, or the last year for investment and crypto accounts (see
+  # Goal.pace_for). Transfers between linked accounts net to zero (both sides
   # land inside this account set). Transfers from outside (e.g. checking
   # into linked savings) net positive, which is the behaviour we want: the
   # user records a pledge, the transfer arrives, balance goes up, pace
@@ -915,7 +948,7 @@ class Goal < ApplicationRecord
         native = account_balance_pace(account)
         native.nil? ? 0.to_d : convert_money(Money.new(native, account.currency)).amount
       end
-      (-net.to_d / 3 + from_balances).round(2)
+      (-net.to_d + from_balances).round(2)
     end
   end
 
