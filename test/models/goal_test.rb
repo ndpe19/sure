@@ -1609,6 +1609,64 @@ class GoalTest < ActiveSupport::TestCase
     assert_equal 1000, Goal.find(goal.id).pace.to_d
   end
 
+  # An IRA or a 401k is paid into a few times a year, so 90 days would read zero
+  # for most of the year.
+  test "an investment account is averaged over the last year" do
+    account = pace_account(Investment.new)
+    create_transaction(account: account, amount: -50_000, date: 400.days.ago.to_date)
+    create_transaction(account: account, amount: -11_700, date: 300.days.ago.to_date)
+    create_transaction(account: account, amount: -300, date: 10.days.ago.to_date)
+
+    # (11,700 + 300) / 12, the 400-day-old deposit left out.
+    assert_equal 1000, goal_on(account, target_amount: 200_000).pace.to_d
+  end
+
+  test "an investment account with under a year of history is averaged over that history" do
+    account = pace_account(Investment.new)
+    create_transaction(account: account, amount: -5_700, date: 219.days.ago.to_date)
+    create_transaction(account: account, amount: -300, date: 10.days.ago.to_date)
+
+    # 219 days are 7.2 months: 6,000 / 7.2.
+    assert_equal BigDecimal("833.33"), goal_on(account, target_amount: 200_000).pace.to_d
+  end
+
+  test "excluding the oldest transactions does not shorten an investment account's history" do
+    account = pace_account(Investment.new)
+    create_transaction(account: account, amount: 500, date: 365.days.ago.to_date, excluded: true)
+    create_transaction(account: account, amount: -12_000, date: 100.days.ago.to_date)
+    create_transaction(account: account, amount: -1_200, date: 10.days.ago.to_date)
+
+    assert_equal 1100, goal_on(account, target_amount: 200_000).pace.to_d
+  end
+
+  test "a cash account keeps the 90-day average next to an investment account" do
+    cash = pace_account(Depository.new)
+    investment = pace_account(Investment.new)
+    [ cash, investment ].each do |account|
+      create_transaction(account: account, amount: -9_000, date: 365.days.ago.to_date)
+      create_transaction(account: account, amount: -3_000, date: 10.days.ago.to_date)
+    end
+
+    # 3,000 / 3 for the cash account plus 12,000 / 12 for the investment one.
+    assert_equal 2000, goal_on([ cash, investment ], target_amount: 200_000).pace.to_d
+  end
+
+  # Purchases and cash sweeps that arrive as plain transactions cancel each
+  # deposit; excluding them leaves the deposit.
+  test "excluded internal purchases do not cancel a deposit into an investment account" do
+    account = pace_account(Investment.new)
+    create_transaction(account: account, amount: -12_000, date: 365.days.ago.to_date)
+    create_transaction(account: account, amount: -1_200, date: 20.days.ago.to_date)
+    purchases = [ 365, 20 ].zip([ 12_000, 1_200 ]).map do |days, amount|
+      create_transaction(account: account, amount: amount, date: days.days.ago.to_date)
+    end
+    goal = goal_on(account, target_amount: 200_000)
+    assert_equal 0, goal.pace.to_d
+
+    purchases.each { |entry| entry.update!(excluded: true) }
+    assert_equal 1100, Goal.find(goal.id).pace.to_d
+  end
+
   # The transaction path leaves excluded entries out of pace; the balance path
   # reads stored balances, which include them. Without taking them back out, an
   # excluded deposit that pushed the account off the transaction path would be
@@ -1818,6 +1876,11 @@ class GoalTest < ActiveSupport::TestCase
       account.balances.create!(date: history_from, balance: year_ago, start_cash_balance: year_ago, currency: currency)
       create_valuation(account: account, amount: balance, date: valuation_on, currency: currency)
       account
+    end
+
+    def pace_account(accountable)
+      Account.create!(family: @family, accountable: accountable, name: "Pace #{SecureRandom.hex(3)}",
+                      currency: "USD", balance: 1_000)
     end
 
     # Reloaded, so every figure is read fresh rather than from a memo.

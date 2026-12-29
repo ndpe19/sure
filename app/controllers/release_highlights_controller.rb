@@ -1,4 +1,6 @@
 class ReleaseHighlightsController < ApplicationController
+  before_action :leave_session_cookie_alone, only: :show
+
   # The "What's new" popup content: release notes for the deployed release
   # the current account has not seen yet. Fetched lazily on the user's first
   # interaction so ordinary page renders never hit the GitHub API.
@@ -24,4 +26,12 @@ class ReleaseHighlightsController < ApplicationController
   rescue ArgumentError
     head :unprocessable_entity
   end
+
+  private
+    # The popup is fetched in the background on the first interaction, so it can
+    # answer after the request that interaction made. Sending the session cookie
+    # back would then replace the newer one, and lose its flash message.
+    def leave_session_cookie_alone
+      request.session_options[:skip] = true
+    end
 end
