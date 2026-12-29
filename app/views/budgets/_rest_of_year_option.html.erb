@@ -1,0 +1,14 @@
+<%# locals: (budget:, hint:, checked: false, form_id: nil, class_name: nil) %>
+
+<% rest_of_year = Budget::RestOfYear.new(budget) %>
+
+<% if rest_of_year.start_dates.any? %>
+  <%= render "budgets/later_months_option",
+        name: "rest_of_year",
+        id: "rest_of_year",
+        checked: checked,
+        form_id: form_id,
+        class_name: class_name,
+        label: t("budgets.rest_of_year.label", year: rest_of_year.year),
+        hint: t(hint, scope: "budgets.rest_of_year", count: rest_of_year.start_dates.size) %>
+<% end %>

@@ -115,6 +115,11 @@ fr:
       description: Vous pouvez copier votre budget depuis %{source_name} ou repartir de zéro.
       fresh_button: Repartir de zéro
       title: Configurez votre budget
+    confirmations:
+      create:
+        success:
+          one: "Budget appliqué à ce mois et %{count} mois suivant"
+          other: "Budget appliqué à ce mois et %{count} mois suivants"
     edit:
       autosuggest_description: Cela sera basé sur l'historique des transactions. L'IA peut faire des erreurs, vérifiez avant de continuer.
       autosuggest_title: Suggestion automatique de revenus et de budget de dépenses
@@ -123,6 +128,14 @@ fr:
       expected_income: Revenu attendu
       setup_description: Entrez vos revenus mensuels et vos dépenses prévues ci-dessous pour configurer votre budget.
       setup_title: Configurez votre budget
+    rest_of_year:
+      label: "Appliquer au reste de %{year}"
+      plan_hint:
+        one: "Remplace les budgets par catégorie de %{count} mois suivant par ceux-ci"
+        other: "Remplace les budgets par catégorie de %{count} mois suivants par ceux-ci"
+      totals_hint:
+        one: "Définit aussi les deux montants pour %{count} mois suivant"
+        other: "Définit aussi les deux montants pour %{count} mois suivants"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"

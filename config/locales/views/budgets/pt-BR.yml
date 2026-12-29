@@ -27,6 +27,11 @@ pt-BR:
       over: "%{amount} acima"
       left: "%{amount} restantes"
       spent: "%{amount} gastos"
+    confirmations:
+      create:
+        success:
+          one: "Orçamento aplicado a este mês e a %{count} mês posterior"
+          other: "Orçamento aplicado a este mês e a %{count} meses posteriores"
     edit:
       setup_title: Configure seu orçamento
       setup_description: Informe abaixo sua renda mensal e os gastos planejados para configurar seu orçamento.
@@ -35,6 +40,14 @@ pt-BR:
       autosuggest_title: Sugerir automaticamente receita e orçamento de gastos
       autosuggest_description: A sugestão será baseada no histórico de transações. A IA pode cometer erros; verifique antes de continuar.
       continue: Continuar
+    rest_of_year:
+      label: "Aplicar ao restante de %{year}"
+      plan_hint:
+        one: "Substitui os orçamentos por categoria de %{count} mês posterior por estes"
+        other: "Substitui os orçamentos por categoria de %{count} meses posteriores por estes"
+      totals_hint:
+        one: "Também define os dois valores em %{count} mês posterior"
+        other: "Também define os dois valores em %{count} meses posteriores"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"

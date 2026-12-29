@@ -1,0 +1,9 @@
+<%# locals: (name:, id:, label:, hint:, checked: false, form_id: nil, class_name: nil) %>
+
+<label class="<%= class_names("flex items-start gap-2 cursor-pointer text-sm text-primary", class_name) %>">
+  <%= check_box_tag name, "1", checked, id: id, form: form_id, class: "checkbox checkbox--light shrink-0 mt-0.5" %>
+  <span>
+    <%= label %>
+    <span class="block text-xs text-secondary"><%= hint %></span>
+  </span>
+</label>

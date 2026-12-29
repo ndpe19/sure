@@ -27,6 +27,11 @@ es:
       over: '%{amount} de más'
       left: '%{amount} restante'
       spent: '%{amount} gastado'
+    confirmations:
+      create:
+        success:
+          one: "Presupuesto aplicado a este mes y %{count} mes posterior"
+          other: "Presupuesto aplicado a este mes y %{count} meses posteriores"
     edit:
       setup_title: Configura tu presupuesto
       setup_description: Introduce a continuación tus ingresos mensuales y el gasto previsto para configurar tu presupuesto.
@@ -35,6 +40,14 @@ es:
       autosuggest_title: Sugerir automáticamente presupuesto de ingresos y gastos
       autosuggest_description: Se basará en el historial de transacciones. La IA puede cometer errores, verifica antes de continuar.
       continue: Continuar
+    rest_of_year:
+      label: "Aplicar al resto de %{year}"
+      plan_hint:
+        one: "Sustituye los presupuestos por categoría de %{count} mes posterior por estos"
+        other: "Sustituye los presupuestos por categoría de %{count} meses posteriores por estos"
+      totals_hint:
+        one: "También fija ambos importes en %{count} mes posterior"
+        other: "También fija ambos importes en %{count} meses posteriores"
     name:
       custom_range: '%{start} - %{end_date}'
       month_year: '%{month}'

@@ -40,6 +40,8 @@
           </div>
         <% end %>
 
+        <%= render "budgets/rest_of_year_option", budget: @budget, hint: :totals_hint %>
+
         <%= f.submit t(".continue") %>
       <% end %>
     </div>

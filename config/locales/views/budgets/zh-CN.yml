@@ -27,6 +27,11 @@ zh-CN:
       over: 超出 %{amount}
       left: 剩余 %{amount}
       spent: 已花 %{amount}
+    confirmations:
+      create:
+        success:
+          one: "预算已应用到本月及后续 %{count} 个月"
+          other: "预算已应用到本月及后续 %{count} 个月"
     edit:
       setup_title: 设置您的预算
       setup_description: 在下方输入您的月收入和计划支出以设置预算。
@@ -35,6 +40,14 @@ zh-CN:
       autosuggest_title: 自动建议收入与支出预算
       autosuggest_description: 这将基于交易历史。AI 可能出错，请在继续前核对。
       continue: 继续
+    rest_of_year:
+      label: "应用到 %{year} 年剩余月份"
+      plan_hint:
+        one: "用这些金额替换后续 %{count} 个月的类别预算"
+        other: "用这些金额替换后续 %{count} 个月的类别预算"
+      totals_hint:
+        one: "同时设置后续 %{count} 个月的这两项金额"
+        other: "同时设置后续 %{count} 个月的这两项金额"
     name:
       custom_range: "%{start} - %{end_date}"
       month_year: "%{month}"
