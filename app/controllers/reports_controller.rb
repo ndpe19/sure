@@ -4,7 +4,7 @@ class ReportsController < ApplicationController
   SIGN_AGNOSTIC_EXPENSE_KINDS = %w[loan_payment investment_contribution].freeze
 
   # Bump when the body's markup changes, so a deploy never serves the old one.
-  REPORT_BODY_CACHE_VERSION = 7
+  REPORT_BODY_CACHE_VERSION = 8
   # Every parameter the body is built from, as a background rebuild repeats
   # it and as part of the cache key: the period, the tag and entry filters,
   # the breakdown's sort and the trend chart's selection.
@@ -202,11 +202,9 @@ class ReportsController < ApplicationController
 
       # Get aggregated data
       @income_statement = Current.family.income_statement(user: Current.user)
-      @current_income_totals = @income_statement.income_totals(period: @period)
-      @current_expense_totals = @income_statement.expense_totals(period: @period)
-
-      @previous_income_totals = @income_statement.income_totals(period: @previous_period)
-      @previous_expense_totals = @income_statement.expense_totals(period: @previous_period)
+      tag_ids = filter_tags.map(&:id)
+      @current_totals = @income_statement.net_totals_for(@period, tag_ids: tag_ids)
+      @previous_totals = @income_statement.net_totals_for(@previous_period, tag_ids: tag_ids)
 
       # Calculate summary metrics
       @summary_metrics = build_summary_metrics
@@ -526,18 +524,10 @@ class ReportsController < ApplicationController
     end
 
     def build_summary_metrics
-      # Ensure we always have Money objects
-      if filter_tags.any?
-        current = @income_statement.totals_for(@period, tag_ids: filter_tags.map(&:id))
-        previous = @income_statement.totals_for(@previous_period, tag_ids: filter_tags.map(&:id))
-        current_income, current_expenses = current.income_money, current.expense_money
-        previous_income, previous_expenses = previous.income_money, previous.expense_money
-      else
-        current_income = ensure_money(@current_income_totals.total)
-        current_expenses = ensure_money(@current_expense_totals.total)
-        previous_income = ensure_money(@previous_income_totals.total)
-        previous_expenses = ensure_money(@previous_expense_totals.total)
-      end
+      current_income = ensure_money(@current_totals[:income])
+      current_expenses = ensure_money(@current_totals[:expense])
+      previous_income = ensure_money(@previous_totals[:income])
+      previous_expenses = ensure_money(@previous_totals[:expense])
       net_savings = current_income - current_expenses
 
       # Calculate percentage changes. All time has no period before it to compare with.
@@ -597,24 +587,15 @@ class ReportsController < ApplicationController
       current_month = @start_date.beginning_of_month
       end_of_period = @end_date.end_of_month
 
-      monthly_totals = if filter_tags.empty?
-        income_statement.monthly_income_expense_totals(
-          period: Period.custom(start_date: current_month, end_date: @end_date)
-        )
-      end
+      monthly_totals = income_statement.net_monthly_totals(
+        period: Period.custom(start_date: current_month, end_date: @end_date),
+        tag_ids: filter_tags.map(&:id)
+      )
 
       while current_month <= end_of_period
-        if filter_tags.any?
-          month_end = [ current_month.end_of_month, @end_date ].min
-          period = Period.custom(start_date: current_month, end_date: month_end)
-          totals = income_statement.totals_for(period, tag_ids: filter_tags.map(&:id))
-          income = totals.income_money.amount
-          expenses = totals.expense_money.amount
-        else
-          totals = monthly_totals[current_month] || { income: 0.to_d, expense: 0.to_d }
-          income = totals[:income]
-          expenses = totals[:expense]
-        end
+        totals = monthly_totals.fetch(current_month, { income: 0.to_d, expense: 0.to_d })
+        income = totals[:income]
+        expenses = totals[:expense]
 
         trends << {
           month: current_month.strftime("%b %Y"),
@@ -651,6 +632,14 @@ class ReportsController < ApplicationController
         end
         rates[key] && amount * rates[key]
       end
+    end
+
+    # Whether an entry is money in or money out. Loan payments and investment
+    # contributions are money out whatever their sign, as in the income statement.
+    def report_direction(entry, kind)
+      return "expense" if SIGN_AGNOSTIC_EXPENSE_KINDS.include?(kind)
+
+      entry.amount.positive? ? "expense" : "income"
     end
 
     # The period's reportable transactions with every Reports filter applied
@@ -767,13 +756,19 @@ class ReportsController < ApplicationController
 
       # Helper to process an entry (transaction or trade)
       convert = report_amount_converter(family_currency)
-      process_entry = ->(category, entry, is_trade) do
+      netting = @income_statement.refund_netting
+      process_entry = ->(category, entry, is_trade, kind: nil) do
         # No money moved (e.g. a 0.00 card authorisation): neither income nor expense
         next if entry.amount.zero?
 
-        type = entry.amount > 0 ? "expense" : "income"
         converted_amount = convert.call(entry)
         next if converted_amount.nil?
+
+        # A refund goes to its category's spending as a negative amount
+        root_id = category&.parent_id || category&.id
+        direction = report_direction(entry, kind)
+        type = netting.side(root_id, direction)
+        converted_amount = netting.signed(root_id, direction, converted_amount)
 
         if category.nil?
           # Uncategorized or Other Investments (for trades)
@@ -808,7 +803,7 @@ class ReportsController < ApplicationController
 
       # Process transactions
       transactions.each do |transaction|
-        process_entry.call(transaction.category, transaction.entry, false)
+        process_entry.call(transaction.category, transaction.entry, false, kind: transaction.kind)
       end
 
       # Process trades
@@ -1203,19 +1198,23 @@ class ReportsController < ApplicationController
       breakdown = {}
       family_currency = Current.family.currency
       convert = report_amount_converter(family_currency)
+      netting = Current.family.income_statement(user: Current.user).refund_netting
 
       # Process transactions
       transactions.each do |transaction|
         entry = transaction.entry
         next if entry.amount.zero? # neither income nor expense
-        is_expense = entry.amount > 0
-        type = is_expense ? "expense" : "income"
-        category_name = transaction.category&.name || "Uncategorized"
+        category = transaction.category
+        root_id = category&.parent_id || category&.id
+        direction = report_direction(entry, transaction.kind)
+        type = netting.side(root_id, direction)
+        category_name = category&.name || "Uncategorized"
         month_key = entry.date.beginning_of_month
 
         # Convert to family currency, leaving out what has no rate
         converted_amount = convert.call(entry)
         next if converted_amount.nil?
+        converted_amount = netting.signed(root_id, direction, converted_amount)
 
         key = [ category_name, type ]
         breakdown[key] ||= { category: category_name, type: type, months: {}, total: 0 }

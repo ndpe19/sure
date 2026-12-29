@@ -677,6 +677,24 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 200.0, highlighted["income"]
   end
 
+  test "dashboard money flow and spending trend take a refund off spending" do
+    account = @family.accounts.create!(name: "Refund Card", currency: @family.currency, balance: 0, accountable: CreditCard.new)
+    category = @family.categories.create!(name: "Home goods")
+    month = 1.month.ago.beginning_of_month.to_date
+    create_transaction(account: account, amount: 80, date: month + 1.day, category: category)
+    create_transaction(account: account, amount: -30, date: month + 2.days, category: category)
+
+    get root_path, params: {
+      money_flow_month: month.iso8601, money_flow_account_ids: [ account.id ],
+      spending_month: month.iso8601, spending_category_ids: [ category.id ]
+    }
+
+    assert_response :ok
+    highlighted = money_flow_bars.find { |bar| bar["highlighted"] }
+    assert_equal [ 0.0, 50.0 ], highlighted.values_at("income", "expense")
+    assert_equal money_text(50), spending_trend_header_totals.first
+  end
+
   test "dashboard money flow widget ignores account ids not accessible to the current user" do
     other_family = Family.create!(name: "Other Family", currency: "USD")
     other_account = other_family.accounts.create!(name: "Other Family Checking", currency: "USD", balance: 0, accountable: Depository.new)

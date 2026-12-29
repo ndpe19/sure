@@ -67,6 +67,33 @@ class IncomeStatement
     end
   end
 
+  # Income and spending over the period with refunds taken off the spending of
+  # their category (see RefundNetting), as { income:, expense: } BigDecimals.
+  # `totals_for` gives the same period's plain money in and money out.
+  def net_totals_for(period, account_ids: nil, tag_ids: nil)
+    refund_netting.sums(totals_query(
+      transactions_scope: filtered_period_transactions(period, account_ids: account_ids, tag_ids: tag_ids),
+      date_range: period.date_range
+    ))
+  end
+
+  # `net_totals_for` per calendar month in a single query, keyed by the first
+  # day of the month. Months without activity are left out.
+  def net_monthly_totals(period:, account_ids: nil, tag_ids: nil)
+    monthly_totals_query(
+      transactions_scope: filtered_period_transactions(period, account_ids: account_ids, tag_ids: tag_ids),
+      date_range: period.date_range
+    ).group_by(&:month).transform_values { |rows| refund_netting.sums(rows) }
+  end
+
+  def refund_netting
+    @refund_netting ||= begin
+      first_date = [ family.earliest_activity_date, Date.current ].compact.min
+      history = Period.custom(start_date: first_date, end_date: Date.current)
+      RefundNetting.new(totals_for_period(history))
+    end
+  end
+
   def expense_totals(period: Period.current_month, tag_ids: nil)
     # Memoized per instance so callers that also invoke `net_category_totals`
     key = period_total_cache_key(period, tag_ids)
@@ -196,6 +223,27 @@ class IncomeStatement
       .map { |date, rows| DailyExpenseTotals::DailyTotal.new(date: date, total: rows.sum { |row| row.total.to_d }) }
   end
 
+  # Like `daily_expense_series`, with a refund lowering the spending of the
+  # day it arrived. A day's total is negative when it brought more refunds
+  # than spending.
+  def net_daily_expense_series(period:, category_ids: nil)
+    matches = category_ids && expense_category_matcher(category_ids)
+    parent_ids = categories.to_h { |category| [ category.id, category.parent_id ] }
+    signed_rows = %w[expense income].flat_map do |direction|
+      daily_totals_by_category(period, classification: direction).filter_map do |row|
+        root_id = parent_ids[row.category_id] || row.category_id
+        next if matches && !matches.call(row.category_id)
+        next unless refund_netting.side(root_id, direction) == "expense"
+
+        [ row.date, refund_netting.signed(root_id, direction, row.total.to_d) ]
+      end
+    end
+
+    signed_rows.group_by(&:first).sort.map do |date, rows|
+      DailyExpenseTotals::DailyTotal.new(date: date, total: rows.sum(&:last))
+    end
+  end
+
   # Categories with spending in the period's daily series, nil standing for
   # uncategorized spending. These are the categories a filter on that series
   # can usefully offer.
@@ -204,11 +252,10 @@ class IncomeStatement
   end
 
   def totals_for(period, account_ids: nil, tag_ids: nil)
-    scope = period_transactions(period)
-    scope = scope.where(entries: { account_id: account_ids }) if account_ids.present?
-    scope = scope.with_any_tag(tag_ids) if tag_ids.present?
-
-    totals(transactions_scope: scope, date_range: period.date_range)
+    totals(
+      transactions_scope: filtered_period_transactions(period, account_ids: account_ids, tag_ids: tag_ids),
+      date_range: period.date_range
+    )
   end
 
   # Accounts actually reflected in totals/totals_for: visible, not excluded
@@ -348,6 +395,13 @@ class IncomeStatement
       family.transactions.visible.excluding_pending.merge(Entry.excluding_scheduled).in_period(period)
     end
 
+    def filtered_period_transactions(period, account_ids: nil, tag_ids: nil)
+      scope = period_transactions(period)
+      scope = scope.where(entries: { account_id: account_ids }) if account_ids.present?
+      scope = scope.with_any_tag(tag_ids) if tag_ids.present?
+      scope
+    end
+
     def totals_for_period(period, tag_ids: nil)
       @totals_for_period ||= {}
       key = period_total_cache_key(period, tag_ids)
@@ -378,9 +432,13 @@ class IncomeStatement
     # carry only the category id, not its parent, so moving a subcategory
     # under another parent takes effect without busting the cache.
     def daily_expense_by_category(period)
-      @daily_expense_by_category ||= {}
-      @daily_expense_by_category[period_cache_key(period)] ||= Rails.cache.fetch([
-        "income_statement", "daily_expense_by_category", ExchangeRate::CONVERSION_CACHE_VERSION, family.id, user&.id,
+      daily_totals_by_category(period, classification: "expense")
+    end
+
+    def daily_totals_by_category(period, classification:)
+      @daily_totals_by_category ||= {}
+      @daily_totals_by_category[[ classification, period_cache_key(period) ]] ||= Rails.cache.fetch([
+        "income_statement", "daily_#{classification}_by_category", ExchangeRate::CONVERSION_CACHE_VERSION, family.id, user&.id,
         included_account_ids_hash, period.start_date, period.end_date,
         *cache_freshness_key
       ]) do
@@ -389,7 +447,8 @@ class IncomeStatement
           transactions_scope: period_transactions(period),
           date_range: period.date_range,
           included_account_ids: included_account_ids,
-          by_category: true
+          by_category: true,
+          classification: classification
         ).call
       end
     end
