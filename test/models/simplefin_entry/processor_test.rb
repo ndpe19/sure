@@ -21,6 +21,27 @@ class SimplefinEntry::ProcessorTest < ActiveSupport::TestCase
     )
   end
 
+  test "a synced payment pays the bill of the family merchant with the same name" do
+    bill = @family.recurring_transactions.create!(
+      merchant: merchants(:netflix), account: @account, amount: 23.45, currency: "USD", bill_type: "bill",
+      expected_day_of_month: Date.current.day, anchor_date: Date.current, last_occurrence_date: Date.current,
+      next_expected_date: Date.current, status: "active", manual: true
+    )
+    tx = { id: "tx_bill", amount: "-23.45", currency: "USD", payee: "Netflix", description: "NETFLIX.COM 866", posted: Date.current.to_s }
+
+    # An earlier sync gave the payment a provider merchant with the same name.
+    SimplefinEntry::Processor.new(tx, simplefin_account: @simplefin_account).process
+    entry = @account.entries.find_by!(external_id: "simplefin_tx_bill")
+    duplicate = ProviderMerchant.find_or_create_by!(name: "Netflix", source: "simplefin")
+    entry.transaction.update!(merchant: duplicate)
+
+    SimplefinEntry::Processor.new(tx, simplefin_account: @simplefin_account).process
+    assert_equal merchants(:netflix), entry.transaction.reload.merchant
+
+    RecurringTransaction::Matcher.new(@family).run!
+    assert_equal entry.id, bill.recurring_occurrences.order(:due_on).first.allocations.sole.entry_id
+  end
+
   test "persists extra metadata (raw payee/memo/description and provider extra)" do
     tx = {
       id: "tx_1",

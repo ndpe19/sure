@@ -386,14 +386,21 @@ class Account::ProviderImportAdapter
 
   # Finds or creates a merchant from provider data
   #
+  # A merchant the family itself has under this name wins over a provider one.
+  # Bills, rules and filters are bound to a merchant's id, so a second merchant
+  # with the same name would hide the synced transaction from all of them.
+  #
   # @param provider_merchant_id [String] Provider's merchant ID
   # @param name [String] Merchant name
   # @param source [String] Provider name (e.g., "plaid", "simplefin")
   # @param website_url [String, nil] Optional merchant website
   # @param logo_url [String, nil] Optional merchant logo URL
-  # @return [ProviderMerchant, nil] The merchant object or nil if data is insufficient
+  # @return [Merchant, nil] The merchant object or nil if data is insufficient
   def find_or_create_merchant(provider_merchant_id:, name:, source:, website_url: nil, logo_url: nil)
     return nil unless provider_merchant_id.present? && name.present?
+
+    own_merchant = family_merchant_named(name)
+    return own_merchant if own_merchant
 
     # First try to find by provider_merchant_id (stable identifier derived from normalized name)
     # This handles case variations in merchant names (e.g., "ACME Corp" vs "Acme Corp")
@@ -1193,6 +1200,15 @@ class Account::ProviderImportAdapter
   end
 
   private
+
+    # An exact match wins over one that differs only in capital letters. The
+    # unique index is case-sensitive, so a family can hold both.
+    def family_merchant_named(name)
+      account.family.merchants
+             .where("LOWER(merchants.name) = LOWER(?)", name.strip)
+             .min_by { |merchant| [ merchant.name == name.strip ? 0 : 1, merchant.created_at ] }
+    end
+
     # Folds `holding` into `existing`, a row of another security on the same
     # date and currency, with the arithmetic of Holding#remap_security!'s
     # collision merge: quantities and amounts add, cost basis is the weighted
