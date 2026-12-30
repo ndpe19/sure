@@ -347,6 +347,60 @@ class Provider::SimplefinTest < ActiveSupport::TestCase
     @provider.get_accounts(@access_url)
   end
 
+  # The bridge redirects a request to itself while it collects the bank data.
+  test "get_accounts asks again when the bridge redirects the request to itself" do
+    url = "#{@access_url}/accounts?version=2"
+    Provider::Simplefin.expects(:get).with(url, has_entry(follow_redirects: false)).times(3)
+      .returns(redirect_response("/simplefin/access/accounts?version=2"))
+      .then.returns(redirect_response("https://example.com/simplefin/access/accounts?version=2", code: 308))
+      .then.returns(OpenStruct.new(code: 200, body: '{"accounts": []}'))
+    @provider.expects(:sleep).with(Provider::Simplefin::NOT_READY_DELAY).twice
+
+    assert_equal({ accounts: [] }, @provider.get_accounts(@access_url))
+  end
+
+  test "get_accounts gives up when the bridge stays not ready" do
+    Provider::Simplefin.expects(:get).times(1 + Provider::Simplefin::MAX_NOT_READY_RETRIES)
+      .returns(redirect_response("/simplefin/access/accounts?version=2"))
+    @provider.stubs(:sleep)
+    DebugLogEntry.expects(:capture).with { |args| args[:message].include?("still not ready") && args[:level] == "error" }
+
+    error = assert_raises(Provider::Simplefin::SimplefinError) { @provider.get_accounts(@access_url) }
+
+    assert_equal :not_ready, error.error_type
+  end
+
+  test "get_accounts stops asking when the time budget is used up" do
+    Provider::Simplefin.expects(:get).twice.returns(redirect_response("/simplefin/access/accounts"))
+    @provider.stubs(:sleep)
+    @provider.stubs(:monotonic_now).returns(0, 100, Provider::Simplefin::NOT_READY_BUDGET + 1)
+    DebugLogEntry.stubs(:capture)
+
+    error = assert_raises(Provider::Simplefin::SimplefinError) { @provider.get_accounts(@access_url) }
+
+    assert_equal :not_ready, error.error_type
+  end
+
+  test "get_accounts refuses a redirect to anywhere else" do
+    [
+      "https://evil.example/simplefin/access/accounts",
+      "//evil.example/simplefin/access/accounts",
+      "http://example.com/simplefin/access/accounts",
+      "https://example.com:8443/simplefin/access/accounts",
+      "/login",
+      "http://[bad",
+      nil
+    ].each do |location|
+      Provider::Simplefin.expects(:get).once.returns(redirect_response(location))
+      @provider.expects(:sleep).never
+
+      error = assert_raises(Provider::Simplefin::SimplefinError, location.inspect) { @provider.get_accounts(@access_url) }
+
+      assert_equal :fetch_failed, error.error_type
+      Provider::Simplefin.unstub(:get)
+    end
+  end
+
   test "get_info rejects a base URL pointing at a disallowed address" do
     @provider.stubs(:resolve_addresses).with("169.254.169.254").returns([ "169.254.169.254" ])
     Provider::Simplefin.expects(:get).never
@@ -510,4 +564,9 @@ class Provider::SimplefinTest < ActiveSupport::TestCase
 
     assert_equal :network_error, error.error_type
   end
+
+  private
+    def redirect_response(location, code: 307)
+      OpenStruct.new(code: code, message: "Temporary Redirect", body: "", headers: { "location" => location })
+    end
 end
