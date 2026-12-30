@@ -16,6 +16,14 @@ class Provider::Simplefin
   INITIAL_RETRY_DELAY = 2 # seconds
   MAX_RETRY_DELAY = 30 # seconds
 
+  # While it still collects the data from the banks, the bridge holds the request
+  # and then redirects it to itself ("Response not ready yet"). The limits keep
+  # one sync from using up the daily request quota or holding a worker for long.
+  MAX_NOT_READY_RETRIES = 5
+  NOT_READY_BUDGET = 360 # seconds
+  NOT_READY_DELAY = 5 # seconds
+  NOT_READY_CODES = [ 307, 308 ].freeze
+
   # Errors that are safe to retry (transient network issues)
   RETRYABLE_ERRORS = [
     SocketError,
@@ -125,8 +133,25 @@ class Provider::Simplefin
     # The stored access URL came from the bridge; re-check it on every request.
     # Response handling happens inside the retry block so transient 5xx
     # responses are re-attempted, not just network-layer failures.
+    not_ready_retries = 0
+    started_at = monotonic_now
+
     with_retries("GET /accounts") do |attempt|
       response = self.class.get(accounts_url, **guarded_request_options(access_url, attempt: attempt))
+
+      # Ask for our own URL again instead of following the Location, so the
+      # redirect never chooses where the credentials go.
+      while redirect_to_itself?(response, accounts_url)
+        if not_ready_retries >= MAX_NOT_READY_RETRIES || monotonic_now - started_at > NOT_READY_BUDGET
+          capture_server_error("GET /accounts", level: "error", message: "still not ready after #{not_ready_retries} more requests")
+          raise SimplefinError.new("SimpleFin is still collecting the bank data. Please try again later.", :not_ready)
+        end
+
+        not_ready_retries += 1
+        Rails.logger.info("SimpleFin API: GET /accounts is not ready. Asking again (#{not_ready_retries}/#{MAX_NOT_READY_RETRIES})")
+        sleep(NOT_READY_DELAY)
+        response = self.class.get(accounts_url, **guarded_request_options(access_url, attempt: attempt))
+      end
 
       case response.code
       when 200
@@ -173,6 +198,25 @@ class Provider::Simplefin
   end
 
   private
+    def monotonic_now
+      Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    end
+
+    # True for a redirect to the same scheme, host, port and path. Any other
+    # target stays an error.
+    def redirect_to_itself?(response, url)
+      return false unless NOT_READY_CODES.include?(response.code)
+
+      location = response.headers&.[]("location")
+      return false if location.blank?
+
+      requested = URI.parse(url)
+      target = URI.join(url, location)
+      %i[scheme host port path].all? { |part| target.public_send(part) == requested.public_send(part) }
+    rescue URI::Error
+      false
+    end
+
     # Checks the URL, then pins the connection to one of the checked
     # addresses; each retry moves on to the next one, like the resolver
     # fallback of an unpinned connection. No redirects: a redirect target
