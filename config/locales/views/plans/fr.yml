@@ -46,10 +46,12 @@ fr:
       needed:
         one: "Nécessaire pour 1 objectif daté"
         other: "Nécessaire pour %{count} objectifs datés"
-      usually_left: "Reste d'habitude à épargner"
+      average_left: "Reste un mois moyen"
       short: "Manque chaque mois"
       spare: "Encore libre chaque mois"
-      explainer: "Ce qui reste d'habitude correspond à vos revenus habituels moins vos dépenses habituelles des 12 derniers mois. L'argent placé en investissements ne compte pas comme une dépense."
+      explainer:
+        one: "Moyenne de vos revenus moins vos dépenses sur le dernier mois. Les gros paiements, comme les impôts, sont inclus. L'argent placé en investissements ne compte pas comme une dépense."
+        other: "Moyenne de vos revenus moins vos dépenses sur les %{count} derniers mois. Les gros paiements, comme les impôts, sont inclus. L'argent placé en investissements ne compte pas comme une dépense."
       no_income: "Aucun revenu sur les 12 derniers mois pour comparer."
     show:
       subtitle: 'Décidez où va votre argent : ce que vous dépensez et ce que vous épargnez.'

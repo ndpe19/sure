@@ -58,10 +58,14 @@ pl:
         few: "Potrzebne na %{count} cele z datą"
         many: "Potrzebne na %{count} celów z datą"
         other: "Potrzebne na %{count} celu z datą"
-      usually_left: "Zwykle zostaje na oszczędności"
+      average_left: "Zostaje w przeciętnym miesiącu"
       short: "Brakuje co miesiąc"
       spare: "Nadal wolne co miesiąc"
-      explainer: "To, co zwykle zostaje, to Twoje typowe dochody minus typowe wydatki z ostatnich 12 miesięcy. Pieniądze przeniesione do inwestycji nie liczą się jako wydatek."
+      explainer:
+        one: "Średnia Twoich dochodów minus wydatki za ostatni miesiąc. Duże płatności, na przykład podatki, są wliczone. Pieniądze przeniesione do inwestycji nie liczą się jako wydatek."
+        few: "Średnia Twoich dochodów minus wydatki za ostatnie %{count} miesiące. Duże płatności, na przykład podatki, są wliczone. Pieniądze przeniesione do inwestycji nie liczą się jako wydatek."
+        many: "Średnia Twoich dochodów minus wydatki za ostatnie %{count} miesięcy. Duże płatności, na przykład podatki, są wliczone. Pieniądze przeniesione do inwestycji nie liczą się jako wydatek."
+        other: "Średnia Twoich dochodów minus wydatki za ostatnie %{count} miesiąca. Duże płatności, na przykład podatki, są wliczone. Pieniądze przeniesione do inwestycji nie liczą się jako wydatek."
       no_income: "Brak dochodów z ostatnich 12 miesięcy do porównania."
     show:
       subtitle: 'Zdecyduj, na co idą Twoje pieniądze: co wydajesz, a co oszczędzasz.'

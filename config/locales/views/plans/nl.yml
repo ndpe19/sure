@@ -49,8 +49,10 @@ nl:
       needed:
         one: "Nodig voor 1 doel met een datum"
         other: "Nodig voor %{count} doelen met een datum"
-      usually_left: "Meestal over om te sparen"
+      average_left: "Over in een gemiddelde maand"
       short: "Tekort per maand"
       spare: "Nog vrij per maand"
-      explainer: "Wat meestal overblijft zijn uw gebruikelijke inkomsten min uw gebruikelijke uitgaven van de laatste 12 maanden. Geld dat naar beleggingen gaat, telt niet als uitgave."
+      explainer:
+        one: "Gemiddelde van uw inkomsten min uw uitgaven over de laatste maand. Grote betalingen, zoals belastingen, tellen mee. Geld dat naar beleggingen gaat, telt niet als uitgave."
+        other: "Gemiddelde van uw inkomsten min uw uitgaven over de laatste %{count} maanden. Grote betalingen, zoals belastingen, tellen mee. Geld dat naar beleggingen gaat, telt niet als uitgave."
       no_income: "Geen inkomsten in de laatste 12 maanden om mee te vergelijken."

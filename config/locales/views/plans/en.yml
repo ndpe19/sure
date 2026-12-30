@@ -54,8 +54,10 @@ en:
       needed:
         one: "Needed for 1 goal with a date"
         other: "Needed for %{count} goals with a date"
-      usually_left: "Usually left to save"
+      average_left: "Left in an average month"
       short: "Missing each month"
       spare: "Still free each month"
-      explainer: "Usually left is your typical income minus your typical spending over the last 12 months. Money moved into investments does not count as spending."
+      explainer:
+        one: "Average of your income minus your spending over the last month. Large payments, such as taxes, are included. Money moved into investments does not count as spending."
+        other: "Average of your income minus your spending over the last %{count} months. Large payments, such as taxes, are included. Money moved into investments does not count as spending."
       no_income: "No income in the last 12 months to compare with."

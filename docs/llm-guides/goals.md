@@ -256,12 +256,14 @@ The Plan page's goals card prints two figures the goals index does not:
   it agrees with the target and the bar beside it. It never rounds up to the
   full number of months while the reserve is short.
 - `Goal::MonthlyTotal`: the sum of `Goal#monthly_need` over active one-off goals
-  with a target date, next to usual income minus usual spending.
-  `monthly_need` is `monthly_target_amount` capped at `remaining_amount`.
-  Reserves have no deadline, so they have no monthly amount. The usual figures
-  come from `RetirementPlan#annual_income` and `#annual_expenses`: the viewer's
-  accounts, the last 12 whole months, investment contributions not counted as
-  spending (they feed goals, so counting them would take them off twice).
+  with a target date, next to what is left in an average month. `monthly_need`
+  is `monthly_target_amount` capped at `remaining_amount`. Reserves have no
+  deadline, so they have no monthly amount. What is left is income minus
+  spending over the last 12 whole months (fewer while the history is shorter)
+  in the viewer's accounts. It is a mean, not the median used elsewhere,
+  because a median hides tax bills and other payments made a few times a year.
+  Investment contributions do not count as spending: they feed goals, so
+  counting them would take them off twice.
 
 ## Pledge match window
 

@@ -46,8 +46,10 @@ ca:
       needed:
         one: "Necessari per a 1 objectiu amb data"
         other: "Necessari per a %{count} objectius amb data"
-      usually_left: "Sol quedar per estalviar"
+      average_left: "Queda en un mes mitjà"
       short: "Falta cada mes"
       spare: "Encara lliure cada mes"
-      explainer: "El que sol quedar són els teus ingressos habituals menys les teves despeses habituals dels últims 12 mesos. Els diners moguts a inversions no compten com a despesa."
+      explainer:
+        one: "Mitjana dels teus ingressos menys les teves despeses durant l'últim mes. Inclou els pagaments grans, com els impostos. Els diners moguts a inversions no compten com a despesa."
+        other: "Mitjana dels teus ingressos menys les teves despeses durant els últims %{count} mesos. Inclou els pagaments grans, com els impostos. Els diners moguts a inversions no compten com a despesa."
       no_income: "No hi ha ingressos en els últims 12 mesos per comparar."

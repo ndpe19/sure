@@ -49,8 +49,10 @@ nb:
       needed:
         one: "Trengs til 1 mål med dato"
         other: "Trengs til %{count} mål med dato"
-      usually_left: "Vanligvis igjen til sparing"
+      average_left: "Igjen i en gjennomsnittsmåned"
       short: "Mangler hver måned"
       spare: "Fortsatt ledig hver måned"
-      explainer: "Det som vanligvis er igjen, er dine typiske inntekter minus dine typiske utgifter de siste 12 månedene. Penger flyttet til investeringer regnes ikke som utgifter."
+      explainer:
+        one: "Gjennomsnittet av inntektene dine minus utgiftene dine den siste måneden. Store betalinger, som skatt, er med. Penger flyttet til investeringer regnes ikke som utgifter."
+        other: "Gjennomsnittet av inntektene dine minus utgiftene dine de siste %{count} månedene. Store betalinger, som skatt, er med. Penger flyttet til investeringer regnes ikke som utgifter."
       no_income: "Ingen inntekter de siste 12 månedene å sammenligne med."

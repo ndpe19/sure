@@ -46,8 +46,10 @@ it:
       needed:
         one: "Necessario per 1 obiettivo con data"
         other: "Necessario per %{count} obiettivi con data"
-      usually_left: "Di solito resta da risparmiare"
+      average_left: "Resta in un mese medio"
       short: "Manca ogni mese"
       spare: "Ancora libero ogni mese"
-      explainer: "Quello che di solito resta sono le tue entrate tipiche meno le tue spese tipiche degli ultimi 12 mesi. Il denaro spostato negli investimenti non conta come spesa."
+      explainer:
+        one: "Media delle tue entrate meno le tue spese nell'ultimo mese. I pagamenti grandi, come le tasse, sono inclusi. Il denaro spostato negli investimenti non conta come spesa."
+        other: "Media delle tue entrate meno le tue spese negli ultimi %{count} mesi. I pagamenti grandi, come le tasse, sono inclusi. Il denaro spostato negli investimenti non conta come spesa."
       no_income: "Nessuna entrata negli ultimi 12 mesi con cui confrontare."
