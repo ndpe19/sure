@@ -22,7 +22,10 @@
        data-time-series-chart-data-value="<%= plan.series.to_json %>"></div>
 
   <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-    <p class="text-xs text-subdued"><%= t(".minimum", amount: cash_plan_money(plan, plan.minimum)) %></p>
-    <%= render DS::Link.new(text: t(".change_minimum"), variant: "secondary", size: "sm", href: edit_cash_plan_path, frame: :modal) %>
+    <div class="space-y-1 text-xs text-subdued privacy-sensitive">
+      <p data-cash-plan-income><%= t(".income.#{plan.settings.income_basis}", amount: cash_plan_money(plan, plan.monthly_income), percentage: number_to_percentage(plan.settings.income_percentage, strip_insignificant_zeros: true)) %></p>
+      <p><%= t(".minimum", amount: cash_plan_money(plan, plan.minimum)) %></p>
+    </div>
+    <%= render DS::Link.new(text: t(".settings"), variant: "secondary", size: "sm", icon: "settings-2", href: edit_cash_plan_path, frame: :modal) %>
   </div>
 <% end %>

@@ -86,7 +86,16 @@ class CashPlan
   end
 
   def minimum
-    user.cash_plan_minimum
+    settings.minimum.to_d
+  end
+
+  def settings
+    @settings ||= CashPlan::Settings.for(user)
+  end
+
+  # What a whole month brings in, as of the next one.
+  def monthly_income
+    income_of(1)
   end
 
   def below_minimum?
@@ -144,10 +153,12 @@ class CashPlan
 
     # ----- Income -----
 
-    # The lower of the budget's expected income and the average month.
+    def income_of(index)
+      settings.income(budgeted: month_budgets[index]&.expected_income.to_d, average: average_income)
+    end
+
     def expected_income(index)
-      planned = month_budgets[index]&.expected_income.to_d
-      monthly = [ planned, average_income ].select(&:positive?).min || 0.to_d
+      monthly = income_of(index)
       return monthly unless index.zero?
 
       by_share = [ [ monthly - budget.actual_income, 0 ].max, monthly * share_left ].min

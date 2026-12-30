@@ -1,11 +1,22 @@
 <%= render DS::Dialog.new do |dialog| %>
   <% dialog.with_header(title: t(".heading")) %>
   <% dialog.with_body do %>
-    <%= styled_form_with url: cash_plan_path, scope: :cash_plan, method: :patch, class: "space-y-4", data: { turbo_frame: "_top" } do |f| %>
-      <% if @invalid %>
-        <%= render DS::Alert.new(variant: :error, message: t(".invalid"), live: :assertive) %>
+    <%= styled_form_with model: @settings, url: cash_plan_path, scope: :cash_plan, method: :patch, class: "space-y-4", data: { turbo_frame: "_top", controller: "frequency-fields" } do |f| %>
+      <% if @settings.errors.any? %>
+        <%= render "shared/form_errors", model: @settings %>
       <% end %>
-      <%= f.number_field :minimum, value: Current.user.cash_plan_minimum.to_i, label: t(".minimum", currency: Current.family.currency), help_text: t(".hint"), min: 0, step: 1, required: true, autofocus: true %>
+
+      <%= f.select :income_basis, CashPlan::Settings::INCOME_BASES.map { |basis| [ t(".income_bases.#{basis}"), basis ] },
+                   { label: t(".income_basis") },
+                   { data: { frequency_fields_target: "preset", action: "change->frequency-fields#update" } } %>
+      <div data-frequency-fields-target="group" data-presets="percentage" class="<%= "hidden" unless @settings.percentage? %>">
+        <%= f.number_field :income_percentage, label: t(".income_percentage"), help_text: t(".income_percentage_hint"), min: 0, max: 500, step: "any", required: true %>
+      </div>
+      <div data-frequency-fields-target="group" data-presets="fixed" class="<%= "hidden" unless @settings.fixed? %>">
+        <%= f.number_field :income_amount, label: t(".income_amount", currency: Current.family.currency), min: 0, step: "any", required: true %>
+      </div>
+
+      <%= f.number_field :minimum, label: t(".minimum", currency: Current.family.currency), help_text: t(".minimum_hint"), min: 0, step: "any", required: true %>
       <%= f.submit t(".save") %>
     <% end %>
   <% end %>
