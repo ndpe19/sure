@@ -1,0 +1,27 @@
+---
+en:
+  planned_payments:
+    new:
+      heading: Add planned payment
+    edit:
+      heading: Edit planned payment
+    create:
+      success: Planned payment added
+    update:
+      success: Planned payment saved
+    destroy:
+      success: Planned payment deleted
+    form:
+      name: Name
+      name_placeholder: Income tax
+      amount: Amount
+      due_on: Date
+      kind: Type
+      kinds:
+        expense: Expense
+        transfer: Move to savings or retirement
+      category_blank: No category
+      category_hint: An expense uses the budget of its category first, with the money that rolled over. Money moved to savings has no category.
+      account: Account
+      account_blank: Any account
+      save: Save

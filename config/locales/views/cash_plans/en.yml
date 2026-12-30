@@ -1,0 +1,57 @@
+---
+en:
+  cash_plans:
+    show:
+      title: Cash plan
+      subtitle: The cash you can expect at the end of each month, with your large payments.
+      add: Add payment
+      low_title: "Cash is low in %{month}"
+      low_message: "At the end of that month you have %{amount}. Your minimum is %{minimum}."
+      missing_rates: "Amounts in %{currencies} are left out (no exchange rate yet)."
+    overview:
+      today: Cash today
+      today_parts: "%{bank} in bank accounts − %{goals} kept for goals − %{cards} owed on cards"
+      lowest: Lowest month
+      last: After 12 months
+      end_of: "End of %{month}"
+      chart_label: Expected cash at the end of each month
+      minimum: "You get a warning when a month ends below %{amount}."
+      change_minimum: Change minimum
+    payments:
+      title: Planned payments
+      later: After the 12 months of this plan. Not counted yet.
+      past: This date is over, so it is not counted. Delete it, or change the date if you did not pay yet.
+      empty_title: No planned payments yet
+      empty_body: Add a tax payment, a car, a trip or a retirement contribution to see what it does to your cash.
+    payment:
+      transfer: Move to savings
+      edit: Edit
+      delete: Delete
+      from_savings: "%{amount} comes from %{account}, which you keep for a goal"
+      covered: "Covered by the %{category} budget"
+      partly_covered: "%{covered} covered by the %{category} budget, %{uncovered} not in the budget"
+      not_covered: Not in the budget
+    months:
+      title: Month by month
+      set_aside_explainer: Set aside is budget money in your account that waits for a later payment. It is part of the cash.
+      set_aside: "%{amount} set aside"
+      rest_of: "Rest of %{month}"
+      income: Income
+      spending: Usual spending
+      planned: Planned payments
+      closing: Cash at the end
+    spending:
+      title: How usual spending is calculated
+      explainer: For each category, the plan uses the budget or the average of the last 12 months, whichever is higher. Bills are included.
+      category: Category
+      budget: Budget
+      average: Average
+      saves: Saves for planned payments
+    edit:
+      heading: Minimum cash
+      minimum: "Minimum (%{currency})"
+      hint: The plan warns you when a month ends below this amount.
+      invalid: Enter an amount of zero or more.
+      save: Save
+    update:
+      success: Minimum saved

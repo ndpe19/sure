@@ -1,0 +1,19 @@
+<%# locals: (planned:, amount:, notes:) %>
+
+<div class="flex items-start gap-3 py-3" id="<%= dom_id(planned) %>">
+  <div class="flex-1 min-w-0">
+    <p class="text-sm font-medium text-primary truncate"><%= planned.name %></p>
+    <p class="text-xs text-secondary">
+      <%= [ l(planned.due_on, format: :long), planned.transfer? ? t(".transfer") : planned.category&.name, planned.account&.name ].compact.join(" · ") %>
+    </p>
+    <% notes.each do |text, tone| %>
+      <p class="text-xs mt-1 tabular-nums privacy-sensitive <%= { success: "text-success", warning: "text-warning" }.fetch(tone, "text-subdued") %>"><%= text %></p>
+    <% end %>
+  </div>
+  <span class="shrink-0 text-sm font-medium text-primary tabular-nums privacy-sensitive"><%= amount %></span>
+  <%= render DS::Menu.new do |menu| %>
+    <% menu.with_item(variant: "link", text: t(".edit"), icon: "pencil-line", href: edit_planned_payment_path(planned), data: { turbo_frame: :modal }) %>
+    <% menu.with_item(variant: "button", text: t(".delete"), icon: "trash-2", href: planned_payment_path(planned), method: :delete, destructive: true,
+                      confirm: CustomConfirm.for_resource_deletion(planned.name)) %>
+  <% end %>
+</div>

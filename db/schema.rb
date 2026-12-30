@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -2048,6 +2048,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
     t.index ["plaid_id"], name: "index_plaid_items_on_plaid_id", unique: true
   end
 
+  create_table "planned_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "account_id"
+    t.decimal "amount", precision: 19, scale: 4, null: false
+    t.uuid "category_id"
+    t.datetime "created_at", null: false
+    t.string "currency", null: false
+    t.date "due_on", null: false
+    t.uuid "family_id", null: false
+    t.string "kind", default: "expense", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_planned_payments_on_account_id"
+    t.index ["category_id"], name: "index_planned_payments_on_category_id"
+    t.index ["family_id", "due_on"], name: "index_planned_payments_on_family_id_and_due_on"
+    t.index ["family_id"], name: "index_planned_payments_on_family_id"
+    t.check_constraint "amount > 0::numeric", name: "chk_planned_payments_amount_positive"
+    t.check_constraint "kind::text = ANY (ARRAY['expense'::character varying::text, 'transfer'::character varying::text])", name: "chk_planned_payments_kind"
+  end
+
   create_table "properties", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "area_unit"
     t.integer "area_value"
@@ -3494,6 +3513,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
   add_foreign_key "plaid_accounts", "plaid_items"
   add_foreign_key "plaid_items", "families"
   add_foreign_key "plaid_items", "users", column: "owner_id", on_delete: :nullify
+  add_foreign_key "planned_payments", "accounts", on_delete: :nullify
+  add_foreign_key "planned_payments", "categories", on_delete: :nullify
+  add_foreign_key "planned_payments", "families", on_delete: :cascade
   add_foreign_key "properties", "tags", column: "cost_tag_id", on_delete: :nullify
   add_foreign_key "push_deliveries", "insights"
   add_foreign_key "push_subscriptions", "users"

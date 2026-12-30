@@ -1,0 +1,37 @@
+<%# locals: (plan:) %>
+
+<%= render DS::Card.new do %>
+  <h2 class="text-sm font-medium text-primary"><%= t(".title") %></h2>
+  <p class="text-xs text-subdued mt-1"><%= t(".set_aside_explainer") %></p>
+
+  <div class="mt-2 divide-y divide-subdued">
+    <% plan.months.each_with_index do |month, index| %>
+      <%= render DS::Disclosure.new(variant: :inline, body_class: "pb-3") do |disclosure| %>
+        <% disclosure.with_summary_content do %>
+          <div class="flex items-center gap-3 py-3">
+            <%= disclosure_chevron %>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-primary"><%= index.zero? ? t(".rest_of", month: l(month.start_date, format: :month_year)) : l(month.start_date, format: :month_year) %></p>
+              <% if month.payments.any? %>
+                <p class="text-xs text-secondary truncate"><%= month.payments.map { |payment| payment.planned_payment.name }.to_sentence %></p>
+              <% end %>
+            </div>
+            <div class="shrink-0 text-right tabular-nums privacy-sensitive">
+              <p class="text-sm font-medium <%= month.closing < plan.minimum ? "text-warning" : "text-primary" %>"><%= cash_plan_money(plan, month.closing) %></p>
+              <% if month.set_aside.round.positive? %>
+                <p class="text-xs text-subdued"><%= t(".set_aside", amount: cash_plan_money(plan, month.set_aside)) %></p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <dl class="space-y-1.5 pl-7">
+          <%= render DS::DetailRow.new(label: t(".income"), value: cash_plan_money(plan, month.income, sign: "+"), value_class: "tabular-nums privacy-sensitive") %>
+          <%= render DS::DetailRow.new(label: t(".spending"), value: cash_plan_money(plan, month.spending, sign: "-"), value_class: "tabular-nums privacy-sensitive") %>
+          <%= render DS::DetailRow.new(label: t(".planned"), value: cash_plan_money(plan, month.planned, sign: "-"), value_class: "tabular-nums privacy-sensitive") %>
+          <%= render DS::DetailRow.new(label: t(".closing"), value: cash_plan_money(plan, month.closing), value_class: "tabular-nums privacy-sensitive font-medium", class: "border-t border-divider pt-1.5") %>
+        </dl>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

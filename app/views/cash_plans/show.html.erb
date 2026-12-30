@@ -1,0 +1,25 @@
+<div class="@container space-y-6 pb-6 lg:pb-12">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl font-semibold text-primary"><%= t(".title") %></h1>
+        <%= render DS::Pill.new(label: t("shared.preview"), size: :md) %>
+      </div>
+      <p class="text-sm text-secondary mt-1"><%= t(".subtitle") %></p>
+    </div>
+    <%= render DS::Link.new(text: t(".add"), variant: "primary", icon: "plus", href: new_planned_payment_path, frame: :modal) %>
+  </header>
+
+  <% if @plan.below_minimum? %>
+    <%= render DS::Alert.new(variant: :warning, title: t(".low_title", month: l(@plan.lowest_month.start_date, format: :month_year)),
+                             message: t(".low_message", amount: cash_plan_money(@plan, @plan.lowest_month.closing), minimum: cash_plan_money(@plan, @plan.minimum))) %>
+  <% end %>
+  <% if @plan.missing_currencies.any? %>
+    <%= render DS::Alert.new(variant: :warning, message: t(".missing_rates", currencies: @plan.missing_currencies.to_sentence)) %>
+  <% end %>
+
+  <%= render "cash_plans/overview", plan: @plan %>
+  <%= render "cash_plans/payments", plan: @plan %>
+  <%= render "cash_plans/months", plan: @plan %>
+  <%= render "cash_plans/spending", plan: @plan %>
+</div>

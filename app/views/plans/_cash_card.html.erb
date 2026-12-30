@@ -1,0 +1,33 @@
+<%# locals: (cash_plan:) %>
+
+<%= render DS::Card.new(id: "cash-plan-card") do %>
+  <div class="flex flex-wrap items-center gap-2 mb-4">
+    <span class="w-7 h-7 rounded-lg bg-surface-inset text-secondary flex items-center justify-center shrink-0">
+      <%= icon("calendar-clock", size: "sm") %>
+    </span>
+    <h2 class="text-sm font-medium text-primary shrink-0"><%= t(".title") %></h2>
+    <% if cash_plan.below_minimum? %>
+      <%= render DS::Pill.new(label: t(".low"), tone: :warning, marker: false, icon: "alert-triangle") %>
+    <% end %>
+  </div>
+
+  <%= render DS::Stat.new(label: t(".lowest"), value: cash_plan_money(cash_plan, cash_plan.lowest_month.closing), size: :xl,
+                          hint: t(".end_of", month: l(cash_plan.lowest_month.start_date, format: :month_year)),
+                          tone: cash_plan.below_minimum? ? :warning : :primary, value_class: "privacy-sensitive") %>
+
+  <div class="flex-1 mt-4">
+    <% if cash_plan.payments.any? %>
+      <p class="mb-1 text-[11px] font-medium uppercase tracking-wide text-secondary"><%= t(".next") %></p>
+      <dl class="space-y-1.5">
+        <% cash_plan.payments.first(4).each do |payment| %>
+          <%= render DS::DetailRow.new(label: t(".payment", date: l(payment.planned_payment.due_on, format: :short), name: payment.planned_payment.name.truncate(24)),
+                                       value: cash_plan_money(cash_plan, payment.from_cash + payment.from_savings), value_class: "tabular-nums privacy-sensitive") %>
+        <% end %>
+      </dl>
+    <% else %>
+      <p class="text-sm text-secondary"><%= t(".empty") %></p>
+    <% end %>
+  </div>
+
+  <%= render DS::Link.new(text: t(".open"), variant: "secondary", href: cash_plan_path, icon: "chevron-right", icon_position: :right, full_width: true, class: "mt-5") %>
+<% end %>

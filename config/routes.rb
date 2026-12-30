@@ -502,6 +502,11 @@ Rails.application.routes.draw do
   # Hub page fronting budgets + goals under a single "Plan" nav entry.
   resource :plan, only: :show
 
+  # The cash expected at the end of each coming month, and the large payments
+  # planned on the way.
+  resource :cash_plan, only: %i[show edit update]
+  resources :planned_payments, only: %i[new create edit update destroy]
+
   # The signed-in user's retirement plan. Singular: a user edits only their
   # own plan, so no id ever reaches the route.
   resource :retirement_plan, only: %i[show edit update] do

@@ -1,0 +1,26 @@
+<%# locals: (plan:) %>
+
+<%= render DS::Card.new do %>
+  <h2 class="text-sm font-medium text-primary"><%= t(".title") %></h2>
+
+  <% if plan.any_payments? %>
+    <div class="mt-2 divide-y divide-subdued">
+      <% plan.payments.each do |payment| %>
+        <%= render "cash_plans/payment", planned: payment.planned_payment, amount: cash_plan_money(plan, payment.from_cash + payment.from_savings),
+                                         notes: cash_plan_payment_notes(plan, payment) %>
+      <% end %>
+      <% plan.later_payments.each do |planned| %>
+        <%= render "cash_plans/payment", planned: planned, amount: planned.amount_money.format(precision: 0), notes: [ [ t(".later"), :neutral ] ] %>
+      <% end %>
+      <% plan.past_payments.each do |planned| %>
+        <%= render "cash_plans/payment", planned: planned, amount: planned.amount_money.format(precision: 0), notes: [ [ t(".past"), :neutral ] ] %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render DS::EmptyState.new(icon: "calendar-clock", title: t(".empty_title"), description: t(".empty_body")) do |empty| %>
+      <% empty.with_action do %>
+        <%= render DS::Link.new(text: t("cash_plans.show.add"), variant: "primary", icon: "plus", href: new_planned_payment_path, frame: :modal) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
