@@ -1,0 +1,21 @@
+<%# locals: (planned_payment:) %>
+
+<%= styled_form_with model: planned_payment, class: "space-y-4" do |f| %>
+  <% if planned_payment.errors.any? %>
+    <%= render "shared/form_errors", model: planned_payment %>
+  <% end %>
+
+  <%= f.text_field :name, label: t(".name"), placeholder: t(".name_placeholder"), required: true, maxlength: 255 %>
+  <%= f.money_field :amount, label: t(".amount"), disable_currency: true, min: 0, required: true %>
+  <%= f.date_field :due_on, label: t(".due_on"), required: true %>
+  <%= f.select :kind, PlannedPayment.kinds.keys.map { |kind| [ t(".kinds.#{kind}"), kind ] }, { label: t(".kind") } %>
+  <%= render DS::CategorySelect.new(form: f, categories: Current.family.categories.alphabetically_by_hierarchy.to_a,
+                                    selected_id: planned_payment.category_id, blank_label: t(".category_blank"),
+                                    locked: Current.family.categories_locked?) %>
+  <p class="text-xs text-secondary"><%= t(".category_hint") %></p>
+  <%= f.collection_select :account_id,
+        Current.user.accessible_accounts.visible.where(accountable_type: PlannedPayment::PAYING_ACCOUNT_TYPES).alphabetically.with_logo_data,
+        :id, :name, { label: t(".account"), include_blank: t(".account_blank"), variant: :logo, searchable: true } %>
+
+  <%= f.submit t(".save") %>
+<% end %>

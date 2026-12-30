@@ -1,0 +1,28 @@
+<%# locals: (plan:) %>
+
+<%= render DS::Card.new do %>
+  <div class="grid grid-cols-2 @2xl:grid-cols-3 gap-4">
+    <%= render DS::Stat.new(label: t(".today"), value: cash_plan_money(plan, plan.opening_cash), size: :xl,
+                            value_class: "privacy-sensitive", class: "col-span-2 @2xl:col-span-1") %>
+    <%= render DS::Stat.new(label: t(".lowest"), value: cash_plan_money(plan, plan.lowest_month.closing),
+                            hint: t(".end_of", month: l(plan.lowest_month.start_date, format: :month_year)),
+                            tone: plan.below_minimum? ? :warning : :primary, value_class: "privacy-sensitive") %>
+    <%= render DS::Stat.new(label: t(".last"), value: cash_plan_money(plan, plan.last_month.closing),
+                            hint: t(".end_of", month: l(plan.last_month.start_date, format: :month_year)),
+                            value_class: "privacy-sensitive") %>
+  </div>
+
+  <p class="mt-3 text-xs text-subdued tabular-nums privacy-sensitive">
+    <%= t(".today_parts", bank: cash_plan_money(plan, plan.available_cash), goals: cash_plan_money(plan, plan.earmarked_for_goals), cards: cash_plan_money(plan, plan.card_debt)) %>
+  </p>
+
+  <div class="mt-4 w-full h-48 privacy-sensitive"
+       role="img" aria-label="<%= t(".chart_label") %>"
+       data-controller="time-series-chart"
+       data-time-series-chart-data-value="<%= plan.series.to_json %>"></div>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+    <p class="text-xs text-subdued"><%= t(".minimum", amount: cash_plan_money(plan, plan.minimum)) %></p>
+    <%= render DS::Link.new(text: t(".change_minimum"), variant: "secondary", size: "sm", href: edit_cash_plan_path, frame: :modal) %>
+  </div>
+<% end %>

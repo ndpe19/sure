@@ -21,6 +21,15 @@ en:
       empty_title: When could you stop working?
       empty_body: Set up a plan to see your financial independence number, how far along you are, and the year your savings could let you retire.
       set_up: Set up your plan
+    cash_card:
+      title: Cash plan
+      low: Below your minimum
+      lowest: Lowest cash in the next 12 months
+      end_of: "End of %{month}"
+      next: Next planned payments
+      payment: "%{date} · %{name}"
+      empty: Add your large payments, such as taxes or a car, to see what they do to your cash.
+      open: Open cash plan
     goals_card:
       title: Your goals
       currency_warning:

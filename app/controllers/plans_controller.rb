@@ -32,6 +32,8 @@ class PlansController < ApplicationController
     # Medians and converted balances are not free, so they wait for a saved plan.
     @retirement_projection = @retirement_plan.projection(as_of: @as_of) if @retirement_plan.persisted?
 
+    @cash_plan = CashPlan.for(Current.user, as_of: @as_of)
+
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("breadcrumbs.plan"), nil ] ]
   end
 

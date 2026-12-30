@@ -1,0 +1,12 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".heading")) %>
+  <% dialog.with_body do %>
+    <%= styled_form_with url: cash_plan_path, scope: :cash_plan, method: :patch, class: "space-y-4", data: { turbo_frame: "_top" } do |f| %>
+      <% if @invalid %>
+        <%= render DS::Alert.new(variant: :error, message: t(".invalid"), live: :assertive) %>
+      <% end %>
+      <%= f.number_field :minimum, value: Current.user.cash_plan_minimum.to_i, label: t(".minimum", currency: Current.family.currency), help_text: t(".hint"), min: 0, step: 1, required: true, autofocus: true %>
+      <%= f.submit t(".save") %>
+    <% end %>
+  <% end %>
+<% end %>
