@@ -70,6 +70,7 @@ class SimplefinAccount::Investments::HoldingsProcessor
         has_market_value = decimal_value?(raw_market_value) && !market_value.negative?
         raw_cost_basis, cost_basis_source_key = cost_basis_from(simplefin_holding)
         cost_basis = normalize_cost_basis(raw_cost_basis, qty, cost_basis_source_key, institution_reports_total_basis?)
+        cost_basis = purchase_price_basis(simplefin_holding) if cost_basis.nil? || cost_basis.zero?
 
         # Derive price from market_value when present; otherwise fall back to any price field
         fallback_price = parse_decimal(any_of(simplefin_holding, %w[purchase_price price unit_price average_cost avg_cost]))
@@ -240,6 +241,17 @@ class SimplefinAccount::Investments::HoldingsProcessor
       end
 
       [ nil, nil ]
+    end
+
+    # Fidelity sends cost_basis "0.00" for every holding and puts the real
+    # average cost per share in purchase_price. Zero there (money market funds)
+    # means unknown, like a zero cost_basis.
+    def purchase_price_basis(simplefin_holding)
+      raw = simplefin_holding["purchase_price"]
+      return unless decimal_value?(raw)
+
+      price = parse_decimal(raw)
+      price if price.positive?
     end
 
     # Sure stores holding cost_basis as per-share average cost. SimpleFIN
