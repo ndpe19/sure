@@ -80,7 +80,12 @@ class InvestmentStatement
 
   # Total cash in investment accounts
   def cash_balance
-    investment_accounts.sum { |a| convert_to_family_currency(a.cash_balance, a.currency) }
+    investment_accounts.sum do |account|
+      next convert_to_family_currency(account.cash_balance, account.currency) if account.balance_type == :investment
+
+      # A cash account counts its whole balance as cash, holdings included.
+      convert_to_family_currency(account.balance || 0, account.currency) - account_holdings_totals[account.id]
+    end
   end
 
   def cash_balance_money
@@ -414,6 +419,12 @@ class InvestmentStatement
     (period_return_unpriced_journal_account_ids(period) - period_return_unconvertible_account_ids(period)).length
   end
 
+  # How many accounts the return figures leave out because no return can be
+  # worked out for them: the cash accounts the user added.
+  def return_unmeasured_count
+    investment_accounts.to_a.count { |account| !account.portfolio_return_measurable? }
+  end
+
   # An account with a balance in a currency that has no rate into the family
   # currency is left out of both legs, so the start value and the flows cover
   # the same accounts, and so is one whose opening is unknown.
@@ -421,7 +432,7 @@ class InvestmentStatement
   # how many were left out, so a caller can show the figure as partial.
   def period_return_trend(period: Period.current_month)
     currency = family.currency
-    account_ids = investment_account_ids - period_return_unconvertible_account_ids(period) -
+    account_ids = return_account_ids - period_return_unconvertible_account_ids(period) -
                   period_return_unpriced_journal_account_ids(period)
     return nil if account_ids.empty?
 
@@ -613,13 +624,15 @@ class InvestmentStatement
   # stops counting an account's balances and flows after its date, so the
   # account contributes the days it was real and nothing after.
   #
+  # A cash account the user added is left out (#return_unmeasured_count).
+  #
   # The default period is the family's month, which starts on its custom
   # month-start day when it has one (`Period.current_month_for`), as the
   # period picker's default does.
   def performance(period: Period.current_month_for(family))
     Portfolio::Performance.new(
       family: family,
-      account_ids: historical_scope.account_ids,
+      account_ids: historical_scope.return_accounts.map(&:id),
       period: period,
       user: user,
       active_until_dates: historical_scope.active_until_dates
@@ -635,7 +648,7 @@ class InvestmentStatement
   # total it sits beside.
   def return_scopes(period: Period.current_month_for(family))
     Portfolio::ReturnScope.resolve_all(
-      accounts: historical_scope.accounts, period: period,
+      accounts: historical_scope.return_accounts, period: period,
       active_until_dates: historical_scope.active_until_dates
     )
   end
@@ -654,7 +667,7 @@ class InvestmentStatement
     )
   end
 
-  # Investment accounts
+  # The accounts the portfolio shows (Account::PortfolioMembership)
   def investment_accounts
     @investment_accounts ||= account_scope ? all_investment_accounts.where(id: account_scope) : all_investment_accounts
   end
@@ -1345,6 +1358,17 @@ class InvestmentStatement
       )
     end
 
+    # The accounts whose balances record market gains, which a return needs.
+    def return_account_ids
+      @return_account_ids ||= investment_accounts.select(&:portfolio_return_measurable?).map(&:id)
+    end
+
+    # The accounts whose card and loan payments are spending, not money taken
+    # out of the portfolio (Totals#recorded_flow_sql).
+    def payment_account_ids
+      @payment_account_ids ||= (settlement_account_ids + investment_account_ids - return_account_ids).uniq
+    end
+
     def investment_account_ids
       @investment_account_ids ||= investment_accounts.pluck(:id)
     end
@@ -1358,7 +1382,7 @@ class InvestmentStatement
       @period_return_unconvertible_account_ids ||= {}
       @period_return_unconvertible_account_ids[period.date_range] ||= begin
         rows = Balance
-          .where(account_id: investment_account_ids)
+          .where(account_id: return_account_ids)
           .where(<<~SQL.squish, start_date: period.date_range.begin, end_date: period.date_range.end)
             balances.date BETWEEN :start_date AND :end_date
             OR balances.date = (
@@ -1393,7 +1417,7 @@ class InvestmentStatement
                        ELSE #{Portfolio::DailyReturns.entry_rate_lookup("ot.price_currency", "ot.date", to: "ot.account_currency")} IS NULL
                   END
           SQL
-          { account_ids: investment_account_ids, start_date: period.date_range.begin, end_date: period.date_range.end }
+          { account_ids: return_account_ids, start_date: period.date_range.begin, end_date: period.date_range.end }
         ]))
       )
     end
@@ -1411,7 +1435,7 @@ class InvestmentStatement
             FROM (#{period_return_opening_trades_sql}) ot
             WHERE ot.unpriced_journal
           SQL
-          { account_ids: investment_account_ids, start_date: period.date_range.begin, end_date: period.date_range.end }
+          { account_ids: return_account_ids, start_date: period.date_range.begin, end_date: period.date_range.end }
         ]))
       )
     end
@@ -1504,9 +1528,9 @@ class InvestmentStatement
       user ? scope.included_in_finances_for(user) : scope
     end
 
-    # The investment accounts before account_ids narrows them.
+    # The accounts the portfolio shows, before account_ids narrows them.
     def all_investment_accounts
-      report_accounts.where(accountable_type: HistoricalScope::INVESTMENT_ACCOUNTABLE_TYPES)
+      report_accounts.in_portfolio
     end
 
     # The accounts #totals reads: the investment accounts, plus the cash
@@ -1563,7 +1587,7 @@ class InvestmentStatement
 
       # Which of those accounts settle trades changes what Totals counts
       # (see Totals#recorded_flow_sql), so it is part of the key too.
-      account_ids_hash = Digest::MD5.hexdigest("#{account_ids.sort.join(",")}|#{settlement_account_ids.sort.join(",")}")
+      account_ids_hash = Digest::MD5.hexdigest("#{account_ids.sort.join(",")}|#{payment_account_ids.sort.join(",")}")
 
       Rails.cache.fetch([
         "investment_statement", "totals_query/v3", ExchangeRate::CONVERSION_CACHE_VERSION, family.id, user&.id, family.currency,
@@ -1571,7 +1595,7 @@ class InvestmentStatement
         # A rate stored later can complete totals that left an amount out.
         ExchangeRate.updated_at_version,
         transfers_version(account_ids)
-      ]) { Totals.new(family, account_ids: account_ids, settlement_account_ids: settlement_account_ids, date_range: date_range).call }
+      ]) { Totals.new(family, account_ids: account_ids, settlement_account_ids: payment_account_ids, date_range: date_range).call }
     end
 
     # Contributions and withdrawals depend on which transactions a confirmed

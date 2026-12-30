@@ -12,7 +12,7 @@ class SimplefinAccount::Investments::HoldingsProcessor
       close_positions if simplefin_account.raw_holdings_payload == []
       return
     end
-    return unless [ "Investment", "Crypto" ].include?(account&.accountable_type)
+    return unless account&.keeps_provider_holdings?
 
     # SimpleFIN reports one record per LOT, so a single position can arrive as
     # several records sharing a security -- a 401k that splits employee deferral
@@ -181,7 +181,7 @@ class SimplefinAccount::Investments::HoldingsProcessor
     attr_reader :simplefin_account
 
     def close_positions
-      return unless [ "Investment", "Crypto" ].include?(account&.accountable_type)
+      return unless account&.keeps_provider_holdings?
       provider = simplefin_account.ensure_account_provider!
       return unless provider
 

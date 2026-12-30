@@ -4,7 +4,8 @@ class InvestmentStatement::Totals
 
   # settlement_account_ids are the accounts among account_ids that a broker
   # settles trades on but that the user may also run as a current account
-  # (InvestmentStatement#totals_account_ids); see #recorded_flow_sql.
+  # (InvestmentStatement#totals_account_ids), and the cash accounts the user
+  # added to the portfolio; see #recorded_flow_sql.
   def initialize(family, account_ids:, date_range:, settlement_account_ids: [])
     @family = family
     @account_ids = account_ids

@@ -148,6 +148,7 @@ class Portfolio::SectionRegistry
           period_return: statement.period_return_trend(period: period),
           period_return_unconvertible: statement.period_return_unconvertible_count(period: period),
           period_return_unpriced: statement.period_return_unpriced_count(period: period),
+          return_unmeasured: statement.return_unmeasured_count,
           net_contributions: (statement.net_contributions(period: period) unless value_unavailable?),
           income: (statement.totals(period: period).total_income unless value_unavailable?)
         }

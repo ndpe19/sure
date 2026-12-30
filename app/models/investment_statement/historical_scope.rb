@@ -12,8 +12,6 @@
 # non-zero, in which case the series' final point includes that residual
 # balance (up to the account's cut-off date) and portfolio_value does not.
 class InvestmentStatement::HistoricalScope
-  INVESTMENT_ACCOUNTABLE_TYPES = %w[Investment Crypto].freeze
-
   # `account_ids` narrows the scope to those accounts; nil keeps every one.
   def initialize(family, user: nil, account_ids: nil)
     @family = family
@@ -26,7 +24,7 @@ class InvestmentStatement::HistoricalScope
       relation = BalanceSheet::HistoricalAccountScope
         .new(family, user: user)
         .relation
-        .where(accountable_type: INVESTMENT_ACCOUNTABLE_TYPES)
+        .in_portfolio
       relation = relation.where(id: account_scope) if account_scope
       relation.to_a
     end
@@ -34,6 +32,11 @@ class InvestmentStatement::HistoricalScope
 
   def account_ids
     @account_ids ||= accounts.map(&:id)
+  end
+
+  # The accounts a return can be worked out for (Account::PortfolioMembership).
+  def return_accounts
+    @return_accounts ||= accounts.select(&:portfolio_return_measurable?)
   end
 
   # The last date each disabled account still contributes to a series: the
