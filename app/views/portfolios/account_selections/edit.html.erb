@@ -1,0 +1,29 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".heading"), subtitle: t(".subtitle")) %>
+  <% dialog.with_body do %>
+    <%= styled_form_with url: portfolio_account_selection_path, method: :patch, class: "space-y-6", data: { turbo_frame: "_top" } do |f| %>
+      <% @selection.accounts.group_by(&:in_portfolio_by_default?).each do |investment, accounts| %>
+        <section class="space-y-3">
+          <h3 class="text-xs font-medium text-secondary uppercase"><%= investment ? t(".investment_accounts") : t(".cash_accounts") %></h3>
+          <% unless investment %>
+            <p class="text-xs text-secondary"><%= t(".cash_accounts_hint") %></p>
+          <% end %>
+          <% accounts.each do |account| %>
+            <%= render DS::SettingRow.new(label: account.name, hint: account.short_subtype_label) do |row| %>
+              <%= render DS::Toggle.new(
+                    id: dom_id(account, :portfolio),
+                    name: "accounts[#{account.id}]",
+                    checked: account.in_portfolio?,
+                    disabled: !@selection.editable?(account),
+                    "aria-labelledby": row.label_id,
+                    "aria-describedby": row.hint_id
+                  ) %>
+            <% end %>
+          <% end %>
+        </section>
+      <% end %>
+
+      <%= f.submit t(".save") %>
+    <% end %>
+  <% end %>
+<% end %>

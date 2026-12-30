@@ -43,13 +43,14 @@ module PortfoliosHelper
   end
 
   # A KPI card's hint. Ordinarily just `label`; when an account has been
-  # withheld for want of an exchange rate, or because units it transferred out
-  # had no price, it also says so, because a partial figure that does not
+  # withheld for want of an exchange rate, because units it transferred out
+  # had no price, or because it is a cash account, it also says so, because a partial figure that does not
   # announce itself reads as a whole one.
-  def kpi_hint(label, unconvertible_count, unpriced_count = 0)
+  def kpi_hint(label, unconvertible_count, unpriced_count = 0, unmeasured_count = 0)
     parts = [ label ]
     parts << t("portfolios.kpi_row.unconvertible_accounts", count: unconvertible_count) unless unconvertible_count.to_i.zero?
     parts << t("portfolios.kpi_row.unpriced_journal_accounts", count: unpriced_count) unless unpriced_count.to_i.zero?
+    parts << t("portfolios.kpi_row.unmeasured_accounts", count: unmeasured_count) unless unmeasured_count.to_i.zero?
     parts.join(" · ")
   end
 

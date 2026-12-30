@@ -86,6 +86,7 @@ class Account::Syncer
     # returns is a new finding rather than one already on record.
     def report_anchor_dated_away_from_holdings
       return unless account.linked? && account.has_current_anchor?
+      return unless account.balance_type == :investment
 
       newest_holding = account.holdings.where.not(account_provider_id: nil).order(date: :desc).first
       return if newest_holding.nil?

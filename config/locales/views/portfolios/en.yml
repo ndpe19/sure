@@ -4,6 +4,18 @@ en:
     account_filter:
       all: All accounts
       aria_label: "Accounts shown: %{account}"
+    account_selections:
+      edit:
+        cash_accounts: Cash accounts
+        cash_accounts_hint: Add a cash account that holds investments, such as a brokerage you keep as savings. It stays a cash account.
+        heading: Choose accounts
+        investment_accounts: Investment accounts
+        save: Save
+        subtitle: Select the accounts that show in the portfolio. Your balances, budgets, goals and cash plan do not change.
+      update:
+        success: Portfolio accounts saved
+    choose_accounts:
+      label: Choose accounts
     empty_state:
       add_account: Add an investment account
       description: Brokerage, retirement and crypto accounts you include in your finances and reports are listed here with their balance.
@@ -44,6 +56,9 @@ en:
       unconvertible_accounts:
         one: excludes 1 account with no exchange rate
         other: excludes %{count} accounts with no exchange rate
+      unmeasured_accounts:
+        one: excludes 1 cash account
+        other: excludes %{count} cash accounts
       unpriced_journal_accounts:
         one: excludes 1 account with an unpriced transfer out
         other: excludes %{count} accounts with an unpriced transfer out
@@ -72,6 +87,7 @@ en:
         other: "%{count} days were counted as a zero return because they could not be measured."
       twr: Time-weighted return
       twr_hint: What the investments did, with the effect of your contributions removed. Daily, net of fees, with each contribution counted from the start of its day.
+      unmeasured_accounts: Returns cover your investment accounts only. Sure cannot tell purchases from withdrawals in a cash account, so it does not calculate a return for one.
       value_return: Value return
       value_return_hint: The change in value, net of fees. Some accounts have no record of the money paid into or taken out of them, so that money is not removed and counts as return.
       volatility: Volatility

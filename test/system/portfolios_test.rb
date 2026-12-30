@@ -40,6 +40,21 @@ class PortfoliosTest < ApplicationSystemTestCase
     assert_current_path portfolio_path(account_id: investment.id)
   end
 
+  test "a cash account the user chooses joins the portfolio" do
+    cash = accounts(:depository)
+    visit portfolio_path
+    assert_no_selector "#portfolio-accounts", text: cash.name
+
+    click_on I18n.t("portfolios.choose_accounts.label")
+    within "dialog" do
+      find("label[for='portfolio_account_#{cash.id}']").click
+      click_on I18n.t("portfolios.account_selections.edit.save")
+    end
+
+    assert_selector "#portfolio-accounts a[href='#{account_path(cash)}']", text: cash.name
+    assert_no_selector "dialog[open]"
+  end
+
   test "a holding's toggle reveals and hides its per-account positions" do
     visit portfolio_path
 

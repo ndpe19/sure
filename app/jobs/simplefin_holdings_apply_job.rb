@@ -11,7 +11,7 @@ class SimplefinHoldingsApplyJob < ApplicationJob
   # Safe no-op when:
   # - the SimplefinAccount is missing
   # - there is no current linked Account
-  # - the linked Account is not an Investment/Crypto
+  # - the linked Account keeps no provider holdings (Account::PortfolioMembership)
   # - there is no raw holdings payload
   def perform(simplefin_account_id)
     sfa = SimplefinAccount.find_by(id: simplefin_account_id)
@@ -19,7 +19,7 @@ class SimplefinHoldingsApplyJob < ApplicationJob
 
     account = sfa.current_account
     return unless account
-    return unless [ "Investment", "Crypto" ].include?(account.accountable_type)
+    return unless account.keeps_provider_holdings?
 
     begin
       SimplefinAccount::Investments::HoldingsProcessor.new(sfa).process

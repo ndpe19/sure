@@ -34,7 +34,7 @@
         label: t("portfolios.kpi_row.period_return"),
         money: nil,
         trend: kpis[:period_return],
-        hint: kpi_hint(period.comparison_label, kpis[:period_return_unconvertible], kpis[:period_return_unpriced]) %>
+        hint: kpi_hint(period.comparison_label, kpis[:period_return_unconvertible], kpis[:period_return_unpriced], kpis[:return_unmeasured]) %>
 
   <%= render "portfolios/kpi_card",
         icon: "wallet",

@@ -34,6 +34,10 @@
     </div>
   <% end %>
 
+  <% if statement.return_unmeasured_count.positive? %>
+    <p class="px-4 text-xs text-secondary"><%= t("portfolios.performance.unmeasured_accounts") %></p>
+  <% end %>
+
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
     <%# The method matters as much as the number. Users compare these against a
         broker, and brokers do not agree on a convention -- this engine uses a

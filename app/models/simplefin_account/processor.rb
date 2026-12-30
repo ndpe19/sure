@@ -202,7 +202,9 @@ class SimplefinAccount::Processor
     end
 
     def process_investments
-      return unless simplefin_account.current_account&.accountable_type == "Investment"
+      account = simplefin_account.current_account
+      return if account.nil? || account.crypto? || !account.keeps_provider_holdings?
+
       SimplefinAccount::Investments::TransactionsProcessor.new(simplefin_account).process
       SimplefinAccount::Investments::HoldingsProcessor.new(simplefin_account).process
     rescue => e
