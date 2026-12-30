@@ -633,6 +633,33 @@ class Account::ProviderImportAdapterTest < ActiveSupport::TestCase
     end
   end
 
+  test "uses the family's own merchant instead of a provider merchant with the same name" do
+    ProviderMerchant.create!(provider_merchant_id: "simplefin_netflix", name: "NETFLIX", source: "simplefin")
+
+    assert_no_difference "Merchant.count" do
+      merchant = @adapter.find_or_create_merchant(
+        provider_merchant_id: "simplefin_netflix", name: "NETFLIX", source: "simplefin"
+      )
+
+      assert_equal merchants(:netflix), merchant
+    end
+  end
+
+  test "prefers the family merchant with the exact spelling" do
+    upper = @family.merchants.create!(name: "NETFLIX")
+
+    assert_equal upper, @adapter.find_or_create_merchant(provider_merchant_id: "n", name: "NETFLIX", source: "simplefin")
+    assert_equal merchants(:netflix), @adapter.find_or_create_merchant(provider_merchant_id: "n", name: "Netflix", source: "simplefin")
+  end
+
+  test "does not use a merchant of another family" do
+    families(:empty).merchants.create!(name: "Corner Shop")
+
+    merchant = @adapter.find_or_create_merchant(provider_merchant_id: "shop", name: "Corner Shop", source: "simplefin")
+
+    assert_instance_of ProviderMerchant, merchant
+  end
+
   test "updates account balance" do
     @adapter.update_balance(
       balance: 5000.00,

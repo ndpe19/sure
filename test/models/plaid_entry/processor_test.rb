@@ -9,7 +9,7 @@ class PlaidEntry::ProcessorTest < ActiveSupport::TestCase
   test "creates new entry transaction" do
     plaid_transaction = {
       "transaction_id" => "123",
-      "merchant_name" => "Amazon", # this is used for merchant and entry name
+      "merchant_name" => "Etsy", # the merchant and entry name; the family has no merchant of its own with it
       "amount" => 100,
       "date" => Date.current,
       "iso_currency_code" => "USD",
@@ -36,12 +36,12 @@ class PlaidEntry::ProcessorTest < ActiveSupport::TestCase
     assert_equal 100, entry.amount
     assert_equal "USD", entry.currency
     assert_equal Date.current, entry.date
-    assert_equal "Amazon", entry.name
+    assert_equal "Etsy", entry.name
     assert_equal categories(:food_and_drink).id, entry.transaction.category_id
 
     provider_merchant = ProviderMerchant.order(created_at: :desc).first
 
-    assert_equal "Amazon", provider_merchant.name
+    assert_equal "Etsy", provider_merchant.name
   end
 
   test "updates existing entry transaction" do
