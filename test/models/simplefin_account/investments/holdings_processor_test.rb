@@ -360,6 +360,39 @@ class SimplefinAccount::Investments::HoldingsProcessorTest < ActiveSupport::Test
     end
   end
 
+  test "a zero or missing cost_basis uses purchase_price as the cost per share" do
+    # Fidelity sends cost_basis "0.00" and the average cost in purchase_price.
+    [ "0.00", "", nil ].each do |raw|
+      position = process_single_holding(
+        "id" => "lot-a", "symbol" => "AAPL", "shares" => "3.00",
+        "market_value" => "300.00", "cost_basis" => raw, "purchase_price" => "80.50"
+      )
+
+      assert_equal BigDecimal("80.50"), position[:cost_basis], "cost_basis=#{raw.inspect}"
+      assert_in_delta 100.0, position[:price].to_f, 0.01
+    end
+  end
+
+  test "a reported cost_basis wins over purchase_price" do
+    position = process_single_holding(
+      "id" => "lot-a", "symbol" => "AAPL", "shares" => "3.00",
+      "market_value" => "300.00", "cost_basis" => "75.00", "purchase_price" => "80.50"
+    )
+
+    assert_equal BigDecimal("75.00"), position[:cost_basis]
+  end
+
+  test "a zero cost_basis stays unknown without a usable purchase_price" do
+    [ "0.00", "", nil, "n/a", "NaN", "-5.00" ].each do |raw|
+      position = process_single_holding(
+        "id" => "lot-a", "symbol" => "AAPL", "shares" => "3.00",
+        "market_value" => "300.00", "cost_basis" => "0.00", "purchase_price" => raw
+      )
+
+      assert_nil position[:cost_basis], "purchase_price=#{raw.inspect}"
+    end
+  end
+
   private
     def process_single_holding(holding)
       processor = SimplefinAccount::Investments::HoldingsProcessor.new(nil)
