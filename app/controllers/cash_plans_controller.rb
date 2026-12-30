@@ -6,16 +6,23 @@ class CashPlansController < ApplicationController
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("breadcrumbs.plan"), plan_path ], [ t(".title"), nil ] ]
   end
 
-  # The minimum the forecast warns below.
+  # The income the forecast counts on and the minimum it warns below.
   def edit
+    @settings = CashPlan::Settings.for(Current.user)
   end
 
   def update
-    if Current.user.update_cash_plan_minimum(params.dig(:cash_plan, :minimum))
+    @settings = CashPlan::Settings.for(Current.user, settings_params)
+
+    if @settings.save_for(Current.user)
       redirect_to cash_plan_path, notice: t(".success")
     else
-      @invalid = true
       render :edit, status: :unprocessable_entity
     end
   end
+
+  private
+    def settings_params
+      params.require(:cash_plan).permit(:minimum, :income_basis, :income_percentage, :income_amount)
+    end
 end

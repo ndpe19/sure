@@ -129,6 +129,32 @@ class CashPlanTest < ActiveSupport::TestCase
     assert_equal 1_500, plan.months.second.income
   end
 
+  test "income can be a percentage of the budgeted income" do
+    each_past_month { |date| earn(2_000, date) }
+    set_budgets({}, expected_income: 2_500)
+    CashPlan::Settings.for(@user, income_basis: "percentage", income_percentage: "80").save_for(@user)
+
+    assert_equal 2_000, plan.months.second.income
+    @family.budgets.find_by!(start_date: Date.new(2026, 8, 1)).update!(expected_income: 5_000)
+    assert_equal 4_000, plan.months.third.income
+  end
+
+  test "a percentage uses the average month when no income is budgeted" do
+    each_past_month { |date| earn(2_000, date) }
+    CashPlan::Settings.for(@user, income_basis: "percentage", income_percentage: "50").save_for(@user)
+
+    assert_equal 1_000, plan.months.second.income
+  end
+
+  test "income can be a fixed amount, zero included" do
+    set_budgets({}, expected_income: 2_500)
+
+    %w[3000 0].each do |amount|
+      CashPlan::Settings.for(@user, income_basis: "fixed", income_amount: amount).save_for(@user)
+      assert_equal amount.to_d, plan.last_month.income
+    end
+  end
+
   test "the current month counts only its remaining days" do
     travel_to Date.new(2026, 6, 16).noon
     set_budgets({ @food => { amount: 600 } }, expected_income: 1_000)
@@ -154,7 +180,7 @@ class CashPlanTest < ActiveSupport::TestCase
     planned "Car", 9_000, Date.new(2026, 8, 1)
     assert_not plan.below_minimum?
 
-    assert @user.update_cash_plan_minimum("1000")
+    assert CashPlan::Settings.for(@user, minimum: "1000").save_for(@user)
     assert plan.below_minimum?
     assert_equal Date.new(2026, 8, 1), plan.lowest_month.start_date
   end

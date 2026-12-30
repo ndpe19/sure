@@ -1,0 +1,9 @@
+---
+en:
+  activemodel:
+    attributes:
+      cash_plan/settings:
+        income_basis: Income in the forecast
+        income_percentage: Percentage
+        income_amount: Amount each month
+        minimum: Minimum cash

@@ -16,7 +16,11 @@ en:
       end_of: "End of %{month}"
       chart_label: Expected cash at the end of each month
       minimum: "You get a warning when a month ends below %{amount}."
-      change_minimum: Change minimum
+      settings: Settings
+      income:
+        automatic: "Income: %{amount} a month, the lower of your budgeted and your average income."
+        percentage: "Income: %{amount} a month, %{percentage} of your budgeted income."
+        fixed: "Income: %{amount} a month, the amount you set."
     payments:
       title: Planned payments
       later: After the 12 months of this plan. Not counted yet.
@@ -48,10 +52,17 @@ en:
       average: Average
       saves: Saves for planned payments
     edit:
-      heading: Minimum cash
-      minimum: "Minimum (%{currency})"
-      hint: The plan warns you when a month ends below this amount.
-      invalid: Enter an amount of zero or more.
+      heading: Cash plan settings
+      income_basis: Income in the forecast
+      income_bases:
+        automatic: Automatic (budgeted or average, the lower)
+        percentage: Percentage of the budgeted income
+        fixed: Fixed amount each month
+      income_percentage: Percentage
+      income_percentage_hint: "For example, 80 counts on 80% of the income in the budget of each month."
+      income_amount: "Amount each month (%{currency})"
+      minimum: "Minimum cash (%{currency})"
+      minimum_hint: The plan warns you when a month ends below this amount.
       save: Save
     update:
-      success: Minimum saved
+      success: Settings saved

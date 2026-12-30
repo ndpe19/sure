@@ -22,4 +22,19 @@ class CashPlanTest < ApplicationSystemTestCase
     assert_text "New roof"
     assert_text I18n.t("cash_plans.payment.not_covered")
   end
+
+  test "a user sets the forecast's income" do
+    visit cash_plan_path
+    click_link I18n.t("cash_plans.overview.settings")
+
+    within("dialog") do
+      assert_no_field "cash_plan[income_percentage]"
+      select I18n.t("cash_plans.edit.income_bases.percentage"), from: "cash_plan[income_basis]"
+      fill_in "cash_plan[income_percentage]", with: "80"
+      assert_no_field "cash_plan[income_amount]"
+      click_button I18n.t("cash_plans.edit.save")
+    end
+
+    assert_selector "[data-cash-plan-income]", text: "80% of your budgeted income"
+  end
 end

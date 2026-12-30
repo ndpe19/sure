@@ -776,17 +776,20 @@ class User < ApplicationRecord
     with_locked_preferences { |prefs| prefs["show_balance_updates"] = shown }
   end
 
-  # The least cash CashPlan may show before it warns, in the family's currency.
-  def cash_plan_minimum
-    preferences&.dig("cash_plan_minimum").to_d
+  # What CashPlan::Settings stores and reads.
+  def cash_plan_preferences
+    stored = preferences&.dig("cash_plan")
+    return stored if stored.is_a?(Hash)
+
+    # Before there were more settings, the minimum had a key of its own.
+    { "minimum" => preferences&.dig("cash_plan_minimum") }.compact
   end
 
-  # @return [Boolean] false when the value is not an amount of zero or more
-  def update_cash_plan_minimum(value)
-    amount = BigDecimal(value.to_s, exception: false)
-    return false unless amount&.finite? && amount >= 0 && amount < 10**15
-
-    with_locked_preferences { |prefs| prefs["cash_plan_minimum"] = amount.to_s("F") }
+  def update_cash_plan_preferences(settings)
+    with_locked_preferences do |prefs|
+      prefs["cash_plan"] = settings
+      prefs.delete("cash_plan_minimum")
+    end
   end
 
   # The stored hash Portfolio::AllocationTargets reads, or nil when none is set.
