@@ -2,6 +2,23 @@ require "digest/md5"
 
 class SimplefinEntry::Processor
   include CurrencyNormalizable
+
+  # SimpleFIN sends a brokerage's activity as plain transactions, so the words
+  # a description starts with are all that says what a row is. Fidelity's core
+  # account is a money market fund it lists as a holding, so moving cash into
+  # it is a purchase.
+  INVESTMENT_ACTIVITY = {
+    /\AYOU BOUGHT\b/i => "Buy",
+    /\AYOU SOLD\b/i => "Sell",
+    /\AREINVESTMENT\b/i => "Reinvestment",
+    /\APURCHASE INTO CORE ACCOUNT\b/i => "Buy",
+    /\AREDEMPTION FROM CORE ACCOUNT\b/i => "Sell",
+    /\ADIVIDEND RECEIVED\b/i => "Dividend"
+  }.freeze
+
+  # Cash turned into a holding or back: neither spending nor income.
+  HOLDING_MOVE_LABELS = %w[Buy Sell Reinvestment].freeze
+
   # simplefin_transaction is the raw hash fetched from SimpleFin API and converted to JSONB
   # @param import_adapter [Account::ProviderImportAdapter, nil] Optional shared adapter for accumulating skipped entries
   def initialize(simplefin_transaction, simplefin_account:, import_adapter: nil)
@@ -42,7 +59,9 @@ class SimplefinEntry::Processor
       source: "simplefin",
       merchant: merchant,
       notes: notes,
-      extra: extra_metadata
+      extra: extra_metadata,
+      investment_activity_label: investment_activity_label,
+      kind: ("funds_movement" if investment_activity_label.in?(HOLDING_MOVE_LABELS))
     )
   end
 
@@ -132,6 +151,15 @@ class SimplefinEntry::Processor
       else
         data[:memo] || I18n.t("transactions.unknown_name")
       end
+    end
+
+    # Only on an investment account: elsewhere the same words say nothing the
+    # reports read, and a cash account's rows keep the kind they always had.
+    def investment_activity_label
+      return unless account&.investment?
+
+      description = data[:description].to_s.strip
+      INVESTMENT_ACTIVITY.find { |pattern, _label| pattern.match?(description) }&.last
     end
 
     def amount
