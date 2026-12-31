@@ -404,6 +404,8 @@ class Holding::Materializer
 
     # Remove only calculated holdings that collide with an authoritative provider snapshot
     # for the same security and date. This preserves reverse-calculated history for linked accounts.
+    # A position a provider moved to another security record (`provider_security_id` names the
+    # earlier one) matches its snapshots under either record.
     # Currency is not part of the match: providers can report a position in its own currency while
     # calculated rows are always in the account currency, and keeping both counts the position twice.
     #
@@ -420,11 +422,22 @@ class Holding::Materializer
 
       deleted_count = provider_dates.sum do |security_id, rows|
         account.holdings
-          .where(account_provider_id: nil, security_id: security_id, date: rows.map(&:last))
+          .where(account_provider_id: nil, security_id: [ security_id, *moved_securities[security_id] ], date: rows.map(&:last))
           .delete_all
       end
 
       Rails.logger.info("Cleaned up #{deleted_count} calculated holdings shadowed by provider snapshots") if deleted_count > 0
+    end
+
+    # The other security records each position has been under, by security id.
+    def moved_securities
+      @moved_securities ||= account.holdings
+        .where.not(account_provider_id: nil)
+        .where("holdings.provider_security_id <> holdings.security_id")
+        .distinct
+        .pluck(:security_id, :provider_security_id)
+        .flat_map { |pair| [ pair, pair.reverse ] }
+        .each_with_object(Hash.new { |h, k| h[k] = [] }) { |(from, to), moved| moved[from] << to }
     end
 
     def cleanup_stale_calculated_rows_on_latest_provider_snapshot

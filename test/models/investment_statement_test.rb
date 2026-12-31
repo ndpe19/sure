@@ -1177,6 +1177,45 @@ class InvestmentStatementTest < ActiveSupport::TestCase
     assert_equal 1_010, trend.current.amount
   end
 
+  # The stated balance rises the day after the contribution, and the excluded
+  # sweep of that cash into a money market fund carries no label.
+  test "period_return_trend does not count a contribution whose balance rises a day later as a return" do
+    account = create_investment_account(balance: 1_570, cash_balance: 0)
+    provider = synced_provider_for(account)
+    fund = create_portfolio_security
+    day = Date.current
+    { 9 => 0, 8 => 1_000, 5 => 1_020, 4 => 1_520, 1 => 1_550 }.each do |ago, total|
+      account.entries.create!(name: "Balance", date: day - ago, amount: total, currency: "USD",
+                              entryable: Valuation.new(kind: "reconciliation"))
+    end
+    create_labelled_transaction(account: account, label: "Contribution", amount: -1_000, date: day - 8)
+    create_labelled_transaction(account: account, label: "Contribution", amount: -500, date: day - 5)
+    create_labelled_transaction(account: account, label: nil, amount: 500, date: day - 5, excluded: true)
+    create_labelled_transaction(account: account, label: "Buy", amount: 400, date: day - 3, excluded: true)
+    create_labelled_transaction(account: account, label: "Sell", amount: -27, date: day - 2)
+    account.holdings.create!(security: fund, date: day, qty: 10, price: 157, amount: 1_570, currency: "USD", account_provider: provider)
+    account.set_current_balance(1_570, schedule_sync: false)
+    Balance::Materializer.new(account.reload, strategy: :reverse).materialize_balances
+
+    trend = @statement.period_return_trend(period: Period.custom(start_date: day - 8, end_date: day))
+
+    assert_equal 70, trend.value.amount, "1,570 now, of which 1,500 was added"
+    # 1,000 for all 9 days and 500 for 6 of them.
+    assert_in_delta 1_000 + 500 * 6 / 9.0, trend.previous.amount, 0.01
+  end
+
+  test "period_return_trend starts a restated account with its first balance in the period" do
+    account = create_investment_account(balance: 1_100)
+    account.balances.create!(date: Date.new(2026, 3, 1), balance: 1_000, currency: "USD", start_cash_balance: 1_000)
+    account.balances.create!(date: Date.new(2026, 3, 2), balance: 1_100, currency: "USD", start_cash_balance: 1_100)
+    create_labelled_transaction(account: account, label: "Contribution", amount: -400, date: Date.new(2026, 3, 1))
+    create_labelled_transaction(account: account, label: "Withdrawal", amount: 50, date: Date.new(2026, 3, 2))
+
+    trend = @statement.period_return_trend(period: opening_positions_period)
+
+    assert_equal 150, trend.value.amount
+  end
+
   # 1,000 held from the start and 1,000 added for the last half of the period
   # is 1,500 of capital on average, so 150 earned is 10%, not 15%.
   test "period_return_trend measures the gain against the money added during the period too" do

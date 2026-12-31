@@ -300,6 +300,29 @@ class Holding::MaterializerTest < ActiveSupport::TestCase
     assert_equal [ account_provider.id ], yesterday_holdings.pluck(:account_provider_id)
   end
 
+  # A sync can store the same fund under a second security record. The rows
+  # before the move stay on the first, so rows calculated back from the second
+  # would count the position twice on those days.
+  test "cleans up calculated holdings on snapshot dates from before the position moved to another security" do
+    earlier = Security.create!(ticker: "MOVD", exchange_operating_mic: "XNAS", name: "Moved Fund")
+    later = Security.create!(ticker: "MOVD", name: "Moved Fund")
+    [ earlier, later ].each { |security| Security::Price.create!(security: security, date: 4.days.ago.to_date, price: 100) }
+    coinstats_item = @family.coinstats_items.create!(name: "CoinStats", api_key: "test-key")
+    provider = AccountProvider.create!(account: @account, provider: coinstats_item.coinstats_accounts.create!(name: "Provider", currency: "USD"))
+    @account.entries.create!(name: "Opening", date: 4.days.ago.to_date, amount: 500, currency: "USD",
+                             entryable: Valuation.new(kind: "opening_anchor"))
+    row = { qty: 5, price: 100, amount: 500, currency: "USD", account_provider: provider }
+    @account.holdings.create!(security: earlier, date: 2.days.ago.to_date, **row)
+    @account.holdings.create!(security: later, provider_security: earlier, date: 1.day.ago.to_date, **row)
+
+    Holding::Materializer.new(@account, strategy: :reverse).materialize_holdings
+
+    totals = @account.holdings.group(:date).sum(:amount)
+    assert_equal 500, totals[3.days.ago.to_date], "calculated history before the snapshots stays"
+    assert_equal 500, totals[2.days.ago.to_date]
+    assert_equal 500, totals[1.day.ago.to_date]
+  end
+
   test "cleans up calculated holdings for each provider security only on its own snapshot dates" do
     [ Date.yesterday, Date.current ].each do |date|
       ExchangeRate.create!(from_currency: "EUR", to_currency: "USD", date: date, rate: 1.2)

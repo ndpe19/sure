@@ -50,6 +50,7 @@ class Security::Resolver
         ticker: symbol,
         exchange_operating_mic: exchange_operating_mic
       )
+      security = @pending_db_match if security.new_record? && @pending_db_match
 
       security.offline = true # This tells us that we shouldn't try to fetch prices later
       # The caller's country is the family's, a search hint rather than the
@@ -111,7 +112,14 @@ class Security::Resolver
       # confirmed no-match. Skip the DB fast path so this resolution attempt
       # actually retries the provider instead of returning the same stale
       # offline record forever.
-      return nil if resolution_pending?(security)
+      #
+      # Without an exchange, this row stays the answer when the retry finds
+      # nothing either: it can carry an exchange an earlier search gave it, and
+      # a new row beside it would split one position across two securities.
+      if resolution_pending?(security)
+        @pending_db_match = security if exchange_operating_mic.blank?
+        return nil
+      end
 
       use_db_match(security)
     end
