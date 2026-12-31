@@ -29,6 +29,7 @@ export default class extends Controller {
 
   disconnect() {
     cancelAnimationFrame(this.scrollFrame);
+    this.scrollFrame = null;
     if (this.messagesObserver) {
       this.messagesObserver.disconnect();
     }
@@ -100,6 +101,8 @@ export default class extends Controller {
 
   // Drive temporarily detaches the permanent sidebar, resetting scrollTop
   // and reconnecting the same Stimulus target. Morph refreshes keep it in place.
+  // A second render can start before the scroll of the first has run, and then
+  // finds scrollTop reset, so a pending scroll counts as being at the bottom.
   rememberScroll(event) {
     if (event.detail.renderMethod === "morph") return;
     if (!this.hasMessagesTarget) return;
@@ -109,7 +112,9 @@ export default class extends Controller {
     this.savedScroll = {
       element,
       scrollTop,
-      nearBottom: scrollHeight - scrollTop - clientHeight <= 100,
+      nearBottom:
+        this.scrollFrame != null ||
+        scrollHeight - scrollTop - clientHeight <= 100,
     };
   }
 
@@ -128,6 +133,7 @@ export default class extends Controller {
   scheduleScrollToBottom() {
     cancelAnimationFrame(this.scrollFrame);
     this.scrollFrame = requestAnimationFrame(() => {
+      this.scrollFrame = null;
       if (this.hasMessagesTarget) this.#scrollToBottom();
     });
   }
