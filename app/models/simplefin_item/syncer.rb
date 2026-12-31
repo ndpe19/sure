@@ -53,7 +53,12 @@ class SimplefinItem::Syncer
 
     # Full sync path
     sync.update!(status_text: "Importing accounts from SimpleFin...") if sync.respond_to?(:status_text)
-    simplefin_item.import_latest_simplefin_data(sync: sync)
+    begin
+      simplefin_item.import_latest_simplefin_data(sync: sync)
+    rescue Provider::Simplefin::SimplefinError => e
+      SimplefinNotReadyRetryJob.schedule_after(sync) if e.error_type == :not_ready
+      raise
+    end
 
     finalize_setup_counts(sync)
 
