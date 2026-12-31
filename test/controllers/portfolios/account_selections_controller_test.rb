@@ -20,14 +20,14 @@ class Portfolios::AccountSelectionsControllerTest < ActionDispatch::IntegrationT
 
   test "a cash account the user adds shows on the portfolio page and stays a cash account" do
     get portfolio_path
-    assert_select "#portfolio-accounts a[href='#{account_path(@cash)}']", count: 0
+    assert_select "#portfolio-accounts a[href='#{account_path(@cash, tab: "holdings")}']", count: 0
 
     patch portfolio_account_selection_path, params: { accounts: { @cash.id => "1" } }
 
     assert_redirected_to portfolio_path
     assert_equal "Depository", @cash.reload.accountable_type
     follow_redirect!
-    assert_select "#portfolio-accounts a[href='#{account_path(@cash)}']"
+    assert_select "#portfolio-accounts a[href='#{account_path(@cash, tab: "holdings")}']"
     assert_match I18n.t("portfolios.kpi_row.unmeasured_accounts", count: 1), response.body
     assert_select "#portfolio-performance", text: /#{Regexp.escape(I18n.t("portfolios.performance.unmeasured_accounts"))}/
   end

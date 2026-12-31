@@ -51,7 +51,7 @@ class PortfoliosTest < ApplicationSystemTestCase
       click_on I18n.t("portfolios.account_selections.edit.save")
     end
 
-    assert_selector "#portfolio-accounts a[href='#{account_path(cash)}']", text: cash.name
+    assert_selector "#portfolio-accounts a[href='#{account_path(cash, tab: "holdings")}']", text: cash.name
     assert_no_selector "dialog[open]"
   end
 

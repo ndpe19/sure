@@ -2,14 +2,17 @@
   <div class="bg-container space-y-4 px-3 py-4 lg:p-4 rounded-xl shadow-border-xs">
     <div class="flex items-center justify-between">
       <%= tag.h2 t(".holdings"), class: "font-medium text-lg" %>
-      <%= link_to new_trade_path(account_id: @account.id),
-                  id: dom_id(@account, "new_trade"),
-                  data: { turbo_frame: :modal },
-                  class: "flex gap-1 font-medium items-center button-bg-secondary hover:button-bg-secondary-hover text-primary p-2 rounded-lg" do %>
-        <span class="text-primary">
-          <%= icon("plus", color: "current") %>
-        </span>
-        <%= tag.span t(".new_holding"), class: "text-sm" %>
+      <%# A cash account takes no trades; its holdings come from its provider. %>
+      <% unless @account.depository? %>
+        <%= link_to new_trade_path(account_id: @account.id),
+                    id: dom_id(@account, "new_trade"),
+                    data: { turbo_frame: :modal },
+                    class: "flex gap-1 font-medium items-center button-bg-secondary hover:button-bg-secondary-hover text-primary p-2 rounded-lg" do %>
+          <span class="text-primary">
+            <%= icon("plus", color: "current") %>
+          </span>
+          <%= tag.span t(".new_holding"), class: "text-sm" %>
+        <% end %>
       <% end %>
     </div>
 
@@ -36,7 +39,7 @@
         </div>
 
         <div class="bg-container rounded-lg shadow-border-xs">
-          <% if @account.cash_balance.to_d > 0 %>
+          <% if @account.cash_beside_holdings.positive? %>
             <%= render "holdings/cash", account: @account %>
             <%= render "shared/ruler" %>
           <% end %>

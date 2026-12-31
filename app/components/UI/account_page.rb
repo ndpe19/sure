@@ -69,6 +69,8 @@ class UI::AccountPage < ApplicationComponent
       [ :activity, :overview ]
     when "Property", "Vehicle"
       [ :activity, :overview ]
+    when "Depository"
+      account.in_portfolio? ? [ :activity, :holdings ] : [ :activity ]
     else
       [ :activity ]
     end
