@@ -430,6 +430,11 @@ class InvestmentStatement
   # the same accounts, and so is one whose opening is unknown.
   # #period_return_unconvertible_count and #period_return_unpriced_count say
   # how many were left out, so a caller can show the figure as partial.
+  #
+  # The trend's base is the average capital: the start value plus the money
+  # added since, each amount for the part of the period it was there (Modified
+  # Dietz). Over the start value alone, a year of contributions reads as a far
+  # larger percentage than the money earned.
   def period_return_trend(period: Period.current_month)
     currency = family.currency
     account_ids = return_account_ids - period_return_unconvertible_account_ids(period) -
@@ -442,14 +447,32 @@ class InvestmentStatement
     # day counts: those units at the day's price, less what the day's buys and
     # sales moved (see openings_by_date in Portfolio::DailyReturns), priced as
     # #period_return_opening_trades_sql prices them.
-    absolute_return = ActiveRecord::Base.connection.select_value(
+    #
+    # On any other row, net_market_flows is the change in the holdings' value
+    # less its Trades, so two more amounts make it the gain:
+    # - A provider without Trades records a purchase as a Transaction labelled
+    #   Buy. It turned cash into holdings, so it is not a gain
+    #   (#period_return_untraded_moves_sql).
+    # - A linked account's stated balances (an imported history) can have a day
+    #   open at another value than the day before closed at. When a provider
+    #   first lists holdings the history counted as cash, the holdings rise
+    #   with no purchase and the day opens lower by the same amount. Between
+    #   two stated balances it is a gain or loss of holdings nobody listed.
+    flows_end = [ period.date_range.end, Date.current ].min
+    gain = ActiveRecord::Base.connection.select_one(
       splice_opening_trade_rate(ActiveRecord::Base.sanitize_sql_array([
         <<~SQL.squish,
-          SELECT COALESCE(SUM(
+          SELECT COALESCE(SUM(day.gain * day.rate), 0) AS gain,
+                 COALESCE(SUM((day.change - day.gain) * day.rate * day.weight), 0) AS added_capital
+          FROM (
+          SELECT
             CASE WHEN opening.first_row
                  THEN COALESCE(traded.value, 0) - (b.non_cash_inflows - b.non_cash_outflows)
-                 ELSE b.net_market_flows
-            END * #{ExchangeRate.rate_sql(from: "b.currency", to: ":currency", on: "b.date")}), 0)
+                 ELSE b.net_market_flows - COALESCE(moved.value, 0) + COALESCE(b.start_balance - previous.end_balance, 0)
+            END AS gain,
+            b.end_balance - previous.end_balance AS change,
+            GREATEST(DATE :flows_end - b.date + 1, 0)::numeric / GREATEST(DATE :flows_end - DATE :start_date + 1, 1) AS weight,
+            #{ExchangeRate.rate_sql(from: "b.currency", to: ":currency", on: "b.date")} AS rate
           FROM balances b
           JOIN accounts a ON a.id = b.account_id
           CROSS JOIN LATERAL (
@@ -464,20 +487,34 @@ class InvestmentStatement
             FROM (#{period_return_opening_trades_sql}) ot
             GROUP BY ot.account_id, ot.date
           ) traded ON traded.account_id = b.account_id AND traded.date = b.date
+          LEFT JOIN (#{period_return_untraded_moves_sql}) moved
+            ON moved.account_id = b.account_id AND moved.date = b.date AND b.currency = a.currency
+          LEFT JOIN LATERAL (
+            SELECT pb.end_balance
+            FROM balances pb
+            WHERE pb.account_id = b.account_id
+              AND pb.currency = b.currency
+              AND pb.date < b.date
+            ORDER BY pb.date DESC
+            LIMIT 1
+          ) previous ON TRUE
           WHERE a.id IN (:account_ids)
             AND a.family_id = :family_id
             AND a.status IN ('draft', 'active')
             AND b.date BETWEEN :start_date AND :end_date
+          ) day
         SQL
         {
           currency: currency,
           account_ids: account_ids,
           family_id: family.id,
           start_date: period.date_range.begin,
-          end_date: period.date_range.end
+          end_date: period.date_range.end,
+          flows_end: flows_end
         }
       ]))
-    ).to_d
+    )
+    absolute_return = gain["gain"].to_d
 
     period_start = period.date_range.begin
 
@@ -506,11 +543,15 @@ class InvestmentStatement
       ])
     ).to_d
 
-    return nil if start_value.zero?
+    # More money taken out than there was on average leaves no capital to
+    # measure against, so the start value stays the base.
+    capital = start_value + gain["added_capital"].to_d
+    capital = start_value unless capital.positive?
+    return nil if capital.zero?
 
     Trend.new(
-      current: Money.new(start_value + absolute_return, currency),
-      previous: Money.new(start_value, currency)
+      current: Money.new(capital + absolute_return, currency),
+      previous: Money.new(capital, currency)
     )
   end
 
@@ -1440,6 +1481,10 @@ class InvestmentStatement
       )
     end
 
+    # The labels a provider without Trades puts on a Transaction that turned
+    # cash into holdings or back.
+    UNTRADED_MOVE_LABELS = [ "Buy", "Sell", "Reinvestment" ].freeze
+
     OPENING_TRADE_RATE_MARKER = "/* opening_trade_stored_rate */".freeze
 
     # The entry's stored rate, spliced after sanitize_sql_array (see
@@ -1460,6 +1505,30 @@ class InvestmentStatement
               AND b0.currency = a.currency
               AND b0.date < b.date
           )
+      SQL
+    end
+
+    # What the purchases and sales a provider sent as Transactions moved between
+    # cash and holdings each day, in the account's currency: positive for a
+    # purchase. Excluded ones count, because the balance still applied them; a
+    # pending one or a split parent it did not. Binds :account_ids, :start_date
+    # and :end_date.
+    def period_return_untraded_moves_sql
+      labels = UNTRADED_MOVE_LABELS.map { |label| ActiveRecord::Base.connection.quote(label) }.join(", ")
+
+      <<~SQL.squish
+        SELECT e.account_id, e.date,
+               SUM(e.amount * #{Portfolio::DailyReturns.entry_rate_lookup("e.currency", "e.date", to: "ma.currency")}) AS value
+        FROM entries e
+        JOIN accounts ma ON ma.id = e.account_id
+        JOIN transactions ON transactions.id = e.entryable_id
+        WHERE e.entryable_type = 'Transaction'
+          AND e.account_id IN (:account_ids)
+          AND e.date BETWEEN :start_date AND :end_date
+          AND transactions.investment_activity_label IN (#{labels})
+          AND NOT (#{Portfolio::FlowClassifier.pending_sql})
+          AND NOT EXISTS (SELECT 1 FROM entries c WHERE c.parent_entry_id = e.id)
+        GROUP BY e.account_id, e.date
       SQL
     end
 

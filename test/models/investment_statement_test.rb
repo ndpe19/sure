@@ -1132,6 +1132,78 @@ class InvestmentStatementTest < ActiveSupport::TestCase
     assert_equal 10_240, trend.current.amount
   end
 
+  # An imported history states each day's balance but lists one fund of two, so
+  # the other sits in cash until the provider's first full list. Nothing was
+  # earned that day.
+  test "period_return_trend does not count holdings a provider lists late as a return" do
+    account = create_investment_account(balance: 1_000, cash_balance: 0)
+    provider = synced_provider_for(account)
+    listed, unlisted = create_portfolio_security, create_portfolio_security
+    day = Date.current
+    { 4 => 960, 3 => 960, 2 => 980, 1 => 1_000 }.each do |ago, total|
+      account.entries.create!(name: "Balance", date: day - ago, amount: total, currency: "USD",
+                              entryable: Valuation.new(kind: "reconciliation"))
+      account.holdings.create!(security: listed, date: day - ago, qty: 4, price: 100, amount: 400, currency: "USD", account_provider: provider)
+    end
+    account.holdings.create!(security: listed, date: day, qty: 4, price: 100, amount: 400, currency: "USD", account_provider: provider)
+    account.holdings.create!(security: unlisted, date: day, qty: 6, price: 100, amount: 600, currency: "USD", account_provider: provider)
+    account.set_current_balance(1_000, schedule_sync: false)
+    Balance::Materializer.new(account.reload, strategy: :reverse).materialize_balances
+    assert_equal 600, account.balances.find_by!(date: day).net_market_flows
+
+    trend = @statement.period_return_trend(period: Period.custom(start_date: day - 2, end_date: day))
+
+    assert_equal 960, trend.previous.amount
+    assert_equal 40, trend.value.amount, "only the unlisted fund's rise from 960 to 1,000 was earned"
+  end
+
+  # SimpleFIN sends a purchase as a Transaction, so the holdings rise by it
+  # with no Trade to take it out of net_market_flows.
+  test "period_return_trend does not count a purchase or sale recorded as a transaction as a return" do
+    account = create_investment_account(balance: 1_010)
+    account.balances.create!(date: Date.new(2026, 2, 28), balance: 1_000, currency: "USD", start_cash_balance: 1_000)
+    account.balances.create!(date: Date.new(2026, 3, 1), balance: 1_010, currency: "USD", start_cash_balance: 1_000,
+                             cash_outflows: 600, net_market_flows: 610)
+    account.balances.create!(date: Date.new(2026, 3, 2), balance: 1_010, currency: "USD", start_cash_balance: 400,
+                             start_non_cash_balance: 610, cash_inflows: 100, net_market_flows: -100)
+    create_labelled_transaction(account: account, label: "Buy", amount: 600, date: Date.new(2026, 3, 1), excluded: true)
+    create_labelled_transaction(account: account, label: "Buy", amount: 70, date: Date.new(2026, 3, 1),
+                                extra: { "simplefin" => { "pending" => true } })
+    create_labelled_transaction(account: account, label: "Sell", amount: -100, date: Date.new(2026, 3, 2))
+
+    trend = @statement.period_return_trend(period: opening_positions_period)
+
+    assert_equal 1_000, trend.previous.amount
+    assert_equal 1_010, trend.current.amount
+  end
+
+  # 1,000 held from the start and 1,000 added for the last half of the period
+  # is 1,500 of capital on average, so 150 earned is 10%, not 15%.
+  test "period_return_trend measures the gain against the money added during the period too" do
+    account = create_investment_account(balance: 2_150)
+    account.balances.create!(date: Date.new(2026, 2, 28), balance: 1_000, currency: "USD", start_non_cash_balance: 1_000)
+    account.balances.create!(date: Date.new(2026, 3, 15), balance: 2_000, currency: "USD",
+                             start_non_cash_balance: 1_000, cash_inflows: 1_000)
+    account.balances.create!(date: Date.new(2026, 3, 28), balance: 2_150, currency: "USD", start_cash_balance: 1_000,
+                             start_non_cash_balance: 1_000, net_market_flows: 150)
+
+    trend = @statement.period_return_trend(period: opening_positions_period)
+
+    assert_equal 150, trend.value.amount
+    assert_equal 1_500, trend.previous.amount
+    assert_equal 10.0, trend.percent
+  end
+
+  test "period_return_trend measures an account that was empty at the start against what was added" do
+    account = create_investment_account(balance: 1_050)
+    account.balances.create!(date: Date.new(2026, 2, 28), balance: 0, currency: "USD")
+    account.balances.create!(date: Date.new(2026, 3, 1), balance: 1_000, currency: "USD", cash_inflows: 1_000)
+    account.balances.create!(date: Date.new(2026, 3, 28), balance: 1_050, currency: "USD", start_non_cash_balance: 1_000,
+                             net_market_flows: 50)
+
+    assert_equal 5.0, @statement.period_return_trend(period: opening_positions_period).percent
+  end
+
   # Opening positions are read from the account's own currency, as the daily
   # returns read them; a row left in an earlier currency keeps its market move.
   test "period_return_trend counts a first row in a currency other than the account's" do

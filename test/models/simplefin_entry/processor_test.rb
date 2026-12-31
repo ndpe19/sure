@@ -335,7 +335,50 @@ class SimplefinEntry::ProcessorTest < ActiveSupport::TestCase
     assert_equal Date.new(2026, 12, 1), imported.date
   end
 
+  test "labels the activity of an investment account from its description" do
+    account = accounts(:investment)
+    @simplefin_account.update!(account: account)
+
+    {
+      "YOU BOUGHT PERIODIC INVESTMENT FIDELITY 500 INDEX FUND (FXAIX) (Cash)" => [ "-101.00", "Buy", "funds_movement" ],
+      "YOU SOLD VANGUARD INDEX FUNDS S&P 500 ETF USD (VOO) (Cash)" => [ "102.00", "Sell", "funds_movement" ],
+      "REINVESTMENT FIDELITY 500 INDEX FUND (FXAIX) (Cash)" => [ "-3.00", "Reinvestment", "funds_movement" ],
+      "PURCHASE INTO CORE ACCOUNT FIDELITY GOVERNMENT MONEY MARKET (SPAXX) MORNING TRADE (Cash)" => [ "-104.00", "Buy", "funds_movement" ],
+      "REDEMPTION FROM CORE ACCOUNT FIDELITY GOVERNMENT MONEY MARKET (SPAXX) MORNING TRADE (Cash)" => [ "105.00", "Sell", "funds_movement" ],
+      "DIVIDEND RECEIVED FIDELITY U.S. BOND INDEX FUND (FXNAX) (Cash)" => [ "6.00", "Dividend", "standard" ],
+      "Electronic Funds Transfer Received (Cash)" => [ "107.00", nil, "standard" ]
+    }.each_with_index do |(description, (amount, label, kind)), index|
+      transaction = import_brokerage_row(account, "tx_activity_#{index}", description, amount)
+
+      assert_equal [ label, kind ], [ transaction.investment_activity_label, transaction.kind ], description
+    end
+  end
+
+  test "keeps an activity label the user chose" do
+    account = accounts(:investment)
+    @simplefin_account.update!(account: account)
+    description = "YOU BOUGHT VANGUARD INDEX FUNDS S&P 500 ETF USD (VOO) (Cash)"
+
+    import_brokerage_row(account, "tx_chosen", description, "-101.00").update!(investment_activity_label: "Exchange")
+
+    assert_equal "Exchange", import_brokerage_row(account, "tx_chosen", description, "-101.00").investment_activity_label
+  end
+
+  test "leaves the purchases of a cash account as they are" do
+    @account.update!(show_in_portfolio: true)
+
+    transaction = import_brokerage_row(@account, "tx_cash", "YOU BOUGHT VANGUARD INDEX FUNDS S&P 500 ETF USD (VOO) (Cash)", "-101.00")
+
+    assert_equal [ nil, "standard" ], [ transaction.investment_activity_label, transaction.kind ]
+  end
+
   private
+    def import_brokerage_row(account, id, description, amount)
+      tx = { id: id, amount: amount, currency: "USD", payee: "Fidelity", description: description, posted: Date.current.to_s }
+      SimplefinEntry::Processor.new(tx, simplefin_account: @simplefin_account).process
+      account.entries.find_by!(external_id: "simplefin_#{id}").transaction
+    end
+
     def link_card_without_type
       @simplefin_account.update!(account_type: "unknown", account: accounts(:credit_card))
     end
