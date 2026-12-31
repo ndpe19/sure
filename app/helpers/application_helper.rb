@@ -176,7 +176,8 @@ module ApplicationHelper
   # flag) and desktop-only: the bottom bar already carries five entries at the
   # width it has, and the hub is a wide, multi-section page. `desktop_only`
   # is filtered out of the mobile bar in the layout, the mirror of the
-  # `mobile_only` flag the Assistant entry uses.
+  # `mobile_only` flag the Assistant entry uses; on a phone the user menu links
+  # to it instead.
   def portfolio_nav_item
     preview_gated_nav_item(
       {

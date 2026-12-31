@@ -146,6 +146,45 @@ class ChatsTest < ApplicationSystemTestCase
     end
   end
 
+  # Turbo shows a cached page first and the fresh one right after, sometimes
+  # before the frame that scrolls the chat down has run. The second render then
+  # finds the list at the top, where detaching the sidebar left it.
+  test "chat stays on the latest message when two renders land in one frame" do
+    with_env_overrides OPENAI_ACCESS_TOKEN: "test-token" do
+      chat = @user.chats.first
+      10.times do |i|
+        chat.messages.create!(type: "AssistantMessage", content: "Answer #{i} #{'details ' * 40}", ai_model: "gpt-4.1")
+      end
+      @user.update!(ai_enabled: true, last_viewed_chat: chat)
+
+      visit root_url
+      messages = find("#chat-container [data-chat-target='messages']")
+      gap = "this.scrollHeight - this.clientHeight - this.scrollTop"
+      wait_until { messages.evaluate_script(gap) <= 1 }
+
+      settled_gap = page.evaluate_async_script(<<~JS)
+        const done = arguments[0];
+        const container = document.getElementById("chat-container");
+        const list = container.querySelector("[data-chat-target='messages']");
+        const render = async () => {
+          document.dispatchEvent(new CustomEvent("turbo:before-render", { detail: { renderMethod: "replace" } }));
+          const { parentNode, nextSibling } = container;
+          container.remove();
+          parentNode.insertBefore(container, nextSibling);
+          for (let i = 0; i < 5; i++) await Promise.resolve();
+          document.dispatchEvent(new CustomEvent("turbo:render", { detail: { renderMethod: "replace" } }));
+        };
+        (async () => {
+          await render();
+          await render();
+          setTimeout(() => done(list.scrollHeight - list.clientHeight - list.scrollTop), 300);
+        })();
+      JS
+
+      assert_in_delta 0, settled_gap, 1
+    end
+  end
+
   test "sidebar shows last viewed chat" do
     with_env_overrides OPENAI_ACCESS_TOKEN: "test-token" do
       chat = @user.chats.first

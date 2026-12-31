@@ -75,7 +75,8 @@ end %>
           <%= icon("eye-off", size: "sm", data: { privacy_mode_target: "iconOff" }) %>
           <%= icon("eye", size: "sm", class: "hidden", data: { privacy_mode_target: "iconOn" }) %>
         </button>
-        <%= render "users/user_menu", user: Current.user, placement: "bottom-end", offset: 12, intro_mode: intro_mode %>
+        <%= render "users/user_menu", user: Current.user, placement: "bottom-end", offset: 12, intro_mode: intro_mode,
+              nav_items: mobile_nav_items.select { |item| item[:desktop_only] } %>
       </div>
     </nav>
 

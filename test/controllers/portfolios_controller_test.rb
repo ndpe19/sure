@@ -865,6 +865,16 @@ class PortfoliosControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", portfolio_path, count: 0
   end
 
+  test "on a phone the user menu links to the portfolio, never without the preview flag" do
+    get root_path
+    assert_select "nav.lg\\:hidden [data-testid=user-menu] a[href=?]", portfolio_path, count: 1
+    assert_select "[data-testid=user-menu] a[href=?]", portfolio_path, count: 1
+
+    disable_preview(@user)
+    get root_path
+    assert_select "a[href=?]", portfolio_path, count: 0
+  end
+
   # Portfolio is the only desktop-only entry, so every other item still
   # reaches both bars: the mobile bar is the desktop rail without Portfolio,
   # plus the mobile-only Assistant.

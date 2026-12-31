@@ -15,6 +15,33 @@ class HoldingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "a cash account in the portfolio has a holdings tab, and one outside it does not" do
+    cash = accounts(:depository)
+    get account_url(cash)
+    assert_select "turbo-frame##{dom_id(cash, :holdings)}", count: 0
+
+    cash.update!(show_in_portfolio: true)
+    get account_url(cash, tab: "holdings")
+    assert_select "turbo-frame##{dom_id(cash, :holdings)}[src=?]", holdings_path(account_id: cash.id)
+  end
+
+  test "a cash account's list shows its balance less its holdings as cash, and offers no trade" do
+    cash = accounts(:depository)
+    cash.update!(show_in_portfolio: true, balance: 5000, cash_balance: 5000)
+    cash.holdings.create!(security: securities(:aapl), date: Date.current, qty: 10, price: 400, amount: 4000, currency: "USD")
+
+    get holdings_url(account_id: cash.id)
+
+    assert_response :success
+    assert_select "p.privacy-sensitive", text: "$1,000.00"
+    assert_select "p", text: "80.0%"
+    assert_select "p", text: "20.0%"
+    assert_select "a[href=?]", new_trade_path(account_id: cash.id), count: 0
+
+    get holdings_url(account_id: @account.id)
+    assert_select "a[href=?]", new_trade_path(account_id: @account.id)
+  end
+
   # Each row shows its average cost, so the list loads them all together
   # rather than running the per-holding fallback once per row.
   test "the holdings list reads every row's average cost together" do

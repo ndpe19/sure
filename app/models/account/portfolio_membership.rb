@@ -40,4 +40,12 @@ module Account::PortfolioMembership
   def keeps_provider_holdings?
     accountable_type.in?(INVESTMENT_TYPES) || in_portfolio?
   end
+
+  # The cash the holdings list shows beside the positions. A cash account
+  # counts its whole balance as cash, holdings included.
+  def cash_beside_holdings
+    return cash_balance.to_d if balance_type == :investment
+
+    balance.to_d - current_holdings_total
+  end
 end
