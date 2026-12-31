@@ -430,6 +430,11 @@ class InvestmentStatement
   # the same accounts, and so is one whose opening is unknown.
   # #period_return_unconvertible_count and #period_return_unpriced_count say
   # how many were left out, so a caller can show the figure as partial.
+  #
+  # The trend's base is the average capital: the start value plus the money
+  # added since, each amount for the part of the period it was there (Modified
+  # Dietz). Over the start value alone, a year of contributions reads as a far
+  # larger percentage than the money earned.
   def period_return_trend(period: Period.current_month)
     currency = family.currency
     account_ids = return_account_ids - period_return_unconvertible_account_ids(period) -
@@ -453,14 +458,21 @@ class InvestmentStatement
     #   first lists holdings the history counted as cash, the holdings rise
     #   with no purchase and the day opens lower by the same amount. Between
     #   two stated balances it is a gain or loss of holdings nobody listed.
-    absolute_return = ActiveRecord::Base.connection.select_value(
+    flows_end = [ period.date_range.end, Date.current ].min
+    gain = ActiveRecord::Base.connection.select_one(
       splice_opening_trade_rate(ActiveRecord::Base.sanitize_sql_array([
         <<~SQL.squish,
-          SELECT COALESCE(SUM(
+          SELECT COALESCE(SUM(day.gain * day.rate), 0) AS gain,
+                 COALESCE(SUM((day.change - day.gain) * day.rate * day.weight), 0) AS added_capital
+          FROM (
+          SELECT
             CASE WHEN opening.first_row
                  THEN COALESCE(traded.value, 0) - (b.non_cash_inflows - b.non_cash_outflows)
                  ELSE b.net_market_flows - COALESCE(moved.value, 0) + COALESCE(b.start_balance - previous.end_balance, 0)
-            END * #{ExchangeRate.rate_sql(from: "b.currency", to: ":currency", on: "b.date")}), 0)
+            END AS gain,
+            b.end_balance - previous.end_balance AS change,
+            GREATEST(DATE :flows_end - b.date + 1, 0)::numeric / GREATEST(DATE :flows_end - DATE :start_date + 1, 1) AS weight,
+            #{ExchangeRate.rate_sql(from: "b.currency", to: ":currency", on: "b.date")} AS rate
           FROM balances b
           JOIN accounts a ON a.id = b.account_id
           CROSS JOIN LATERAL (
@@ -490,16 +502,19 @@ class InvestmentStatement
             AND a.family_id = :family_id
             AND a.status IN ('draft', 'active')
             AND b.date BETWEEN :start_date AND :end_date
+          ) day
         SQL
         {
           currency: currency,
           account_ids: account_ids,
           family_id: family.id,
           start_date: period.date_range.begin,
-          end_date: period.date_range.end
+          end_date: period.date_range.end,
+          flows_end: flows_end
         }
       ]))
-    ).to_d
+    )
+    absolute_return = gain["gain"].to_d
 
     period_start = period.date_range.begin
 
@@ -528,11 +543,15 @@ class InvestmentStatement
       ])
     ).to_d
 
-    return nil if start_value.zero?
+    # More money taken out than there was on average leaves no capital to
+    # measure against, so the start value stays the base.
+    capital = start_value + gain["added_capital"].to_d
+    capital = start_value unless capital.positive?
+    return nil if capital.zero?
 
     Trend.new(
-      current: Money.new(start_value + absolute_return, currency),
-      previous: Money.new(start_value, currency)
+      current: Money.new(capital + absolute_return, currency),
+      previous: Money.new(capital, currency)
     )
   end
 
