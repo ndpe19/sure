@@ -37,6 +37,7 @@ class Holding::Materializer
     # on the same date and security (in any currency). Historical calculated rows for provider-linked
     # securities are still needed to derive sane balance charts between sync snapshots.
     cleanup_shadowed_calculated_holdings
+    cleanup_calculated_holdings_of_moved_positions
 
     # Also remove non-provider rows on the provider's latest snapshot date for securities
     # that appear in the provider snapshot. The provider snapshot is authoritative for
@@ -425,6 +426,53 @@ class Holding::Materializer
       end
 
       Rails.logger.info("Cleaned up #{deleted_count} calculated holdings shadowed by provider snapshots") if deleted_count > 0
+    end
+
+    # A sync can store the same position under another security record from one
+    # day to the next. Each day keeps one of them: the provider's row where
+    # there is one, else the row under the record the latest snapshot uses,
+    # which is the one the history is calculated back from.
+    def cleanup_calculated_holdings_of_moved_positions
+      deleted_count = moved_positions.sum do |rows|
+        security_ids = rows.map(&:security_id).uniq
+        current_security_id = rows.max_by(&:date).security_id
+        calculated = account.holdings.where(account_provider_id: nil)
+
+        calculated.where(security_id: security_ids, date: rows.map(&:date)).delete_all +
+          calculated.where(security_id: security_ids - [ current_security_id ])
+            .where(date: calculated.where(security_id: current_security_id).select(:date))
+            .delete_all
+      end
+
+      Rails.logger.info("Cleaned up #{deleted_count} calculated holdings of positions moved to another security") if deleted_count > 0
+    end
+
+    ProviderRow = Data.define(:security_id, :provider_security_id, :date, :position_key)
+
+    # The provider rows of each position that has been under more than one
+    # security. Rows belong to one position when they share the provider's id
+    # for it (SimpleFIN's, followed by the day) or when one names the other's
+    # security as the one the provider reported. Two securities with a row on
+    # the same day are two positions.
+    def moved_positions
+      rows = account.holdings.where.not(account_provider_id: nil)
+        .pluck(:security_id, :provider_security_id, :date, :account_provider_id, :external_id)
+        .map do |security_id, provider_security_id, date, account_provider_id, external_id|
+          stem = external_id.to_s[/\A(.+)_\d{4}-\d{2}-\d{2}\z/, 1]
+          ProviderRow.new(security_id:, provider_security_id:, date:, position_key: stem && [ account_provider_id, stem ])
+        end
+
+      links = rows.map { |row| [ row.security_id, row.provider_security_id ].compact.uniq } +
+        rows.select(&:position_key).group_by(&:position_key).values.map { |same| same.map(&:security_id).uniq }
+      groups = links.uniq.select(&:many?).each_with_object([]) do |ids, merged|
+        overlapping, rest = merged.partition { |group| group.intersect?(ids) }
+        merged.replace(rest << overlapping.flatten.union(ids))
+      end
+
+      groups.filter_map do |ids|
+        group_rows = rows.select { |row| ids.include?(row.security_id) }
+        group_rows if group_rows.group_by(&:date).values.all? { |same_day| same_day.map(&:security_id).uniq.one? }
+      end
     end
 
     def cleanup_stale_calculated_rows_on_latest_provider_snapshot

@@ -300,6 +300,40 @@ class Holding::MaterializerTest < ActiveSupport::TestCase
     assert_equal [ account_provider.id ], yesterday_holdings.pluck(:account_provider_id)
   end
 
+  # A sync can store the same fund under a second security record. The rows
+  # before the move stay on the first, so rows calculated back from the second
+  # would count the position twice on those days.
+  test "counts a position once on snapshot dates from before it moved to another security" do
+    earlier, later = create_moved_fund
+    create_snapshot(earlier, 2)
+    create_snapshot(later, 1, provider_security: earlier)
+
+    assert_position_counted_once
+  end
+
+  # The other way round: a row calculated under the first record, before the
+  # day's snapshot arrived under the second, and one on a day without any.
+  test "counts a position once on days calculated before it moved to another security" do
+    earlier, later = create_moved_fund
+    create_snapshot(earlier, 3)
+    Holding::Materializer.new(@account, strategy: :reverse).materialize_holdings
+    assert_equal 500, @account.holdings.find_by!(security: earlier, date: 1.day.ago.to_date).amount
+    create_snapshot(later, 1, provider_security: later)
+
+    assert_position_counted_once
+  end
+
+  test "keeps two positions with the same linked security apart while both are in a snapshot" do
+    first, second = create_moved_fund
+    create_snapshot(first, 2, position: "A")
+    create_snapshot(second, 1, position: "A", provider_security: first)
+    create_snapshot(first, 1, position: "B")
+
+    Holding::Materializer.new(@account, strategy: :reverse).materialize_holdings
+
+    assert_equal [ 500, 500 ], @account.holdings.where(date: Date.current).pluck(:amount)
+  end
+
   test "cleans up calculated holdings for each provider security only on its own snapshot dates" do
     [ Date.yesterday, Date.current ].each do |date|
       ExchangeRate.create!(from_currency: "EUR", to_currency: "USD", date: date, rate: 1.2)
@@ -1084,6 +1118,32 @@ class Holding::MaterializerTest < ActiveSupport::TestCase
   end
 
   private
+    def create_moved_fund
+      securities = [ "XNAS", nil ].map { |mic| Security.create!(ticker: "MOVD", exchange_operating_mic: mic, name: "Moved Fund") }
+      securities.each { |security| Security::Price.create!(security: security, date: 4.days.ago.to_date, price: 100) }
+      @account.entries.create!(name: "Opening", date: 4.days.ago.to_date, amount: 500, currency: "USD",
+                               entryable: Valuation.new(kind: "opening_anchor"))
+      coinstats_item = @family.coinstats_items.create!(name: "CoinStats", api_key: "test-key")
+      coinstats_account = coinstats_item.coinstats_accounts.create!(name: "Provider", currency: "USD")
+      @moved_fund_provider = AccountProvider.create!(account: @account, provider: coinstats_account)
+      securities
+    end
+
+    def create_snapshot(security, days_ago, position: "A", provider_security: nil)
+      date = days_ago.days.ago.to_date
+      @account.holdings.create!(
+        security: security, provider_security: provider_security, date: date, qty: 5, price: 100, amount: 500, currency: "USD",
+        account_provider: @moved_fund_provider, external_id: "simplefin_HOL-#{position}_#{date}"
+      )
+    end
+
+    def assert_position_counted_once
+      Holding::Materializer.new(@account, strategy: :reverse).materialize_holdings
+
+      totals = @account.holdings.where(date: 4.days.ago.to_date..).group(:date).sum(:amount)
+      assert_equal (0..4).to_h { |ago| [ ago.days.ago.to_date, 500 ] }, totals
+    end
+
 
     def latest_holding
       @account.holdings.where(security: @aapl).order(:date).last

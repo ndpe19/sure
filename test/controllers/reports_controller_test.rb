@@ -2032,6 +2032,10 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "year granularity sums the months in each year" do
+    # Late enough in a year that this year's transactions are not scheduled.
+    travel_to Date.current.beginning_of_year + 6.months
+    sign_in @user
+
     category = @family.categories.create!(name: "Trend yearly", color: "#0F0F0F")
     last_year_start = 1.year.ago.beginning_of_year.to_date
     this_year_start = Date.current.beginning_of_year.to_date

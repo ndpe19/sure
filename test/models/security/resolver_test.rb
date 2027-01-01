@@ -588,6 +588,24 @@ class Security::ResolverTest < ActiveSupport::TestCase
     assert_equal 1, Security.where(ticker: "PNDU").count
   end
 
+  test "a listed row still waiting for a provider stays the security when the next search fails or finds nothing" do
+    listed = Security.create!(ticker: "PNDW", exchange_operating_mic: "XNAS", name: "Pending Fund", offline: true, offline_reason: "resolution_pending")
+    failing = mock("failing_provider")
+    failing.stubs(:class).returns(Provider::YahooFinance)
+    failing.stubs(:search_securities).raises(StandardError, "rate limited")
+    Security.stubs(:providers).returns([ failing ])
+    Security.stubs(:enabled_securities_providers).returns([ "yahoo_finance" ])
+
+    assert_no_difference "Security.count" do
+      assert_equal listed, Security::Resolver.new("PNDW").resolve
+      assert_equal "resolution_pending", listed.reload.offline_reason
+
+      Security.stubs(:search_provider).returns([])
+      assert_equal listed, Security::Resolver.new("PNDW").resolve
+      assert_nil listed.reload.offline_reason
+    end
+  end
+
   test "a successful search returns the listed security and settles the placeholder after commit" do
     placeholder = Security.create!(ticker: "PNDY", offline: true, offline_reason: "resolution_pending")
     listed = Security.create!(ticker: "PNDY", exchange_operating_mic: "XNAS", country_code: "US", price_provider: "yahoo_finance")
