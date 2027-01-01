@@ -1,0 +1,16 @@
+<%# locals: (activity:) %>
+<% currency = Current.family.currency %>
+
+<h3 class="text-base font-medium text-primary"><%= t(".title") %></h3>
+<dl class="space-y-3">
+  <%= render DS::DetailRow.new(label: t(".transactions"), value: activity.transactions_count.to_s, align: :center) %>
+  <% if activity.largest_transaction %>
+    <%= render DS::DetailRow.new(label: t(".largest"), value: format_money(Money.new(activity.largest_transaction, currency)), align: :center, value_class: "privacy-sensitive") %>
+    <%= render DS::DetailRow.new(label: t(".average"), value: format_money(Money.new(activity.average_transaction, currency)), align: :center, value_class: "privacy-sensitive") %>
+  <% end %>
+  <%= render DS::DetailRow.new(label: activity.income? ? t(".total_income") : t(".total_spending"), value: format_money(Money.new(activity.total, currency)), align: :center, value_class: "privacy-sensitive") %>
+  <% if activity.first_transaction_date %>
+    <%= render DS::DetailRow.new(label: t(".first"), value: l(activity.first_transaction_date, format: :short_with_year), align: :center) %>
+    <%= render DS::DetailRow.new(label: t(".last"), value: l(activity.last_transaction_date, format: :short_with_year), align: :center) %>
+  <% end %>
+</dl>

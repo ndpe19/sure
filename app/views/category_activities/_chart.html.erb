@@ -1,0 +1,85 @@
+<%# locals: (activity:) %>
+<%# Every bar is a link, so a click, a tap and the keyboard all select it. On a
+    narrow screen the bars scroll sideways beside the fixed axis. %>
+<% axis = activity.axis %>
+<% average = activity.average %>
+<% currency = Current.family.currency %>
+<% bar_width = activity.interval == "weekly" ? 3.25 : 2.25 # a week's label is a full date %>
+<% last_group = nil %>
+
+<%= render DS::Card.new(class: "gap-2") do %>
+  <div class="flex items-center justify-between gap-3 min-h-9">
+    <p class="flex items-center gap-2 text-xs text-secondary">
+      <% if average %>
+        <span class="w-5 border-t border-dashed border-current text-secondary" aria-hidden="true"></span>
+        <span><%= t(".average.#{activity.interval}") %> <span class="text-primary font-medium privacy-sensitive"><%= format_budget_figure(average, currency) %></span></span>
+      <% end %>
+    </p>
+
+    <div class="flex items-center gap-1">
+      <% if (date = activity.earlier_last_date) %>
+        <%= render DS::Link.new(variant: "icon", icon: "arrow-left", href: category_activity_view_path(activity, date: activity.selected_period.start_date, last_date: date), "aria-label": t(".earlier")) %>
+      <% end %>
+      <% if (date = activity.later_last_date) %>
+        <%= render DS::Link.new(variant: "icon", icon: "arrow-right", href: category_activity_view_path(activity, date: activity.selected_period.start_date, last_date: date), "aria-label": t(".later")) %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex gap-2 text-xs text-secondary tabular-nums">
+    <div class="shrink-0 pt-6" aria-hidden="true">
+      <%# The widest label sets the column's width; the visible ones are placed on top. %>
+      <div class="relative h-48 text-right privacy-sensitive">
+        <span class="invisible block"><%= axis.ticks.map { |tick| format_budget_figure(tick, currency) }.max_by(&:length) %></span>
+        <% axis.ticks.each do |tick| %>
+          <span class="absolute right-0 translate-y-1/2 whitespace-nowrap" style="bottom: <%= axis.position(tick) %>%"><%= format_budget_figure(tick, currency) %></span>
+        <% end %>
+      </div>
+    </div>
+
+    <div id="category-activity-bars"
+         class="flex-1 min-w-0 overflow-x-auto scrollbar"
+         data-controller="preserve-scroll scroll-on-connect"
+         data-scroll-on-connect-selector-value="[aria-current]"
+         data-scroll-on-connect-delay-value="100">
+      <div class="relative" style="min-width: <%= activity.bars.size * bar_width %>rem">
+        <div class="absolute inset-x-0 top-6 h-48 pointer-events-none" aria-hidden="true">
+          <% axis.ticks.each do |tick| %>
+            <div class="absolute inset-x-0 border-t <%= tick.zero? ? "border-secondary" : "border-tertiary" %>" style="bottom: <%= axis.position(tick) %>%"></div>
+          <% end %>
+        </div>
+
+        <ol class="relative flex" aria-label="<%= t(".label", category: activity.category.display_name) %>">
+          <% activity.bars.each_with_index do |bar, index| %>
+            <% group = category_activity_group_label(activity.interval, bar.period) %>
+            <% new_group = group != last_group %>
+            <% last_group = group %>
+            <% amount = format_money(Money.new(bar.total, currency)) %>
+            <li class="<%= class_names("relative flex-1 min-w-0", "border-l border-secondary": new_group && index.positive?) %>">
+              <% if new_group %>
+                <span class="absolute top-0 left-1 whitespace-nowrap" aria-hidden="true"><%= group %></span>
+              <% end %>
+              <%= link_to category_activity_view_path(activity, date: bar.period.start_date, last_date: activity.last_date),
+                    class: "group/bar block pt-6 rounded-sm focus-ring",
+                    "aria-label": t(".bar", period: category_activity_period_title(activity.interval, bar.period), amount: amount),
+                    "aria-current": ("true" if bar.selected),
+                    data: { turbo_prefetch: false } do %>
+                <span class="relative block h-48 rounded-sm group-hover/bar:bg-surface-hover">
+                  <span class="<%= class_names("absolute inset-x-0 mx-auto w-2/3 max-w-16 min-h-0.5 rounded-t-sm", "opacity-40 group-hover/bar:opacity-70": !bar.selected, invisible: bar.total.zero?) %>"
+                        style="<%= category_activity_bar_style(bar, axis, activity.category.color) %>"></span>
+                </span>
+                <span class="<%= class_names("block pt-1 text-center whitespace-nowrap", "text-primary font-medium": bar.selected) %>"><%= category_activity_bar_label(activity.interval, bar.period) %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+
+        <% if average %>
+          <div class="absolute inset-x-0 top-6 h-48 pointer-events-none" aria-hidden="true">
+            <div class="absolute inset-x-0 border-t border-dashed border-current text-secondary" style="bottom: <%= axis.position(average) %>%"></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

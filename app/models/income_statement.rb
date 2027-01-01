@@ -307,6 +307,14 @@ class IncomeStatement
       included_account_ids:).reportable_transactions
   end
 
+  # Every income or expense transaction of the categories in the period, as the
+  # signed amount the totals count it at. `category_ids` is taken literally: nil
+  # stands for uncategorized, and a parent does not cover its subcategories.
+  def category_outflows(period:, category_ids:)
+    Totals.new(family, transactions_scope: period_transactions(period).where(category_id: category_ids),
+      date_range: period.date_range, included_account_ids:).outflows
+  end
+
   # Currencies of the entries the period's totals cover. `account_ids` narrows
   # them to those accounts, matching `totals_for`. Pass `include_invested: false`
   # where only income and expenses are shown.

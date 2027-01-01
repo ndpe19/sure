@@ -1,0 +1,23 @@
+<%# locals: (line:, title:) %>
+<% budget = line.budget_category.budget %>
+<% currency = budget.currency %>
+
+<h3 class="text-base font-medium text-primary"><%= t(".title") %> <span class="text-sm font-normal text-secondary"><%= title %></span></h3>
+<dl class="space-y-3">
+  <% if line.rolled_over.positive? %>
+    <%= render DS::DetailRow.new(label: t(".rolled_over"), value: format_money(Money.new(line.rolled_over, currency)), align: :center, value_class: "privacy-sensitive") %>
+  <% end %>
+  <%= render DS::DetailRow.new(label: t(".planned"), align: :center) do |row| %>
+    <% row.with_value { render "budgets/category_amount", budget: budget, line: line, editable: budget.editable_by?(Current.user) } %>
+  <% end %>
+  <%= render DS::DetailRow.new(label: t(".actual"), value: format_money(Money.new(line.actual_spending, currency)), align: :center, value_class: "privacy-sensitive") %>
+  <% unless line.shared? %>
+    <%= render DS::DetailRow.new(label: t(".remaining"), align: :center) do |row| %>
+      <% row.with_value { render "budgets/category_remaining", line: line, currency: currency } %>
+    <% end %>
+  <% end %>
+</dl>
+<%= link_to t(".details"),
+      budget_budget_category_path(budget, line.budget_category, **budget_owner_query),
+      class: "self-center text-sm text-secondary hover:text-primary hover:underline rounded-sm focus-ring",
+      data: { turbo_frame: "drawer" } %>

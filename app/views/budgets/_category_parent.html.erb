@@ -13,9 +13,8 @@
     <%= render DS::FilledIcon.new(icon: category.lucide_icon, text: category.display_name, hex_color: category.color, rounded: true) %>
     <div class="min-w-0 flex flex-col items-start gap-x-2 gap-y-0.5 @xl/budget:flex-row @xl/budget:items-center">
       <%= link_to category.display_name,
-            budget_budget_category_path(budget, line.budget_category, **budget_owner_query),
-            class: "max-w-full truncate rounded-sm hover:underline focus-ring",
-            data: { turbo_frame: "drawer" } %>
+            budget_category_activity_path(line.budget_category),
+            class: "max-w-full truncate rounded-sm hover:underline focus-ring" %>
       <% if group.over_budget_count.positive? %>
         <%= render DS::Pill.new(label: t("budgets.show.over_count", count: group.over_budget_count), tone: :error, marker: false, icon: "alert-circle") %>
       <% end %>

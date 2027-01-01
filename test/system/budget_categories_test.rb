@@ -34,13 +34,28 @@ class BudgetCategoriesTest < ApplicationSystemTestCase
     assert_text "Fun presentation"
   end
 
-  test "a group collapses, and its name opens the details without collapsing it" do
-    visit budget_path(@budget)
+  test "a category opens its page, where a bar lists the transactions of its month" do
+    last_month = @budget.start_date - 1.month
+    create_transaction(category: @dining.category, name: "Older dinner", amount: 35, date: last_month)
 
+    visit budget_path(@budget)
     click_link "Food presentation"
-    assert_selector "dialog[open] h3", text: "Food presentation"
-    send_keys :escape
-    assert_no_selector "dialog[open]"
+
+    assert_selector "h1", text: "Food presentation"
+    assert_selector "h2", text: I18n.l(@budget.start_date, format: :month_year)
+    assert_no_text "Older dinner"
+
+    find("a[aria-label='#{I18n.l(last_month, format: :month_year)}: $35.00']").click
+    assert_selector "h2", text: I18n.l(last_month, format: :month_year)
+    assert_text "Older dinner"
+
+    click_link "Yearly"
+    assert_selector "h2", exact_text: last_month.year.to_s
+    assert_text "Older dinner"
+  end
+
+  test "a group collapses" do
+    visit budget_path(@budget)
     assert_text "Dining presentation"
 
     find("summary", text: "Food presentation").find("svg", match: :first).click

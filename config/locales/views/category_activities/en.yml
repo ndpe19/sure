@@ -1,0 +1,41 @@
+---
+en:
+  category_activities:
+    budget:
+      actual: Actual
+      details: Budget details
+      planned: Planned
+      remaining: Remaining
+      rolled_over: Rolled over
+      title: Budget
+    chart:
+      average:
+        daily: Average per day
+        monthly: Average per month
+        quarterly: Average per quarter
+        weekly: Average per week
+        yearly: Average per year
+      bar: "%{period}: %{amount}"
+      earlier: Show earlier
+      label: "%{category} over time"
+      later: Show later
+    show:
+      interval: Group by
+      intervals:
+        daily: Daily
+        monthly: Monthly
+        quarterly: Quarterly
+        weekly: Weekly
+        yearly: Yearly
+      quarter: Q%{quarter}
+      quarter_year: Q%{quarter} %{year}
+      range: "%{start_date} – %{end_date}"
+    summary:
+      average: Average transaction
+      first: First transaction
+      largest: Largest transaction
+      last: Last transaction
+      title: Summary
+      total_income: Total income
+      total_spending: Total spending
+      transactions: Total transactions

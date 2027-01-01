@@ -34,11 +34,19 @@ module ReportsHelper
     base
   end
 
-  # Where a breakdown row links: its category's transactions in the period.
+  # Where a breakdown row links: the category's page when the report covers one
+  # of its bars, otherwise the category's transactions in the period. The page
+  # has no tag filter, and it nets uncategorized income and spending, which the
+  # report lists apart.
   # /transactions only lists Transaction rows, so trade-only rows (e.g. Other
   # Investments) link nowhere rather than to an empty list.
   def breakdown_transactions_path(item, start_date, end_date, tags: [])
     return unless item[:has_transactions] && start_date.present? && end_date.present?
+
+    interval = Category::Activity.interval_for(start_date, end_date, family: Current.family)
+    if interval && tags.empty? && item[:category_filter_value] != Category::UNCATEGORIZED_FILTER_VALUE
+      return category_activity_path(item[:category_id], interval: interval, date: start_date)
+    end
 
     query = { categories: [ item[:category_filter_value] ], start_date: start_date, end_date: end_date }
     query[:tags] = tags.map(&:filter_value) if tags.any?
