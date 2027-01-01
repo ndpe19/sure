@@ -74,6 +74,10 @@ class SimplefinItem::Syncer
         collect_skip_stats(sync, skipped_entries: skipped_entries)
       end
 
+      # Needs the payment and the plan's holdings of this sync, and adds entries
+      # the balance calculation below must include.
+      SimplefinItem::EmployerContributionRecorder.new(simplefin_item).call
+
       # Warn about limited investment data for investment/crypto accounts
       collect_investment_data_quality_warning(sync, linked_simplefin_accounts)
 
