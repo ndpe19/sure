@@ -1,6 +1,15 @@
 # SimpleFin Investment balance calculator
 # SimpleFin provides clear balance and holdings data, so calculations are simpler than Plaid
 class SimplefinAccount::Investments::BalanceCalculator
+  # Whether a holding is a settlement fund: a known money market ticker, or a
+  # description that reads like one (config/initializers/simplefin.rb).
+  def self.cash_equivalent?(symbol:, description:)
+    config = Rails.configuration.x.simplefin
+
+    Array(config.money_market_tickers).include?(symbol.to_s.upcase.strip) ||
+      Array(config.money_market_patterns).any? { |pattern| description.to_s.match?(pattern) }
+  end
+
   def initialize(simplefin_account)
     @simplefin_account = simplefin_account
   end
@@ -48,22 +57,7 @@ class SimplefinAccount::Investments::BalanceCalculator
     end
 
     def cash_equivalent?(holding)
-      symbol = holding["symbol"].to_s.upcase.strip
-      description = holding["description"].to_s
-
-      # Check known money market tickers (configured in config/initializers/simplefin.rb)
-      return true if money_market_tickers.include?(symbol)
-
-      # Check description patterns
-      money_market_patterns.any? { |pattern| description.match?(pattern) }
-    end
-
-    def money_market_tickers
-      Rails.configuration.x.simplefin.money_market_tickers || []
-    end
-
-    def money_market_patterns
-      Rails.configuration.x.simplefin.money_market_patterns || []
+      self.class.cash_equivalent?(symbol: holding["symbol"], description: holding["description"])
     end
 
     def parse_market_value(market_value)

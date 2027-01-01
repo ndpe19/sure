@@ -37,6 +37,16 @@ so operators can inspect it in the super-admin `/settings/debug` UI.
 - Reserve raw Rails logging for low-value local noise; incidents operators need
   to investigate belong in the debug log.
 
+## Employer contributions seen only on the paying side
+
+SimpleFIN sends Fidelity workplace plans as holdings without transactions.
+[`SimplefinItem::EmployerContributionRecorder`](../../app/models/simplefin_item/employer_contribution_recorder.rb)
+runs in each SimpleFIN sync after the accounts are processed: when the plan's core
+fund shows the money of an "EMPLOYER CONTR" payment, it adds the contribution and
+the core fund purchase to the plan and links the payment as a transfer that is not
+spending. It saves nothing when the daily balances would change, and leaves an
+unclear payment as it is. Outcomes go to `DebugLogEntry`.
+
 ## Pending transactions and FX metadata
 
 Store provider metadata on `Transaction#extra` under the provider namespace.
