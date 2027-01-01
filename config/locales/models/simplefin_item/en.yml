@@ -1,7 +1,8 @@
 ---
 en:
   simplefin_item:
-    employer_contribution_recorder:
-      contribution_name: Employer contribution
+    plan_contribution_recorder:
+      employee_contribution_name: Employee contribution
+      employer_contribution_name: Employer contribution
       purchase_name: Purchase into core account (%{fund})
       notes: Added automatically with the matching core account line. Delete both lines together, or earlier balances will be wrong.

@@ -1,6 +1,6 @@
 require "test_helper"
 
-class SimplefinItem::EmployerContributionRecorderTest < ActiveSupport::TestCase
+class SimplefinItem::PlanContributionRecorderTest < ActiveSupport::TestCase
   PAID_ON = Date.new(2026, 12, 30)
   ARRIVED_ON = Date.new(2027, 1, 1)
   AMOUNT = 3_000
@@ -108,7 +108,7 @@ class SimplefinItem::EmployerContributionRecorderTest < ActiveSupport::TestCase
   end
 
   test "ignores a rise long after the payment" do
-    sync_through_arrival arrived_on: PAID_ON + SimplefinItem::EmployerContributionRecorder::SETTLEMENT_DAYS + 1
+    sync_through_arrival arrived_on: PAID_ON + SimplefinItem::PlanContributionRecorder::SETTLEMENT_DAYS + 1
 
     assert_untouched
   end
@@ -170,6 +170,32 @@ class SimplefinItem::EmployerContributionRecorderTest < ActiveSupport::TestCase
     assert_untouched
   end
 
+  test "records an employee contribution" do
+    sync_through_arrival description: "TRANSFERRED TO VS 123-454321-1 CUR YR PARTICPNT CON (Cash)"
+
+    assert_equal [ "Employee contribution", "Purchase into core account (FDRXX)" ], plan_lines.order(:amount).pluck(:name)
+    assert payment_entry.entryable.transfer.confirmed?
+    assert_equal "funds_movement", payment_entry.entryable.kind
+  end
+
+  test "reads a plan number with hidden digits" do
+    sync_through_arrival description: "TRANSFERRED TO VS XXX-XXX321-1 CUR YR PARTICPNT CON (Cash)"
+
+    assert_equal 2, plan_lines.count
+  end
+
+  test "records employer and employee contributions that arrive together" do
+    pay(id: "second", amount: 1_500, description: "TRANSFERRED TO VS 123-454321-1 CUR YR PARTICPNT CON (Cash)")
+    sync_through_arrival fund_after: 11_500
+
+    assert_equal [ [ -3_000, "Employer contribution" ], [ -1_500, "Employee contribution" ] ],
+      plan_lines.where("entries.amount < 0").order(:amount).pluck(:amount, :name)
+    assert_equal [ "confirmed" ], @cash.entries.where(source: "simplefin").map { |entry| entry.entryable.transfer&.status }.uniq
+
+    sync_on ARRIVED_ON + 1, fund: 11_500
+    assert_equal 4, plan_lines.count
+  end
+
   test "ignores other transfers" do
     sync_through_arrival description: "TRANSFERRED TO VS 123-454321-1 (Cash)"
 
@@ -184,7 +210,7 @@ class SimplefinItem::EmployerContributionRecorderTest < ActiveSupport::TestCase
 
   test "saves nothing when past balances would change" do
     sync_through_arrival_without_recording
-    without_purchase = Class.new(SimplefinItem::EmployerContributionRecorder) do
+    without_purchase = Class.new(SimplefinItem::PlanContributionRecorder) do
       def self.name = superclass.name
 
       private
@@ -199,7 +225,7 @@ class SimplefinItem::EmployerContributionRecorderTest < ActiveSupport::TestCase
       end
     end
     assert_untouched
-    assert_not payment_entry.entryable.extra.key?(SimplefinItem::EmployerContributionRecorder::MARKER)
+    assert_not payment_entry.entryable.extra.key?(SimplefinItem::PlanContributionRecorder::MARKER)
   end
 
   test "an error does not stop the sync" do
@@ -208,7 +234,7 @@ class SimplefinItem::EmployerContributionRecorderTest < ActiveSupport::TestCase
     sync_through_arrival
 
     assert_untouched
-    assert DebugLogEntry.exists?(source: "SimplefinItem::EmployerContributionRecorder", level: "error")
+    assert DebugLogEntry.exists?(source: "SimplefinItem::PlanContributionRecorder", level: "error")
   end
 
   private
@@ -221,9 +247,9 @@ class SimplefinItem::EmployerContributionRecorderTest < ActiveSupport::TestCase
       account
     end
 
-    def pay(id: "payment", description: "TRANSFERRED TO VS 123-454321-1 EMPLOYER CONTR (Cash)", pending: false)
+    def pay(id: "payment", amount: AMOUNT, description: "TRANSFERRED TO VS 123-454321-1 EMPLOYER CONTR (Cash)", pending: false)
       @payments << {
-        "id" => id, "amount" => (-AMOUNT).to_s, "posted" => PAID_ON.to_time(:utc).to_i, "pending" => pending,
+        "id" => id, "amount" => (-amount).to_s, "posted" => PAID_ON.to_time(:utc).to_i, "pending" => pending,
         "payee" => "Transferred to Employer Contr Cash", "description" => description, "memo" => ""
       }
     end
@@ -260,7 +286,7 @@ class SimplefinItem::EmployerContributionRecorderTest < ActiveSupport::TestCase
     end
 
     def sync_through_arrival_without_recording
-      recorder = SimplefinItem::EmployerContributionRecorder
+      recorder = SimplefinItem::PlanContributionRecorder
       recorder.any_instance.stubs(:call).returns([])
       sync_through_arrival
       recorder.any_instance.unstub(:call)
