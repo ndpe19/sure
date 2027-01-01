@@ -1,0 +1,46 @@
+<% title = category_activity_period_title(@activity.interval, @activity.selected_period) %>
+
+<div class="@container/category space-y-4 pb-6 lg:pb-12">
+  <header class="flex flex-wrap items-center justify-between gap-3 text-primary">
+    <div class="flex items-center gap-3 min-w-0">
+      <%= render DS::FilledIcon.new(icon: @category.lucide_icon, text: @category.display_name, hex_color: @category.color, rounded: true) %>
+      <h1 class="text-xl font-medium truncate"><%= @category.display_name %></h1>
+    </div>
+
+    <%= render DS::SegmentedControl.new(aria_label: t(".interval"), class: "w-full @2xl/category:w-auto") do |control| %>
+      <% Category::Activity::INTERVALS.each do |interval| %>
+        <% control.with_segment(
+             t(".intervals.#{interval}"),
+             active: interval == @activity.interval,
+             href: category_activity_view_path(@activity, interval: interval, date: @activity.anchor_date),
+             class: "flex-1 text-center"
+           ) %>
+      <% end %>
+    <% end %>
+  </header>
+
+  <%= render "shared/exchange_rate_notes", family: Current.family %>
+  <%= render "category_activities/chart", activity: @activity %>
+
+  <div class="flex items-baseline justify-between gap-3 text-primary">
+    <h2 class="text-lg font-medium"><%= title %></h2>
+    <p class="text-lg font-medium tabular-nums privacy-sensitive"><%= format_money(Money.new(@activity.total, Current.family.currency)) %></p>
+  </div>
+
+  <%# One column on a phone, in this order; the cards move to the right of the list when there is room. %>
+  <div class="grid grid-cols-1 items-start gap-4 @4xl/category:grid-cols-4 @4xl/category:grid-rows-[auto_1fr]">
+    <% if @budget_line %>
+      <%= render DS::Card.new(class: "gap-3 @4xl/category:col-start-4") do %>
+        <%= render "category_activities/budget", line: @budget_line, title: title %>
+      <% end %>
+    <% end %>
+
+    <div class="min-w-0 @4xl/category:col-span-3 @4xl/category:col-start-1 @4xl/category:row-start-1 @4xl/category:row-span-2">
+      <%= render "transactions/list", transactions: @transactions, projected_recurring: @projected_recurring, q: nil, pagy: @pagy, toolbar: false %>
+    </div>
+
+    <%= render DS::Card.new(class: "gap-3 @4xl/category:col-start-4") do %>
+      <%= render "category_activities/summary", activity: @activity %>
+    <% end %>
+  </div>
+</div>

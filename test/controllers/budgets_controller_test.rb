@@ -91,7 +91,7 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     assert_select parent_group, "> summary", text: /-\$92/
     assert_select parent_group, "> summary .bg-destructive", count: 1
     # The shared child has no spending, so it waits behind "Show 1 unused category".
-    assert_select parent_group, "details a[href=?]", budget_budget_category_path(budget, shared_budget_category), count: 1
+    assert_select parent_group, "details a[href=?]", category_activity_path(shared_budget_category.category, date: budget.start_date), count: 1
     assert_select parent_group, "details summary", text: "Show 1 unused category"
   end
 
@@ -121,8 +121,8 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     sections = css_select("section").select { |section| section.at_css("h3") }
     assert_equal %w[Fixed Flexible], sections.map { |section| section.at_css("h3").text.strip }
-    assert_select sections.first, "a[href=?]", budget_budget_category_path(budget, fixed), count: 1
-    assert_select sections.last, "a[href=?]", budget_budget_category_path(budget, flexible), count: 1
+    assert_select sections.first, "a[href=?]", category_activity_path(fixed.category, date: budget.start_date), count: 1
+    assert_select sections.last, "a[href=?]", category_activity_path(flexible.category, date: budget.start_date), count: 1
   end
 
   test "show lists every category with its usual spending when the month has no budget" do
@@ -136,7 +136,7 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[data-controller='budget-filter']", count: 0
     [ parent, child ].each do |line|
-      assert_select "a[href=?]", budget_budget_category_path(budget, line), text: /avg/
+      assert_select "a[href=?]", category_activity_path(line.category, date: budget.start_date), text: /avg/
     end
   end
 
@@ -289,7 +289,7 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
 
     # The card of a parent line: its summary holds the parent, its body the children.
     def group_with(budget, budget_category)
-      path = budget_budget_category_path(budget, budget_category)
+      path = category_activity_path(budget_category.category, date: budget.start_date)
       css_select("details").find { |details| details.at_css("> summary a[href='#{path}']") }
     end
 end

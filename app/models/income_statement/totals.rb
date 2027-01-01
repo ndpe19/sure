@@ -58,7 +58,24 @@ class IncomeStatement::Totals
     @family.transactions.where("transactions.id IN (#{sql})")
   end
 
+  # The rows behind the income and expense totals, one for each transaction:
+  # positive for money out, negative for money in, in the family currency.
+  # `amount` is nil when no exchange rate is known, so the totals skip it.
+  def outflows
+    return [] if @included_account_ids&.empty?
+
+    sql = ActiveRecord::Base.sanitize_sql_array([
+      "SELECT at.id, ae.date, #{converted_amount_sql('at')} AS amount FROM (#{@transactions_scope.to_sql}) at #{entries_join_sql('at')} #{accounts_join_sql} WHERE #{reportable_conditions_sql('at')} AND #{not_invested_sql('at')}",
+      sql_params
+    ])
+    ActiveRecord::Base.connection.select_all(sql).map do |row|
+      Outflow.new(transaction_id: row["id"], date: row["date"].to_date, amount: row["amount"]&.to_d)
+    end
+  end
+
   private
+    Outflow = Data.define(:transaction_id, :date, :amount)
+
     def not_invested_sql(t)
       "(#{classification_sql(t)}) != 'investment'"
     end

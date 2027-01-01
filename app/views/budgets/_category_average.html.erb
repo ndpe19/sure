@@ -1,9 +1,8 @@
 <%# locals: (budget_category:, nested:) %>
 <% category = budget_category.category %>
 
-<%= link_to budget_budget_category_path(budget_category.budget, budget_category, **budget_owner_query),
-      class: class_names("flex items-center gap-3 px-4 py-3 focus-ring", "pl-12": nested),
-      data: { turbo_frame: "drawer" } do %>
+<%= link_to budget_category_activity_path(budget_category),
+      class: class_names("flex items-center gap-3 px-4 py-3 focus-ring", "pl-12": nested) do %>
   <%= render DS::FilledIcon.new(icon: category.lucide_icon, text: category.display_name, hex_color: category.color, rounded: true) %>
 
   <div class="min-w-0 flex-1">

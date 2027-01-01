@@ -1373,7 +1373,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "index links income and expense categories to filtered transactions" do
+  test "index links a month's categories to their pages and uncategorized to its transactions" do
     start_date = Date.current.beginning_of_month
     end_date = Date.current.end_of_month
     expense_category = @family.categories.create!(name: "Reports Clickable Groceries", color: "#ABCDEF")
@@ -1387,8 +1387,8 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     get reports_path(period_type: :monthly, start_date: start_date, end_date: end_date)
     assert_response :ok
 
-    expense_href = transactions_path(q: { categories: [ expense_category.name ], start_date: start_date, end_date: end_date })
-    income_href = transactions_path(q: { categories: [ income_category.name ], start_date: start_date, end_date: end_date })
+    expense_href = category_activity_path(expense_category, interval: "monthly", date: start_date)
+    income_href = category_activity_path(income_category, interval: "monthly", date: start_date)
     uncategorized_href = transactions_path(q: { categories: [ Category.uncategorized.filter_value ], start_date: start_date, end_date: end_date })
 
     assert_select "tr[data-category='category-#{expense_category.id}'] a[href=?]", expense_href, text: /#{Regexp.escape(expense_category.name)}/
@@ -1407,6 +1407,18 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     # stretched-link overlay spanning the <tr>.
     assert_select "tr[data-category='category-#{expense_category.id}'] td:nth-child(2) a[href=?]", expense_href
     assert_select "tr[data-category='category-#{expense_category.id}'] td:nth-child(3) a[href=?]", expense_href
+  end
+
+  test "index links categories to filtered transactions when no bar covers the report" do
+    start_date = Date.current.beginning_of_month - 1.month
+    end_date = Date.current.end_of_month
+    category = @family.categories.create!(name: "Reports Clickable Groceries", color: "#ABCDEF")
+    create_transaction(account: @family.accounts.first, amount: 42, category: category, date: Date.current)
+
+    get reports_path(period_type: :custom, start_date: start_date, end_date: end_date)
+
+    assert_select "tr[data-category='category-#{category.id}'] a[href=?]",
+      transactions_path(q: { categories: [ category.name ], start_date: start_date, end_date: end_date })
   end
 
   test "index uncategorized category link stays on the stable filter value while the displayed text is localized" do

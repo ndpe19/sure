@@ -483,6 +483,7 @@ Rails.application.routes.draw do
 
   resources :categories, except: :show do
     resources :deletions, only: %i[new create], module: :category
+    resource :activity, only: :show, controller: "category_activities"
 
     get :merge, on: :collection
     post :perform_merge, on: :collection

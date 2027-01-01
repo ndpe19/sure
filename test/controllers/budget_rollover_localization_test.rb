@@ -52,7 +52,7 @@ class BudgetRolloverLocalizationTest < ActionDispatch::IntegrationTest
     get budget_url(Budget.date_to_param(Date.current))
 
     assert_response :success
-    assert_select "a[href=?] ~ span", budget_budget_category_path(@budget, @budget_category), text: /\+.*25.*aus dem Vormonat/
+    assert_select "a[href=?] ~ span", category_activity_path(@category, date: @budget.start_date), text: /\+.*25.*aus dem Vormonat/
   end
 
   test "English category form preserves rollover copy" do

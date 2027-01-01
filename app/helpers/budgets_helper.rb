@@ -10,8 +10,17 @@ module BudgetsHelper
     params[:owner].present? ? { owner: params[:owner] } : {}
   end
 
+  # The category's page, open on the budget's month.
+  def budget_category_activity_path(budget_category)
+    category_activity_path(
+      budget_category.category.id || Category::Activity::UNCATEGORIZED_PARAM,
+      date: budget_category.budget.start_date,
+      **budget_owner_query
+    )
+  end
+
   # Whole units, because the category list is scanned and not reconciled; the
-  # drawer has the exact amounts. An amount below one unit keeps its decimals,
+  # category page has the exact amounts. An amount below one unit keeps its decimals,
   # or money that is left (or overspent) would read as zero.
   def format_budget_figure(amount, currency)
     money = Money.new(amount, currency)

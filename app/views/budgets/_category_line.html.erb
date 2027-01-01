@@ -1,7 +1,7 @@
 <%# locals: (budget:, line:, editable:) %>
 <% category = line.category %>
 
-<%# The name's link covers the row, so the whole row opens the details. The
+<%# The name's link covers the row, so the whole row opens the category page. The
     Budget figure comes after it and stays clickable on its own. %>
 <div id="<%= dom_id(line.budget_category) %>" class="relative text-sm text-primary">
   <div class="py-2.5">
@@ -12,9 +12,8 @@
       <span class="shrink-0" style="color: <%= category.color %>"><%= icon(category.lucide_icon, size: "sm", color: "current") %></span>
       <div class="min-w-0 flex flex-col items-start gap-x-2 @xl/budget:flex-row @xl/budget:items-center">
         <%= link_to category.display_name,
-              budget_budget_category_path(budget, line.budget_category, **budget_owner_query),
-              class: "max-w-full truncate rounded-sm hover:underline focus-ring after:absolute after:inset-0",
-              data: { turbo_frame: "drawer" } %>
+              budget_category_activity_path(line.budget_category),
+              class: "max-w-full truncate rounded-sm hover:underline focus-ring after:absolute after:inset-0" %>
         <%= render "budgets/category_line_notes", line: line, currency: budget.currency %>
       </div>
     <% end %>

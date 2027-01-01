@@ -114,6 +114,12 @@ class Budget < ApplicationRecord
         &.tap { |budget| budget.current_user = user }
     end
 
+    # The accounts a personal budget counts, or nil for the household budget,
+    # which counts what its viewer can see.
+    def reporting_accounts_for(family, owner_id:)
+      family.accounts.where(owner_id: owner_id).included_in_reports if owner_id.present?
+    end
+
     private
       def owner_for(family, user:, household:)
         (household || !family.personal_budgets?) ? nil : user
@@ -658,7 +664,7 @@ class Budget < ApplicationRecord
     def income_statement_accounts
       return @income_statement_accounts if @income_statement_accounts
 
-      family.accounts.where(owner_id: user_id).included_in_reports if user_id.present?
+      self.class.reporting_accounts_for(family, owner_id: user_id)
     end
 
     def net_totals
