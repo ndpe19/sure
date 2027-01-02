@@ -624,7 +624,8 @@ class InvestmentStatement
     Trend.new(current: holding.amount_money, previous: previous.amount_money)
   end
 
-  # Day change across portfolio, summed in family currency
+  # Day change across portfolio, summed in family currency. A contribution
+  # that became a holding that day is not a change in what was already there.
   def day_change
     changes = day_change_legs
 
@@ -632,7 +633,7 @@ class InvestmentStatement
 
     Trend.new(
       current: Money.new(changes.sum { |c, _| c }, family.currency),
-      previous: Money.new(changes.sum { |_, p| p }, family.currency)
+      previous: Money.new(changes.sum { |_, p| p } + day_change_contributions, family.currency)
     )
   end
 
@@ -913,6 +914,22 @@ class InvestmentStatement
           convert_to_family_currency(t.current.amount, h.currency),
           convert_to_family_currency(t.previous.amount, h.currency)
         ]
+      end
+    end
+
+    # Net contributions inside the day change, for the accounts whose provider
+    # lists a contribution among the holdings (a core cash fund) without a
+    # Trade that explains it.
+    def day_change_contributions
+      last_dates = current_holdings.to_a.group_by(&:account_id).transform_values { |holdings| holdings.map(&:date).max }
+      dates = last_dates.values
+      return 0 if dates.empty?
+
+      ids = LedgerReturn.new(family, account_ids: last_dates.keys, date_range: dates.min..dates.max).account_ids
+      investment_accounts.select { |account| ids.include?(account.id) && convertible?(account.currency) }.sum do |account|
+        date = last_dates[account.id]
+        flow = StatedSeries.new(account, date_range: date..date).days.sum(0.to_d, &:flow)
+        convert_to_family_currency(flow, account.currency)
       end
     end
 

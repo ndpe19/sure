@@ -1200,8 +1200,8 @@ class InvestmentStatementTest < ActiveSupport::TestCase
     trend = @statement.period_return_trend(period: Period.custom(start_date: day - 8, end_date: day))
 
     assert_equal 70, trend.value.amount, "1,570 now, of which 1,500 was added"
-    # 1,000 for all 9 days and 500 for 6 of them.
-    assert_in_delta 1_000 + 500 * 6 / 9.0, trend.previous.amount, 0.01
+    # 1,000 for all 9 days, and 500 for the 5 since the balance took it in.
+    assert_in_delta 1_000 + 500 * 5 / 9.0, trend.previous.amount, 0.01
   end
 
   test "period_return_trend starts a restated account with its first balance in the period" do

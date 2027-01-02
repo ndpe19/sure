@@ -18,7 +18,7 @@
 class Portfolio::Performance
   # Bumped whenever the meaning of a cached figure changes, so warm caches stop
   # serving the old interpretation under the same name.
-  CACHE_VERSION = "v19".freeze
+  CACHE_VERSION = "v20".freeze
 
   # The balance rows are calendar daily, so the series includes weekends and
   # holidays as structural zeros. Annualising that by the trading-day convention
@@ -314,7 +314,7 @@ class Portfolio::Performance
     # currencies that converted, and their ratio would read as the whole
     # portfolio's.
     def build_daily_returns
-      Portfolio::DailyReturns.new(
+      Portfolio::StatedReturns.new(
         account_ids: account_ids,
         currency: family.currency,
         period: period,
