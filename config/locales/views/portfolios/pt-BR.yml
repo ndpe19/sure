@@ -6,6 +6,8 @@ pt-BR:
         empty: Nenhum aporte ou retirada neste período.
         heading: Contribuições líquidas
         security_transfers: Ativos recebidos ou transferidos
+        starting_balance: Saldo inicial
+        starting_balance_hint: Dinheiro que já estava na conta antes do início do histórico no Sure.
         total: Total
     empty_state:
       add_account: Adicionar uma conta de investimento

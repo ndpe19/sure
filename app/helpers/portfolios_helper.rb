@@ -54,6 +54,14 @@ module PortfoliosHelper
     parts.join(" · ")
   end
 
+  # The contributions card's hint. Money an account held before its history
+  # starts is part of the figure, so the hint says how much that is.
+  def kpi_contributions_hint(label, starting_balance)
+    return label if starting_balance.nil? || starting_balance.zero?
+
+    "#{label} · #{t("portfolios.kpi_row.includes_starting_balance", amount: format_money(starting_balance))}"
+  end
+
   # The day change card's hint, only when some positions are left out of it.
   def kpi_day_change_hint((covered, total))
     t("portfolios.kpi_row.day_change_partial", covered: covered, total: total) if covered < total

@@ -6,6 +6,8 @@ id:
         empty: Tidak ada kontribusi atau penarikan dalam periode ini.
         heading: "Kontribusi bersih"
         security_transfers: Sekuritas yang dipindahkan masuk atau keluar
+        starting_balance: Saldo awal
+        starting_balance_hint: Dana yang sudah ada di rekening sebelum riwayatnya di Sure dimulai.
         total: Total
     empty_state:
       add_account: Tambah rekening investasi
@@ -51,6 +53,7 @@ id:
       as_of: "Per %{date}"
       day_change: "Perubahan harian"
       day_change_partial: "%{covered} dari %{total} posisi"
+      includes_starting_balance: "termasuk saldo awal %{amount}"
       income: "Pendapatan"
       income_hint: "Dividen dan bunga"
       net_contributions: "Kontribusi bersih"

@@ -43,6 +43,17 @@ class Portfolios::ContributionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#contributions-list li", count: 1
   end
 
+  test "a starting balance has its own line and is in the total" do
+    start = InvestmentStatement::StartingBalance.new(account: @account, date: 3.days.ago.to_date, amount: Money.new(1_000, "USD"))
+    InvestmentStatement.any_instance.stubs(:starting_balances).returns([ start ])
+    contribute(@account, 300)
+
+    get portfolio_contributions_path(start_date: 7.days.ago.to_date, end_date: Date.current)
+
+    assert_select "#contributions-total", text: "$1,300.00"
+    assert_select "dt", text: /#{I18n.t("portfolios.contributions.show.starting_balance")}/
+  end
+
   test "another family's contributions never show" do
     stranger = families(:empty).accounts.create!(name: "Not yours", balance: 1, currency: "USD", accountable: Investment.new)
     contribute(stranger, 500)

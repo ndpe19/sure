@@ -60,26 +60,71 @@ class Account::PortfolioMembershipTest < ActiveSupport::TestCase
     end
   end
 
-  test "return figures leave the cash account out, so adding it does not change them" do
+  test "a cash account without holdings is in the value and in no other figure" do
     period = Period.last_30_days
-    before = returns(period)
+    before = [ returns(period), statement.net_contributions(period: period), statement.totals(period: period).total_income ]
 
     @account.update!(show_in_portfolio: true)
-    sync
 
-    assert_equal before, returns(period)
+    assert_equal before, [ returns(period), statement.net_contributions(period: period), statement.totals(period: period).total_income ]
     assert_equal 1, statement.return_unmeasured_count
     assert_nil statement(account_ids: [ @account.id ]).period_return_trend(period: period)
-    assert_nil statement(account_ids: [ @account.id ]).performance(period: period).twr
   end
 
-  test "a transfer in is a contribution to the portfolio, and a purchase or card bill is not a withdrawal" do
-    @account.update!(show_in_portfolio: true)
+  test "a brokerage kept as a cash account is measured from its stated balances and its real transfers" do
+    brokerage = cash_brokerage(opening: 1000, stated: { 20 => 1010, 10 => 1330, 1 => 1295 })
+    transfer_in(brokerage, 300, 12)
+    create_transaction(account: brokerage, date: 11.days.ago.to_date, amount: 300, name: "Purchase into core", kind: "funds_movement")
+    create_transaction(account: brokerage, date: 5.days.ago.to_date, amount: -90, name: "Sold", kind: "funds_movement")
+    create_transaction(account: brokerage, date: 2.days.ago.to_date, amount: 50, name: "Sent", kind: "funds_movement").transaction.update!(investment_activity_label: "Withdrawal")
+    create_transaction(account: brokerage, date: 2.days.ago.to_date, amount: -4, name: "Dividend").transaction.update!(investment_activity_label: "Dividend")
+    period = Period.custom(start_date: 15.days.ago.to_date, end_date: Date.current)
+    figures = statement(account_ids: [ brokerage.id ])
 
-    totals = statement(account_ids: [ @account.id ]).totals(period: Period.last_30_days)
+    assert_equal [ -50, 300 ], figures.contributions(period: period).map { |line| line.amount.amount }
+    assert_equal 250, figures.net_contributions(period: period).amount
+    assert_equal 35, figures.period_return_trend(period: period).value.amount
+    assert_equal 4, figures.totals(period: period).total_income.amount
+    assert_equal 0, figures.return_unmeasured_count
+    assert figures.performance(period: period).twr.positive?
+    assert figures.performance(period: period).mwr.positive?
+  end
 
-    assert_equal 300, totals.contributions.amount
-    assert_equal 0, totals.withdrawals.amount
+  test "money a cash brokerage held before its history starts is its starting balance" do
+    brokerage = cash_brokerage(opening: 1000, stated: { 20 => 1010, 1 => 1330 })
+    transfer_in(brokerage, 400, 25)
+    transfer_in(brokerage, 300, 10)
+    period = Period.custom(start_date: 2.years.ago.to_date, end_date: Date.current)
+    figures = statement(account_ids: [ brokerage.id ])
+
+    assert_equal [ [ 20.days.ago.to_date, 1010 ] ], figures.starting_balances(period: period).map { |start| [ start.date, start.amount.amount ] }
+    assert_equal [ 300 ], figures.contributions(period: period).map { |line| line.amount.amount }
+    assert_equal 1310, figures.net_contributions(period: period).amount
+    assert_equal 20, figures.period_return_trend(period: period).value.amount
+    assert_empty figures.starting_balances(period: Period.last_7_days)
+  end
+
+  test "a cash brokerage whose transfers explain its first balance has no starting balance" do
+    brokerage = cash_brokerage(opening: 0, stated: { 20 => 401, 1 => 405 })
+    transfer_in(brokerage, 400, 25)
+    figures = statement(account_ids: [ brokerage.id ])
+    period = Period.custom(start_date: 2.years.ago.to_date, end_date: Date.current)
+
+    assert_empty figures.starting_balances(period: period)
+    assert_equal 400, figures.net_contributions(period: period).amount
+  end
+
+  test "a transfer from a cash brokerage to an investment account in the portfolio is internal" do
+    brokerage = cash_brokerage(opening: 1000, stated: { 20 => 1000, 1 => 700 })
+    investment = accounts(:investment)
+    out = create_transaction(account: brokerage, date: 10.days.ago.to_date, amount: 300, kind: "funds_movement")
+    into = create_transaction(account: investment, date: 10.days.ago.to_date, amount: -300, kind: "funds_movement")
+    Transfer.create!(inflow_transaction: into.transaction, outflow_transaction: out.transaction, status: "confirmed")
+    period = Period.custom(start_date: 15.days.ago.to_date, end_date: Date.current)
+
+    assert_equal 0, statement(account_ids: [ brokerage.id, investment.id ]).net_contributions(period: period).amount
+    assert_equal 300, statement(account_ids: [ investment.id ]).net_contributions(period: period).amount
+    assert_equal(-300, statement(account_ids: [ brokerage.id ]).net_contributions(period: period).amount)
   end
 
   test "an investment account taken out of the portfolio still keeps its holdings" do
@@ -87,6 +132,32 @@ class Account::PortfolioMembershipTest < ActiveSupport::TestCase
   end
 
   private
+    # A cash account with a holding, whose balance somebody stated on some days
+    # ({ days ago => balance }).
+    def cash_brokerage(opening:, stated:)
+      account = @family.accounts.create!(name: "Savings brokerage", owner: @user, balance: stated.values.last, currency: "USD",
+                                         accountable: Depository.new, show_in_portfolio: true)
+      account.entries.create!(name: "Opening", date: 30.days.ago.to_date, amount: opening, currency: "USD", entryable: Valuation.new(kind: "opening_anchor"))
+      previous = opening
+      30.downto(0) do |days_ago|
+        date = days_ago.days.ago.to_date
+        balance = stated.fetch(days_ago, previous)
+        account.entries.create!(name: "Stated", date: date, amount: balance, currency: "USD", entryable: Valuation.new(kind: "reconciliation")) if stated.key?(days_ago)
+        account.balances.create!(date: date, balance: balance, cash_balance: balance, start_cash_balance: previous, cash_adjustments: balance - previous, currency: "USD")
+        previous = balance
+      end
+      account.holdings.create!(security: securities(:aapl), date: Date.current, qty: 1, price: previous, amount: previous, currency: "USD")
+      account
+    end
+
+    def transfer_in(account, amount, days_ago)
+      date = days_ago.days.ago.to_date
+      bank = @bank ||= @family.accounts.create!(name: "Bank", owner: @user, balance: 0, currency: "USD", accountable: Depository.new)
+      out = create_transaction(account: bank, date: date, amount: amount, kind: "funds_movement")
+      into = create_transaction(account: account, date: date, amount: -amount, kind: "funds_movement")
+      Transfer.create!(inflow_transaction: into.transaction, outflow_transaction: out.transaction, status: "confirmed")
+    end
+
     def sync
       SimplefinAccount::Processor.new(SimplefinAccount.find(@linked.id)).process
       account = Account.find(@account.id)

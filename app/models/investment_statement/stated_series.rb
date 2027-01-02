@@ -151,7 +151,8 @@ class InvestmentStatement::StatedSeries
 
     def entered_flows
       InvestmentStatement::Totals
-        .new(account.family, account_ids: [ account.id ], date_range: (matching_dates.first + 1)..horizon, currency: account.currency)
+        .new(account.family, account_ids: [ account.id ], date_range: (matching_dates.first + 1)..horizon, currency: account.currency,
+             cash_brokerage_ids: (account.cash_brokerage? ? [ account.id ] : []))
         .net_flows_by_date
         .sort
     end

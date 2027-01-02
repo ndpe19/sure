@@ -89,7 +89,8 @@ class InvestmentStatement::LedgerReturn
     # how the provider reports the account, so a period without a purchase is
     # measured as the ones around it are. Excluded entries count here, because
     # the balance still applied them. An account that received or sent
-    # securities stays out: only the daily reading values those.
+    # securities stays out: only the daily reading values those. A cash account's
+    # balances never record market gains, so it is always measured this way.
     def find_measured_account_ids
       ActiveRecord::Base.connection.select_values(
         ActiveRecord::Base.sanitize_sql_array([
@@ -119,6 +120,11 @@ class InvestmentStatement::LedgerReturn
               AND entries.account_id IN (:account_ids)
               AND transactions.investment_activity_label IN (:labels)
               AND NOT (#{Transaction.pending_sql("transactions")})
+            UNION
+            SELECT accounts.id
+            FROM accounts
+            WHERE accounts.id IN (:account_ids)
+              AND accounts.accountable_type IN (:cash_types)
             ) measured
             WHERE NOT EXISTS (
               SELECT 1
@@ -131,7 +137,8 @@ class InvestmentStatement::LedgerReturn
           SQL
           {
             account_ids: @account_ids, start_date: date_range.begin, end_date: date_range.end,
-            tolerance: STEP_TOLERANCE, labels: UNTRADED_MOVE_LABELS
+            tolerance: STEP_TOLERANCE, labels: UNTRADED_MOVE_LABELS,
+            cash_types: Account::PortfolioMembership::CASH_TYPES
           }
         ])
       )

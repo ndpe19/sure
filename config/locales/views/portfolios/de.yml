@@ -6,6 +6,8 @@ de:
         empty: Keine Ein- oder Auszahlungen in diesem Zeitraum.
         heading: Nettoeinzahlungen
         security_transfers: Ein- oder ausgebuchte Wertpapiere
+        starting_balance: Anfangsbestand
+        starting_balance_hint: Geld, das schon auf dem Konto war, bevor sein Verlauf in Sure beginnt.
         total: Gesamt
     empty_state:
       add_account: Anlagekonto hinzufügen
@@ -39,6 +41,7 @@ de:
       as_of: Stand %{date}
       day_change: Tagesveränderung
       day_change_partial: "%{covered} von %{total} Positionen"
+      includes_starting_balance: "einschließlich %{amount} Anfangsbestand"
       income: Erträge
       income_hint: Dividenden und Zinsen
       net_contributions: Nettoeinzahlungen

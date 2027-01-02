@@ -35,10 +35,12 @@ class InvestmentStatement
     )
   end
 
-  # Net contributions (contributions - withdrawals)
+  # Money paid into the accounts less money taken out of them, with what a cash
+  # brokerage already held when its history starts in the period
+  # (#starting_balances).
   def net_contributions(period: Period.current_month)
-    t = totals(period: period)
-    t.contributions - t.withdrawals + security_transfers(period: period)
+    contributions(period: period).sum(security_transfers(period: period), &:amount) +
+      starting_balances(period: period).sum(Money.new(0, family.currency), &:amount)
   end
 
   # The value of securities that came in less those that left, without cash.
@@ -58,13 +60,40 @@ class InvestmentStatement
   Contribution = Data.define(:entry, :amount)
 
   # The entries #net_contributions adds up, newest first. The rest of
-  # that total is #security_transfers.
+  # that total is #security_transfers and #starting_balances.
   def contributions(period: Period.current_month)
-    amounts = Totals.new(family, account_ids: totals_account_ids, settlement_account_ids: payment_account_ids, date_range: period.date_range)
-      .net_flows_by_entry_id
+    starts = starting_balances(period: period).to_h { |start| [ start.account.id, start.date ] }
 
-    Entry.where(id: amounts.keys).includes(:account).order(date: :desc, created_at: :desc).map do |entry|
-      Contribution.new(entry: entry, amount: Money.new(amounts.fetch(entry.id), family.currency))
+    recorded_contributions(period).reject do |contribution|
+      start = starts[contribution.entry.account_id]
+      start && contribution.entry.date <= start
+    end
+  end
+
+  StartingBalance = Data.define(:account, :date, :amount)
+
+  # A share of the first stated balance that earlier transfers may leave
+  # unexplained and still account for it: a few days of market and dividends.
+  STARTING_BALANCE_TOLERANCE = BigDecimal("0.02")
+
+  # What each cash brokerage held on the first day somebody stated a balance
+  # for it, when that day is in the period. Money put in before Sure knew the
+  # account has no entries, so without this the contributions would not explain
+  # the value. An account whose transfers up to that day add up to the balance
+  # has no such money.
+  def starting_balances(period: Period.current_month)
+    @starting_balances ||= {}
+    @starting_balances[period.date_range] ||= cash_brokerages.filter_map do |account|
+      day = StatedSeries.new(account, date_range: period.date_range).days.find { |candidate| candidate.arrived.positive? }
+      next if day.nil? || !convertible?(account.currency)
+
+      amount = convert_to_family_currency(day.arrived, account.currency)
+      paid_in = recorded_contributions(period)
+        .select { |line| line.entry.account_id == account.id && line.entry.date <= day.date }
+        .sum(0.to_d) { |line| line.amount.amount }
+      next if (amount - paid_in).abs <= amount * STARTING_BALANCE_TOLERANCE
+
+      StartingBalance.new(account: account, date: day.date, amount: Money.new(amount, family.currency))
     end
   end
 
@@ -1445,15 +1474,31 @@ class InvestmentStatement
       )
     end
 
-    # The accounts whose balances record market gains, which a return needs.
+    # The accounts a return can be worked out for; the contributions and the
+    # income cover the same ones, so the figures describe one set of accounts.
     def return_account_ids
       @return_account_ids ||= investment_accounts.select(&:portfolio_return_measurable?).map(&:id)
     end
 
-    # The accounts whose card and loan payments are spending, not money taken
-    # out of the portfolio (Totals#recorded_flow_sql).
-    def payment_account_ids
-      @payment_account_ids ||= (settlement_account_ids + investment_account_ids - return_account_ids).uniq
+    def cash_brokerages
+      @cash_brokerages ||= investment_accounts.select(&:cash_brokerage?)
+    end
+
+    # Every recorded contribution and withdrawal of the period, newest first.
+    def recorded_contributions(period)
+      @recorded_contributions ||= {}
+      @recorded_contributions[period.date_range] ||= begin
+        amounts = totals_reader(account_ids: totals_account_ids, date_range: period.date_range).net_flows_by_entry_id
+
+        Entry.where(id: amounts.keys).includes(:account).order(date: :desc, created_at: :desc).map do |entry|
+          Contribution.new(entry: entry, amount: Money.new(amounts.fetch(entry.id), family.currency))
+        end
+      end
+    end
+
+    def totals_reader(account_ids:, date_range:)
+      Totals.new(family, account_ids: account_ids, settlement_account_ids: settlement_account_ids,
+                 cash_brokerage_ids: cash_brokerages.map(&:id), date_range: date_range)
     end
 
     def investment_account_ids
@@ -1651,7 +1696,7 @@ class InvestmentStatement
     # and a brokerage account would otherwise make every deposit from that
     # checking account internal, and it would never be counted.
     def totals_account_ids
-      @totals_account_ids ||= (investment_account_ids + settlement_account_ids).uniq
+      @totals_account_ids ||= (return_account_ids + settlement_account_ids).uniq
     end
 
     def settlement_account_ids
@@ -1674,15 +1719,15 @@ class InvestmentStatement
 
       # Which of those accounts settle trades changes what Totals counts
       # (see Totals#recorded_flow_sql), so it is part of the key too.
-      account_ids_hash = Digest::MD5.hexdigest("#{account_ids.sort.join(",")}|#{payment_account_ids.sort.join(",")}")
+      account_ids_hash = Digest::MD5.hexdigest("#{account_ids.sort.join(",")}|#{settlement_account_ids.sort.join(",")}|#{cash_brokerages.map(&:id).sort.join(",")}")
 
       Rails.cache.fetch([
-        "investment_statement", "totals_query/v3", ExchangeRate::CONVERSION_CACHE_VERSION, family.id, user&.id, family.currency,
+        "investment_statement", "totals_query/v4", ExchangeRate::CONVERSION_CACHE_VERSION, family.id, user&.id, family.currency,
         account_ids_hash, date_range.begin, date_range.end, family.entries_cache_version,
         # A rate stored later can complete totals that left an amount out.
         ExchangeRate.updated_at_version,
         transfers_version(account_ids)
-      ]) { Totals.new(family, account_ids: account_ids, settlement_account_ids: payment_account_ids, date_range: date_range).call }
+      ]) { totals_reader(account_ids: account_ids, date_range: date_range).call }
     end
 
     # Contributions and withdrawals depend on which transactions a confirmed

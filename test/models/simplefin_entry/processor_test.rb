@@ -372,6 +372,24 @@ class SimplefinEntry::ProcessorTest < ActiveSupport::TestCase
     assert_equal [ nil, "standard" ], [ transaction.investment_activity_label, transaction.kind ]
   end
 
+  test "labels the activity of a brokerage kept as a cash account and leaves its kind" do
+    @account.update!(show_in_portfolio: true)
+    @account.holdings.create!(security: securities(:aapl), date: Date.current, qty: 1, price: 1, amount: 1, currency: "USD")
+    @simplefin_account.reload
+
+    {
+      "YOU BOUGHT VANGUARD INDEX FUNDS S&P 500 ETF USD (VOO) (Cash)" => [ "-101.00", "Buy" ],
+      "DIVIDEND RECEIVED VANGUARD INDEX FUNDS S&P 500 ETF USD (VOO) (Cash)" => [ "6.00", "Dividend" ],
+      "TRANSFERRED FROM VS X12-345678-1 (Cash)" => [ "400.00", "Contribution" ],
+      "Electronic Funds Transfer Paid (Cash)" => [ "-250.00", "Withdrawal" ],
+      "TRANSFERRED FROM FCASH TO CASH" => [ "0.50", nil ]
+    }.each_with_index do |(description, (amount, label)), index|
+      transaction = import_brokerage_row(@account, "tx_cash_#{index}", description, amount)
+
+      assert_equal [ label, "standard" ], [ transaction.investment_activity_label, transaction.kind ], description
+    end
+  end
+
   private
     def import_brokerage_row(account, id, description, amount)
       tx = { id: id, amount: amount, currency: "USD", payee: "Fidelity", description: description, posted: Date.current.to_s }

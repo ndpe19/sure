@@ -6,6 +6,8 @@ zh-CN:
         empty: 此期间没有投入或提取。
         heading: 净投入
         security_transfers: 转入或转出的证券
+        starting_balance: 初始余额
+        starting_balance_hint: 账户在 Sure 中的历史记录开始之前已有的资金。
         total: 合计
     empty_state:
       add_account: 添加投资账户
@@ -39,6 +41,7 @@ zh-CN:
       as_of: "截至 %{date}"
       day_change: 当日涨跌
       day_change_partial: "涵盖 %{covered} / %{total} 个持仓"
+      includes_starting_balance: "包含初始余额 %{amount}"
       income: 收益
       income_hint: 分红与利息
       net_contributions: 净投入

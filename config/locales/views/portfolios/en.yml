@@ -21,6 +21,8 @@ en:
         empty: No contributions or withdrawals in this period.
         heading: Net contributions
         security_transfers: Securities moved in or out
+        starting_balance: Starting balance
+        starting_balance_hint: Money that was in the account before its history in Sure starts.
         total: Total
     empty_state:
       add_account: Add an investment account
@@ -54,6 +56,7 @@ en:
       as_of: As of %{date}
       day_change: Day change
       day_change_partial: "%{covered} of %{total} positions"
+      includes_starting_balance: "includes %{amount} starting balance"
       income: Income
       income_hint: Dividends and interest
       net_contributions: Net contributions
@@ -95,7 +98,7 @@ en:
         other: "%{count} days were counted as a zero return because they could not be measured."
       twr: Time-weighted return
       twr_hint: What the investments did, with the effect of your contributions removed. Daily, net of fees, with each contribution counted from the start of its day.
-      unmeasured_accounts: Returns cover your investment accounts only. Sure cannot tell purchases from withdrawals in a cash account, so it does not calculate a return for one.
+      unmeasured_accounts: Returns and contributions do not cover a cash account that holds no investments.
       value_return: Value return
       value_return_hint: The change in value, net of fees. Some accounts have no record of the money paid into or taken out of them, so that money is not removed and counts as return.
       volatility: Volatility
