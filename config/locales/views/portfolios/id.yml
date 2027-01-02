@@ -1,6 +1,12 @@
 ---
 id:
   portfolios:
+    contributions:
+      show:
+        empty: Tidak ada kontribusi atau penarikan dalam periode ini.
+        heading: "Kontribusi bersih"
+        security_transfers: Sekuritas yang dipindahkan masuk atau keluar
+        total: Total
     empty_state:
       add_account: Tambah rekening investasi
       description: Rekening pialang, dana pensiun, dan kripto yang Anda sertakan dalam keuangan dan laporan Anda tercantum di sini beserta saldonya.
@@ -50,6 +56,7 @@ id:
       net_contributions: "Kontribusi bersih"
       no_data: "Data tidak cukup"
       period_return: "Imbal hasil periode"
+      show_contributions: Tampilkan transaksi
       unconvertible_accounts:
         one: "tidak menyertakan 1 rekening tanpa nilai tukar"
         other: "tidak menyertakan %{count} rekening tanpa nilai tukar"
@@ -72,6 +79,7 @@ id:
       incomplete_title: "Beberapa angka tidak dapat dihitung"
       max_drawdown: "Penurunan maksimum"
       max_drawdown_hint: "Penurunan terbesar dari puncak ke lembah dalam periode ini."
+      measured_from: "Diukur sejak %{date}. Sebelum itu, akun-akun ini tidak memiliki riwayat dengan dana."
       mwr: "Imbal hasil tertimbang uang (periode)"
       mwr_ambiguous_hint: "Dana yang disetor dan ditarik berubah arah lebih dari sekali, sehingga lebih dari satu tingkat imbal hasil dapat cocok dengan arus kas ini. Ini salah satunya."
       mwr_hint: "Tertimbang uang, selama periode ini. Mencerminkan kapan dana diinvestasikan, sehingga dana yang masuk di tengah periode dinyatakan atas seluruh periode — itulah sebabnya angka ini dapat berbeda dari angka periode kepemilikan pialang."

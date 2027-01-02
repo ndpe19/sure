@@ -1,6 +1,12 @@
 ---
 pt-BR:
   portfolios:
+    contributions:
+      show:
+        empty: Nenhum aporte ou retirada neste período.
+        heading: Contribuições líquidas
+        security_transfers: Ativos recebidos ou transferidos
+        total: Total
     empty_state:
       add_account: Adicionar uma conta de investimento
       description: As contas de corretora, aposentadoria e cripto que você inclui nas suas finanças e relatórios aparecem aqui com o saldo.

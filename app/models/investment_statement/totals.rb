@@ -38,6 +38,14 @@ class InvestmentStatement::Totals
       .to_h { |date, amount| [ date.to_date, amount.to_d ] }
   end
 
+  # The amount, money in positive, of each entry behind those flows, by entry id.
+  def net_flows_by_entry_id
+    return {} if @account_ids.empty?
+
+    ActiveRecord::Base.connection.select_rows(splice_flow_sql(net_flows_sql(by: "entries.id")))
+      .to_h { |id, amount| [ id, amount.to_d ] }
+  end
+
   private
     def empty_result
       {
@@ -222,10 +230,10 @@ class InvestmentStatement::Totals
       SQL
     end
 
-    # The two flow sums of #aggregation_sql, by day.
-    def net_flows_sql
+    # The two flow sums of #aggregation_sql, by day or by entry.
+    def net_flows_sql(by: "entries.date")
       ActiveRecord::Base.sanitize_sql_array([ <<~SQL, sql_params ])
-        SELECT entries.date,
+        SELECT #{by},
                SUM(CASE WHEN flow.flow_class = 'external_inflow' THEN 1 ELSE -1 END * ABS(entries.amount * fx.rate)) AS net_flow
         FROM entries
         __FLOW_JOINS__
@@ -246,7 +254,7 @@ class InvestmentStatement::Totals
             entries.entryable_type = 'Trade'
             OR (entries.entryable_type = 'Transaction' #{Transaction.pending_providers_sql("transactions")})
           )
-        GROUP BY entries.date
+        GROUP BY #{by}
       SQL
     end
 

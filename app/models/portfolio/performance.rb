@@ -18,7 +18,7 @@
 class Portfolio::Performance
   # Bumped whenever the meaning of a cached figure changes, so warm caches stop
   # serving the old interpretation under the same name.
-  CACHE_VERSION = "v20".freeze
+  CACHE_VERSION = "v21".freeze
 
   # The balance rows are calendar daily, so the series includes weekends and
   # holidays as structural zeros. Annualising that by the trading-day convention
@@ -177,6 +177,14 @@ class Portfolio::Performance
     metrics[:suppressed_dates]
   end
 
+  # The first day measured, when the accounts held nothing before it in the
+  # period; nil when the period is measured from its own start. The days before
+  # it are in no figure: counted, years without an account would read as years
+  # of a zero return.
+  def measured_from
+    metrics[:measured_from]
+  end
+
   def any?
     account_ids.any? && metrics[:day_count] > 0
   end
@@ -270,8 +278,9 @@ class Portfolio::Performance
     end
 
     def compute
-      rows = daily_returns.rows
-      returns = daily_returns.returns
+      empty_days = leading_empty_days(daily_returns.rows)
+      rows = daily_returns.rows.drop(empty_days)
+      returns = daily_returns.returns.drop(empty_days)
       rate_missing = daily_returns.rate_missing?
 
       drivers = Portfolio::Drivers.new(daily_returns)
@@ -290,10 +299,10 @@ class Portfolio::Performance
 
       {
         twr: chained,
-        annualized_twr: annualize(chained),
+        annualized_twr: annualize(chained, days: rows.size),
         # Period basis. The annualised form is :annualized_mwr, nil under a year.
         mwr: money_weighted_rate,
-        annualized_mwr: annualize(money_weighted_rate),
+        annualized_mwr: annualize(money_weighted_rate, days: rows.size),
         # From the same solve as :mwr, and false whenever :mwr is nil.
         mwr_ambiguous: money_weighted_result.present? && money_weighted_result.fetch(:ambiguous),
         volatility: withhold_time_weighted ? nil : annualized_volatility(returns),
@@ -301,11 +310,18 @@ class Portfolio::Performance
         index_series: withhold_time_weighted ? [] : rebased_index(returns),
         drivers: drivers.to_h,
         # The rule #money_weighted_supported? applies to each account.
-        flows_known: return_scopes.values.all? { |scope| scope.balance_days.zero? || scope.supports_money_weighted_return? },
+        flows_known: return_scopes.values.all? { |scope| scope.empty? || scope.supports_money_weighted_return? },
         rate_missing: rate_missing,
         suppressed_dates: rows.select(&:suppressed).map(&:date),
+        measured_from: (rows.first.date if empty_days.positive?),
         day_count: rows.size
       }
+    end
+
+    # How many days pass before the accounts hold or receive anything; none when
+    # they never do.
+    def leading_empty_days(rows)
+      rows.index { |row| row.rate_missing || [ row.value_open, row.value_close, row.external_flow, row.composition_flow ].any?(&:nonzero?) } || 0
     end
 
     # The income figures are money and are reported whatever happens, as the
@@ -344,11 +360,11 @@ class Portfolio::Performance
     # Float for the fractional root, as Portfolio::Xirr is for its solve:
     # BigDecimal has no non-integer power. The figure is shown to 0.01%, far
     # inside a Float's precision.
-    def annualize(chained)
+    def annualize(chained, days:)
       return nil if chained.nil?
-      return nil if period.days < MIN_DAYS_FOR_ANNUALISATION
+      return nil if days < MIN_DAYS_FOR_ANNUALISATION
 
-      years = period.days / DAYS_PER_YEAR
+      years = days / DAYS_PER_YEAR
       growth = (1 + chained).to_f
       # A total loss (growth 0) annualises to -1. Losing more than everything
       # has no real root, so it has no annualised figure.
@@ -378,7 +394,7 @@ class Portfolio::Performance
       return false if rows.any?(&:unvalued_journal)
 
       return_scopes.values.all? do |scope|
-        scope.balance_days.zero? || scope.supports_money_weighted_return?
+        scope.empty? || scope.supports_money_weighted_return?
       end
     end
 

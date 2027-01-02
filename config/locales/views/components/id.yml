@@ -2,7 +2,11 @@
 id:
   UI:
     period_picker:
+      apply: Terapkan
       aria_label: "Periode waktu: %{period}"
+      custom_dates: Tanggal khusus
+      end_date: Tanggal akhir
+      start_date: Tanggal mulai
     account:
       activity_feed:
         toggle_selection_checkboxes: Alihkan pilihan

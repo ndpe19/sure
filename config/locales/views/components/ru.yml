@@ -87,7 +87,11 @@ ru:
           label: Чистые пополнения
           legend: Ряды графика
     period_picker:
+      apply: Применить
       aria_label: "Период: %{period}"
+      custom_dates: Свои даты
+      end_date: Дата окончания
+      start_date: Дата начала
   ds:
     alert:
       variants:

@@ -156,6 +156,19 @@ class UI::PeriodPickerTest < ViewComponent::TestCase
     assert_equal "advance", links.first["data-turbo-action"]
   end
 
+  test "the full menu offers a form for two dates" do
+    render_inline(UI::PeriodPicker.new(
+      selected: Period.custom(start_date: Date.new(2026, 1, 1), end_date: Date.new(2026, 12, 31)),
+      url: "/portfolio", frame: "portfolio_sections", extra_params: { sort: "value", ids: [ "a", "b" ] }
+    ))
+
+    assert_selector "a[role='menuitem']", text: "Custom dates"
+    assert_selector "form[action='/portfolio'][method='get'][data-turbo-frame='portfolio_sections'][data-turbo-action='advance']", visible: :all
+    assert_selector "input[name='start_date'][value='2026-01-01'][max='2026-12-31']", visible: :all
+    assert_selector "input[name='end_date'][value='2026-12-31'][min='2026-01-01']", visible: :all
+    assert_equal %w[a b value], page.all("input[type='hidden']", visible: :all).map(&:value).sort
+  end
+
   # The loan chart offers its own timescales under the shared period keys.
   LOAN_OPTIONS = [ [ "current_month", "M" ], [ "last_5_years", "5Y" ], [ "all_time", "All" ] ].freeze
 
@@ -193,5 +206,6 @@ class UI::PeriodPickerTest < ViewComponent::TestCase
 
     assert_equal LOAN_OPTIONS.size, page.all("a[role='menuitemradio']").size
     assert_no_selector "a[href*='start_date=']"
+    assert_no_selector "form", visible: :all
   end
 end

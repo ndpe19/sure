@@ -179,7 +179,11 @@ de:
           label: Nettoeinlagen
           legend: Diagrammreihen
     period_picker:
+      apply: Anwenden
       aria_label: 'Zeitraum: %{period}'
+      custom_dates: Eigener Zeitraum
+      end_date: Enddatum
+      start_date: Startdatum
   ds:
     alert:
       variants:

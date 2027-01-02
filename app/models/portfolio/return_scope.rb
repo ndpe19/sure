@@ -35,6 +35,9 @@ class Portfolio::ReturnScope
   # paid in or out, whatever its label says.
   CASH_FLOW_ENTRY_SQL = "(entries.entryable_type = 'Transaction' OR entries.amount <> 0)".freeze
 
+  # A day on which the account held, received or paid anything.
+  VALUED_DAY_SQL = "balances.start_balance <> 0 OR balances.end_balance <> 0".freeze
+
   attr_reader :account, :period, :active_until_date
 
   # `active_until_date` is the account's cut-off, as Portfolio::DailyReturns
@@ -60,6 +63,7 @@ class Portfolio::ReturnScope
     @balance_days = resolved.fetch(:balance_days)
     @trades = resolved.fetch(:trades)
     @external_transactions = resolved.fetch(:external_transactions)
+    @valued_days = resolved.fetch(:valued_days)
   end
 
   # Eligibility for a set of accounts, keyed by account id, in a fixed number of
@@ -104,7 +108,8 @@ class Portfolio::ReturnScope
         # default to zero rather than go missing: `balance_days.zero?` is a
         # load-bearing case at both Performance call sites, where it means
         # "holds nothing here, so it neither contributes nor withholds".
-        balance_days: days.fetch(account.id, 0),
+        balance_days: days.dig(account.id, 0) || 0,
+        valued_days: days.dig(account.id, 1) || 0,
         trades: traded.include?(account.id),
         external_transactions: external.include?(account.id)
       }
@@ -130,7 +135,8 @@ class Portfolio::ReturnScope
         cutoffs: cutoffs.transform_values(&:iso8601).to_json
       )
       .group(:account_id)
-      .count
+      .pluck(:account_id, Arel.sql("COUNT(*)"), Arel.sql("COUNT(*) FILTER (WHERE #{VALUED_DAY_SQL})"))
+      .to_h { |account_id, *counts| [ account_id, counts ] }
   end
   private_class_method :balance_days_by_account
 
@@ -242,14 +248,22 @@ class Portfolio::ReturnScope
   # one that holds nothing in the period (no rows, nothing to withhold) from
   # one with a single day, which has no return.
   def balance_days
-    @balance_days ||= begin
-      rows = account.balances.where(currency: account.currency, date: period.date_range)
-      rows = rows.where(date: ..active_until_date) if active_until_date
-      rows.count
-    end
+    @balance_days ||= balance_rows.count
+  end
+
+  # True when the account was worth nothing all through the period: it has
+  # nothing to return, and no flow of it can be missing from anybody's.
+  def empty?
+    @valued_days ||= balance_rows.where(VALUED_DAY_SQL).count
+    @valued_days.zero?
   end
 
   private
+    def balance_rows
+      rows = account.balances.where(currency: account.currency, date: period.date_range)
+      active_until_date ? rows.where(date: ..active_until_date) : rows
+    end
+
     def history_end_date
       self.class.send(:history_end_date_for, period, active_until_date)
     end

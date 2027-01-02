@@ -1243,6 +1243,22 @@ class InvestmentStatementTest < ActiveSupport::TestCase
     assert_equal 5.0, @statement.period_return_trend(period: opening_positions_period).percent
   end
 
+  # "All" can start years before the first account does.
+  test "period_return_trend does not dilute the money with time before there was any" do
+    daily = create_investment_account(balance: 1_050)
+    daily.balances.create!(date: Date.new(2026, 2, 28), balance: 0, currency: "USD")
+    daily.balances.create!(date: Date.new(2026, 3, 1), balance: 1_000, currency: "USD", cash_inflows: 1_000)
+    daily.balances.create!(date: Date.new(2026, 3, 28), balance: 1_050, currency: "USD", start_non_cash_balance: 1_000, net_market_flows: 50)
+    restated = create_investment_account(balance: 1_050)
+    restated.balances.create!(date: Date.new(2026, 3, 1), balance: 1_000, currency: "USD", start_cash_balance: 1_000)
+    restated.balances.create!(date: Date.new(2026, 3, 28), balance: 1_050, currency: "USD", start_cash_balance: 1_050)
+
+    trend = @statement.period_return_trend(period: Period.custom(start_date: Date.new(2020, 3, 1), end_date: Date.new(2026, 3, 28)))
+
+    assert_equal 5.0, trend.percent
+    assert_equal 2_000, trend.previous.amount
+  end
+
   # Opening positions are read from the account's own currency, as the daily
   # returns read them; a row left in an earlier currency keeps its market move.
   test "period_return_trend counts a first row in a currency other than the account's" do
@@ -1628,6 +1644,26 @@ class InvestmentStatementTest < ActiveSupport::TestCase
     assert_equal Money.new(200, "USD"), totals.sells, "only the sale is a sell"
     assert_equal Money.new(0, "USD"), totals.total_income
     assert_equal 2, totals.trades_count
+  end
+
+  test "contributions lists the entries that net_contributions adds up, newest first" do
+    period = Period.custom(start_date: Date.current - 20.days, end_date: Date.current)
+    account = create_investment_account(balance: 500)
+    euro = create_investment_account(balance: 500, currency: "EUR")
+    ExchangeRate.create!(from_currency: "EUR", to_currency: "USD", date: period.start_date, rate: 1.1)
+    paid_in = create_labelled_transaction(account: account, label: "Contribution", amount: -300, date: period.start_date)
+    converted = create_labelled_transaction(account: euro, label: "Contribution", amount: -100, date: period.start_date + 1.day)
+    taken_out = create_labelled_transaction(account: account, label: "Withdrawal", amount: 50, date: period.start_date + 2.days)
+    create_labelled_transaction(account: account, label: "Contribution", amount: -90, date: period.start_date, excluded: true)
+    create_labelled_transaction(account: account, label: "Dividend", amount: -5, date: period.start_date)
+    create_labelled_transaction(account: account, label: "Contribution", amount: -999, date: period.start_date - 1.day)
+    create_portfolio_trade(account: account, qty: 1, price: 100, fee: 0, date: period.start_date)
+
+    lines = @statement.contributions(period: period)
+
+    assert_equal [ [ taken_out, -50 ], [ converted, 110 ], [ paid_in, 300 ] ], lines.map { |line| [ line.entry, line.amount.amount ] }
+    assert_equal @statement.net_contributions(period: period), lines.sum(Money.new(0, "USD"), &:amount)
+    assert_equal [ converted ], InvestmentStatement.new(@family, user: @statement.user, account_ids: [ euro.id ]).contributions(period: period).map(&:entry)
   end
 
   test "contributions convert foreign-currency flows into family currency" do

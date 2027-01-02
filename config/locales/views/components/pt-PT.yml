@@ -2,7 +2,11 @@
 pt-PT:
   UI:
     period_picker:
+      apply: Aplicar
       aria_label: "Período: %{period}"
+      custom_dates: Datas personalizadas
+      end_date: Data de fim
+      start_date: Data de início
     account:
       activity_feed:
         toggle_selection_checkboxes: Alternar seleção

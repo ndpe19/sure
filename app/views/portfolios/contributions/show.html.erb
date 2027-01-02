@@ -1,0 +1,40 @@
+<%= render DS::Dialog.new(variant: :drawer) do |dialog| %>
+  <% dialog.with_header(title: t(".heading"), subtitle: [ @period.comparison_label, @account&.name ].compact.join(" · ")) %>
+  <% dialog.with_body do %>
+    <div class="space-y-4">
+      <dl class="bg-container-inset rounded-lg p-4 flex items-center justify-between gap-4">
+        <dt class="text-sm text-secondary"><%= t(".total") %></dt>
+        <dd id="contributions-total" class="text-lg font-semibold text-primary privacy-sensitive"><%= format_money(@net_contributions) %></dd>
+      </dl>
+
+      <% if @contributions.any? %>
+        <ul id="contributions-list">
+          <% @contributions.each do |contribution| %>
+            <li>
+              <%= link_to entry_path(contribution.entry),
+                    data: { turbo_frame: "drawer", turbo_prefetch: false },
+                    class: "flex items-center justify-between gap-4 rounded-lg p-3 hover:bg-container-hover focus-ring" do %>
+                <span class="min-w-0">
+                  <span class="block text-sm font-medium text-primary truncate"><%= contribution.entry.name %></span>
+                  <span class="block text-xs text-secondary truncate">
+                    <%= l(contribution.entry.date, format: :long) %> · <%= contribution.entry.account.name %>
+                  </span>
+                </span>
+                <span class="shrink-0 text-sm font-medium text-primary privacy-sensitive"><%= format_money(contribution.amount) %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% elsif @security_transfers.zero? %>
+        <p class="text-sm text-secondary text-center py-6"><%= t(".empty") %></p>
+      <% end %>
+
+      <% unless @security_transfers.zero? %>
+        <dl class="flex items-center justify-between gap-4 p-3">
+          <dt class="text-sm text-secondary"><%= t(".security_transfers") %></dt>
+          <dd class="text-sm font-medium text-primary privacy-sensitive"><%= format_money(@security_transfers) %></dd>
+        </dl>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

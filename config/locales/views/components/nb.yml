@@ -2,7 +2,11 @@
 nb:
   UI:
     period_picker:
+      apply: Bruk
       aria_label: 'Tidsperiode: %{period}'
+      custom_dates: Egendefinerte datoer
+      end_date: Sluttdato
+      start_date: Startdato
     account:
       activity_feed:
         toggle_selection_checkboxes: Vis/skjul avmerkingsbokser

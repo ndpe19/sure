@@ -1,6 +1,12 @@
 ---
 zh-CN:
   portfolios:
+    contributions:
+      show:
+        empty: 此期间没有投入或提取。
+        heading: 净投入
+        security_transfers: 转入或转出的证券
+        total: 合计
     empty_state:
       add_account: 添加投资账户
       description: 您计入财务与报表中的券商、退休和加密货币账户及其余额会在此列出。
@@ -38,6 +44,7 @@ zh-CN:
       net_contributions: 净投入
       no_data: 数据不足
       period_return: 期间回报
+      show_contributions: 显示交易
       unconvertible_accounts:
         one: 已排除 1 个缺少汇率的账户
         other: "已排除 %{count} 个缺少汇率的账户"
@@ -60,6 +67,7 @@ zh-CN:
       incomplete_title: 部分数据无法计算
       max_drawdown: 最大回撤
       max_drawdown_hint: 该周期内从峰值到谷底的最大跌幅。
+      measured_from: "自 %{date} 起计算。在此之前，这些账户没有持有资金的历史记录。"
       mwr: 资金加权回报率（周期）
       mwr_ambiguous_hint: 资金的投入与提取方向多次变化，因此可能有多个回报率符合这些资金流。此处显示其中之一。
       mwr_hint: 周期内的资金加权回报率。它反映资金实际投入的时间，因此中途投入的资金会按整个周期折算 —— 这也是它可能与券商持有期收益率不同的原因。
