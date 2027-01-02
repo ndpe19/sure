@@ -113,7 +113,11 @@ zh-CN:
         projected: 预计
         projected_balance_tooltip: 估算值：当前余额加上截至该日期的已计划项目
     period_picker:
+      apply: 应用
       aria_label: 时间范围：%{period}
+      custom_dates: 自定义日期
+      end_date: 结束日期
+      start_date: 开始日期
   ds:
     alert:
       variants:

@@ -16,6 +16,12 @@ en:
         success: Portfolio accounts saved
     choose_accounts:
       label: Choose accounts
+    contributions:
+      show:
+        empty: No contributions or withdrawals in this period.
+        heading: Net contributions
+        security_transfers: Securities moved in or out
+        total: Total
     empty_state:
       add_account: Add an investment account
       description: Brokerage, retirement and crypto accounts you include in your finances and reports are listed here with their balance.
@@ -53,6 +59,7 @@ en:
       net_contributions: Net contributions
       no_data: Not enough data
       period_return: Period return
+      show_contributions: Show the transactions
       unconvertible_accounts:
         one: excludes 1 account with no exchange rate
         other: excludes %{count} accounts with no exchange rate
@@ -78,6 +85,7 @@ en:
       incomplete_title: Some figures could not be computed
       max_drawdown: Max drawdown
       max_drawdown_hint: Largest peak-to-trough fall within the period.
+      measured_from: "Measured from %{date}. Before that, these accounts have no history with money in them."
       mwr: Money-weighted return (period)
       mwr_ambiguous_hint: The money paid in and taken out changes direction more than once, so more than one rate can fit these flows. This is one of them.
       mwr_hint: Money-weighted, over the period. It reflects when money was invested, so money that arrived part-way through is expressed over the whole period — which is why this can differ from a broker's holding-period figure.

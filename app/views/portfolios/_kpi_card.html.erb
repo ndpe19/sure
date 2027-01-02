@@ -1,4 +1,4 @@
-<%# locals: (icon:, label:, money:, trend: nil, rate: nil, hint: nil) %>
+<%# locals: (icon:, label:, money:, trend: nil, rate: nil, hint: nil, href: nil, link_label: nil) %>
 
 <%# Three value types, one card. `money` is a Money, `trend` a Trend that
     carries its own colour and percentage, and `rate` a BigDecimal FRACTION
@@ -21,7 +21,14 @@
 
   <% if !money.nil? %>
     <p class="text-xl font-semibold text-primary privacy-sensitive">
-      <%= format_money(money) %>
+      <% if href %>
+        <%= link_to format_money(money), href,
+              data: { turbo_frame: "drawer", turbo_prefetch: false },
+              title: link_label,
+              class: "underline decoration-dotted underline-offset-4 hover:decoration-solid rounded focus-ring" %>
+      <% else %>
+        <%= format_money(money) %>
+      <% end %>
     </p>
   <% elsif !rate.nil? %>
     <p class="text-xl font-semibold text-primary privacy-sensitive">

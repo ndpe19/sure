@@ -816,7 +816,8 @@ class Portfolio::PerformanceTest < ActiveSupport::TestCase
   #
   # The rate is solved per unit of the period's OWN span, so money at work for
   # half the period is discounted over half a unit: 10% over half a unit
-  # compounds to (1.10)^2 - 1 = 21% per unit. The time-weighted figure reports
+  # compounds to (1.10)^2 - 1 = 21% per unit, less a little here for the 1 that
+  # was there all along. The time-weighted figure reports
   # the 10% the assets earned. Neither is wrong; they answer different
   # questions, and this pins the difference so the choice cannot drift silently.
   test "money weighted extrapolates capital that arrives mid period, and time weighted does not" do
@@ -824,9 +825,9 @@ class Portfolio::PerformanceTest < ActiveSupport::TestCase
     arrival = Date.new(2026, 7, 2)
     end_date = Date.new(2026, 12, 31)
 
-    lay_balance account: @account, date: start_date, opening: 0, closing: 0
-    lay_balance account: @account, date: arrival, opening: 0, closing: 1_000, cash_flow: 1_000
-    lay_balance account: @account, date: end_date, opening: 1_000, closing: 1_100, market_flow: 100
+    lay_balance account: @account, date: start_date, opening: 1, closing: 1
+    lay_balance account: @account, date: arrival, opening: 1, closing: 1_001, cash_flow: 1_000
+    lay_balance account: @account, date: end_date, opening: 1_001, closing: 1_101.1, market_flow: 100.1
     deposit account: @account, date: arrival, amount: 1_000
 
     result = performance(start_date: start_date, end_date: end_date)
@@ -837,6 +838,39 @@ class Portfolio::PerformanceTest < ActiveSupport::TestCase
                     "an IRR per unit time extrapolates the idle half of the period"
     assert_operator result.mwr.to_f, :>, result.twr.to_f,
                     "if these ever converge the solver stopped solving per unit span"
+  end
+
+  # "All" can reach back years before the first investment account. Those years
+  # held nothing, so they are not years of a zero return.
+  test "the time before the accounts held anything is in no figure" do
+    first_day = Date.new(2026, 1, 1)
+    end_date = Date.new(2026, 12, 31)
+    lay_balance account: @account, date: first_day, opening: 0, closing: 1_000, cash_flow: 1_000
+    lay_balance account: @account, date: end_date, opening: 1_000, closing: 1_100, market_flow: 100
+    deposit account: @account, date: first_day, amount: 1_000
+
+    short = performance(start_date: first_day, end_date: end_date)
+    long = performance(start_date: first_day - 6.years, end_date: end_date)
+
+    figures = %i[twr annualized_twr mwr annualized_mwr volatility max_drawdown index_series suppressed_dates]
+    figures.each { |figure| assert_equal short.public_send(figure), long.public_send(figure), figure }
+    assert_in_delta 0.10, long.annualized_twr, 0.0001
+    assert_nil short.measured_from
+    assert_equal first_day, long.measured_from
+  end
+
+  test "an account that never held anything withholds no figure" do
+    start_date = Date.new(2026, 3, 1)
+    lay_balance account: @account, date: start_date, opening: 1_000, closing: 1_000
+    lay_balance account: @account, date: start_date + 1, opening: 1_000, closing: 1_100, market_flow: 100
+    deposit account: @account, date: start_date - 1, amount: 1_000
+    card = @family.accounts.create!(name: "Card", balance: 0, currency: "USD", accountable: Investment.new)
+    lay_balance account: card, date: start_date, opening: 0, closing: 0
+
+    result = performance(start_date: start_date, end_date: start_date + 1, account_ids: [ @account.id, card.id ])
+
+    assert result.flows_known?
+    assert_in_delta 0.10, result.mwr, 0.0001
   end
 
   # The other side of the boundary: at a year or more the annualised figure is

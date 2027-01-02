@@ -4,6 +4,12 @@ es:
     account_filter:
       all: Todas las cuentas
       aria_label: "Cuentas mostradas: %{account}"
+    contributions:
+      show:
+        empty: No hay aportaciones ni retiradas en este periodo.
+        heading: Aportaciones netas
+        security_transfers: Valores recibidos o enviados
+        total: Total
     empty_state:
       add_account: Añadir una cuenta de inversión
       description: Aquí aparecen, con su saldo, las cuentas de bolsa, de jubilación y de cripto que incluyes en tus finanzas e informes.
@@ -41,6 +47,7 @@ es:
       net_contributions: Aportaciones netas
       no_data: Datos insuficientes
       period_return: Rentabilidad del periodo
+      show_contributions: Mostrar las transacciones
       unconvertible_accounts:
         one: excluye 1 cuenta sin tipo de cambio
         other: excluye %{count} cuentas sin tipo de cambio
@@ -63,6 +70,7 @@ es:
       incomplete_title: No se han podido calcular algunas cifras
       max_drawdown: Caída máxima
       max_drawdown_hint: Mayor caída desde un máximo hasta un mínimo dentro del periodo.
+      measured_from: "Medido desde el %{date}. Antes de esa fecha, estas cuentas no tienen historial con dinero."
       mwr: Rentabilidad ponderada por dinero (periodo)
       mwr_ambiguous_hint: El dinero aportado y retirado cambia de sentido más de una vez, así que más de una tasa puede ajustarse a estos flujos. Esta es una de ellas.
       mwr_hint: Ponderada por dinero, sobre el periodo. Refleja cuándo se invirtió el dinero, así que el que llegó a mitad del periodo se expresa sobre el periodo completo; por eso puede diferir de la cifra por periodo de tenencia que da tu bróker.

@@ -34,6 +34,10 @@
     </div>
   <% end %>
 
+  <% if performance.measured_from %>
+    <p class="px-4 text-xs text-secondary"><%= t("portfolios.performance.measured_from", date: l(performance.measured_from, format: :long)) %></p>
+  <% end %>
+
   <% if statement.return_unmeasured_count.positive? %>
     <p class="px-4 text-xs text-secondary"><%= t("portfolios.performance.unmeasured_accounts") %></p>
   <% end %>

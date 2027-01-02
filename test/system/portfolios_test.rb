@@ -40,6 +40,24 @@ class PortfoliosTest < ApplicationSystemTestCase
     assert_current_path portfolio_path(account_id: investment.id)
   end
 
+  test "two dates of the reader's choice set the period and keep the account filter" do
+    investment = accounts(:investment)
+    visit portfolio_path(account_id: investment.id)
+
+    find("button[aria-label^='Time period']").click
+    find("a[role=menuitem]", text: I18n.t("UI.period_picker.custom_dates")).click
+    within "dialog[open]" do
+      fill_in I18n.t("UI.period_picker.start_date"), with: Date.new(2026, 1, 1)
+      fill_in I18n.t("UI.period_picker.end_date"), with: Date.new(2026, 3, 31)
+      click_on I18n.t("UI.period_picker.apply")
+    end
+
+    assert_selector "button[aria-label='Time period: #{Period.custom(start_date: Date.new(2026, 1, 1), end_date: Date.new(2026, 3, 31)).label_range}']"
+    assert_equal({ "account_id" => investment.id, "start_date" => "2026-01-01", "end_date" => "2026-03-31" },
+                 Rack::Utils.parse_query(URI(page.current_url).query))
+    assert_no_selector "dialog[open]"
+  end
+
   test "a cash account the user chooses joins the portfolio" do
     cash = accounts(:depository)
     visit portfolio_path
@@ -127,6 +145,23 @@ class PortfoliosTest < ApplicationSystemTestCase
     assert_selector "turbo-frame#portfolio_sections section[data-section-key='kpis']"
     assert_selector "turbo-frame#portfolio_sections section[data-section-key='value_chart']"
     assert_equal "last_5_years", @user.reload.default_period
+  end
+
+  test "the net contributions figure opens its transactions" do
+    accounts(:investment).entries.create!(
+      name: "Payment from checking", date: 2.days.ago.to_date, amount: -1_250, currency: "USD",
+      entryable: Transaction.new(investment_activity_label: "Contribution")
+    )
+    visit portfolio_path
+
+    click_link "$1,250.00"
+
+    within "dialog[open]" do
+      assert_selector "#contributions-total", text: "$1,250.00"
+      click_link "Payment from checking"
+    end
+    assert_selector "dialog[open] input[value='Payment from checking']"
+    assert_current_path portfolio_path
   end
 
   # The index chart reuses the time-series chart controller as it is: the

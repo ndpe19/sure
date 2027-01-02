@@ -90,7 +90,11 @@ pl:
           label: Wpłaty netto
           legend: Serie wykresu
     period_picker:
+      apply: Zastosuj
       aria_label: 'Okres: %{period}'
+      custom_dates: Własny zakres dat
+      end_date: Data końcowa
+      start_date: Data początkowa
   ds:
     alert:
       variants:

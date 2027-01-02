@@ -113,7 +113,11 @@ fr:
           label: Apports nets
           legend: Séries du graphique
     period_picker:
+      apply: Appliquer
       aria_label: 'Période : %{period}'
+      custom_dates: Dates personnalisées
+      end_date: Date de fin
+      start_date: Date de début
   ds:
     alert:
       variants:

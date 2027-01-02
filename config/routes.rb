@@ -519,6 +519,7 @@ Rails.application.routes.draw do
   resource :portfolio, only: :show do
     patch :update_preferences
     resource :account_selection, only: %i[edit update], module: :portfolios
+    resource :contributions, only: :show, module: :portfolios
   end
 
   resources :budgets, only: %i[index show edit update], param: :month_year do

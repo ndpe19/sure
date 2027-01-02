@@ -1,42 +1,82 @@
-<%= render DS::Menu.new(variant: :button, placement: placement) do |menu| %>
-  <% menu.with_button(
-       type: "button",
-       class: "inline-flex items-center gap-1.5 bg-container border border-secondary font-medium rounded-lg pl-3 pr-2 py-2 text-sm cursor-pointer text-primary hover:bg-container-inset-hover focus:outline-hidden focus:ring-0",
-       aria: { label: t("UI.period_picker.aria_label", period: selected_label) }
-     ) do %>
-    <span class="whitespace-nowrap"><%= selected_label %></span>
-    <%= helpers.icon("chevron-down", size: "sm") %>
+<%= tag.div data: { controller: ("custom-period" if custom_dates?) } do %>
+  <%= render DS::Menu.new(variant: :button, placement: placement) do |menu| %>
+    <% menu.with_button(
+         type: "button",
+         class: "inline-flex items-center gap-1.5 bg-container border border-secondary font-medium rounded-lg pl-3 pr-2 py-2 text-sm cursor-pointer text-primary hover:bg-container-inset-hover focus:outline-hidden focus:ring-0",
+         aria: { label: t("UI.period_picker.aria_label", period: selected_label) }
+       ) do %>
+      <span class="whitespace-nowrap"><%= selected_label %></span>
+      <%= helpers.icon("chevron-down", size: "sm") %>
+    <% end %>
+
+    <%# Both pickers navigate a Turbo frame — the dashboard's `dashboard_sections`
+        and, implicitly, the account page's own container frame — and a frame
+        navigation leaves the address bar alone. Without an explicit visit action
+        a stale ?start_date/&end_date from a chart drag-select would outlive a
+        preset pick and come back on refresh. See `turbo_action_for` for why the
+        checked row replaces rather than advances. %>
+    <% items.each do |key, label| %>
+      <% item_selected = selected?(key) %>
+      <% menu.with_item(
+           variant: :link,
+           text: label,
+           href: href_for(key),
+           frame: frame,
+           selected: item_selected,
+           data: { turbo_action: turbo_action_for(item_selected) }
+         ) %>
+    <% end %>
+
+    <% if custom_row? %>
+      <%# Last, so the presets keep their positions. Without this row a custom
+          range leaves the list with nothing checked, which reads as "no selection"
+          and hides the fact that picking a preset is how you leave it. %>
+      <% menu.with_item(
+           variant: :link,
+           text: selected.label_short,
+           href: custom_href,
+           frame: frame,
+           selected: true,
+           data: { turbo_action: turbo_action_for(true) }
+         ) %>
+    <% end %>
+
+    <% if custom_dates? %>
+      <% menu.with_item(variant: :divider) %>
+      <% menu.with_item(
+           variant: :link,
+           text: t("UI.period_picker.custom_dates"),
+           icon: "calendar",
+           href: "#",
+           aria: { haspopup: "dialog" },
+           data: { action: "click->custom-period#open click->DS--menu#close" }
+         ) %>
+    <% end %>
   <% end %>
 
-  <%# Both pickers navigate a Turbo frame — the dashboard's `dashboard_sections`
-      and, implicitly, the account page's own container frame — and a frame
-      navigation leaves the address bar alone. Without an explicit visit action
-      a stale ?start_date/&end_date from a chart drag-select would outlive a
-      preset pick and come back on refresh. See `turbo_action_for` for why the
-      checked row replaces rather than advances. %>
-  <% items.each do |key, label| %>
-    <% item_selected = selected?(key) %>
-    <% menu.with_item(
-         variant: :link,
-         text: label,
-         href: href_for(key),
-         frame: frame,
-         selected: item_selected,
-         data: { turbo_action: turbo_action_for(item_selected) }
-       ) %>
-  <% end %>
-
-  <% if custom_row? %>
-    <%# Last, so the presets keep their positions. Without this row a custom
-        range leaves the list with nothing checked, which reads as "no selection"
-        and hides the fact that picking a preset is how you leave it. %>
-    <% menu.with_item(
-         variant: :link,
-         text: selected.label_short,
-         href: custom_href,
-         frame: frame,
-         selected: true,
-         data: { turbo_action: turbo_action_for(true) }
-       ) %>
+  <% if custom_dates? %>
+    <%= render DS::Dialog.new(auto_open: false, disable_frame: true, width: "sm", data: { custom_period_target: "dialog" }) do |dialog| %>
+      <% dialog.with_header(title: t("UI.period_picker.custom_dates")) %>
+      <% dialog.with_body do %>
+        <%= helpers.styled_form_with url: url, method: :get, class: "space-y-4", data: { turbo_frame: frame, turbo_action: "advance", action: "submit->custom-period#close" }.compact do |f| %>
+          <% custom_hidden_fields.each do |name, value| %>
+            <%= hidden_field_tag name, value, id: nil %>
+          <% end %>
+          <%= f.date_field :start_date,
+                           label: t("UI.period_picker.start_date"),
+                           value: form_period.start_date,
+                           max: form_period.end_date,
+                           required: true,
+                           data: { custom_period_target: "start", action: "change->custom-period#limit" } %>
+          <%= f.date_field :end_date,
+                           label: t("UI.period_picker.end_date"),
+                           value: form_period.end_date,
+                           min: form_period.start_date,
+                           required: true,
+                           data: { custom_period_target: "end", action: "change->custom-period#limit" } %>
+          <%= render DS::Button.new(text: t("UI.period_picker.apply"), type: "submit", full_width: true) %>
+        <% end %>
+      <% end %>
+    <% end %>
   <% end %>
 <% end %>

@@ -40,7 +40,9 @@
         icon: "wallet",
         label: t("portfolios.kpi_row.net_contributions"),
         money: kpis[:net_contributions],
-        hint: period.comparison_label %>
+        hint: period.comparison_label,
+        href: portfolio_contributions_path(start_date: period.start_date, end_date: period.end_date, account_id: statement.account_scope&.first),
+        link_label: t("portfolios.kpi_row.show_contributions") %>
 
   <%= render "portfolios/kpi_card",
         icon: "coins",

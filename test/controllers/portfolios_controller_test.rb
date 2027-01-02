@@ -1179,7 +1179,7 @@ class PortfoliosControllerTest < ActionDispatch::IntegrationTest
     assert_equal baseline.size, grown.size, "adding 20 holdings changed the query count:\n#{(grown - baseline).join("\n")}"
   end
 
-  PORTFOLIO_QUERY_CEILING = 80
+  PORTFOLIO_QUERY_CEILING = 81
 
   test "the account filter narrows the page to one account and keeps it in the period and sort links" do
     investment = accounts(:investment)

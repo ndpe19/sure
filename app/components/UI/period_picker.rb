@@ -66,6 +66,22 @@ class UI::PeriodPicker < ApplicationComponent
     options.nil? && custom_selected?
   end
 
+  # The full Period menu also takes two dates of the reader's own choice.
+  def custom_dates?
+    options.nil?
+  end
+
+  # The dates the custom form opens with: the range on the page.
+  def form_period
+    selected.is_a?(Period) ? selected : period_for(selected_key)
+  end
+
+  # custom_extra_params as [name, value] pairs for hidden fields.
+  def custom_hidden_fields
+    Rack::Utils.parse_query(custom_extra_params.except(:start_date, :end_date).to_query)
+      .flat_map { |name, values| Array(values).map { |value| [ name, value ] } }
+  end
+
   def selected?(key)
     key == selected_key
   end

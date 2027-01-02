@@ -1,6 +1,12 @@
 ---
 nb:
   portfolios:
+    contributions:
+      show:
+        empty: Ingen innskudd eller uttak i denne perioden.
+        heading: Netto innskudd
+        security_transfers: Verdipapirer flyttet inn eller ut
+        total: Totalt
     empty_state:
       add_account: "Legg til en investeringskonto"
       description: "Megler-, pensjons- og kryptokontoer som du tar med i økonomien og rapportene dine, vises her med saldo."

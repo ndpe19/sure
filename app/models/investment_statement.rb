@@ -38,15 +38,34 @@ class InvestmentStatement
   # Net contributions (contributions - withdrawals)
   def net_contributions(period: Period.current_month)
     t = totals(period: period)
-    cash = t.contributions - t.withdrawals
+    t.contributions - t.withdrawals + security_transfers(period: period)
+  end
+
+  # The value of securities that came in less those that left, without cash.
+  def security_transfers(period: Period.current_month)
     journals = Trade.joins(:entry).where(investment_activity_label: Portfolio::FlowClassifier::TRANSFER_LABEL)
       .where(entries: { account_id: totals_account_ids, amount: 0, date: ..period.end_date })
-    return cash unless journals.exists?
+    return Money.new(0, family.currency) unless journals.exists?
 
     # An earlier journal can first acquire a price in this period. The daily
     # returns query handles that carry, in-scope pairs, splits and dated FX.
     flows = Portfolio::DailyReturns.new(account_ids: totals_account_ids, currency: family.currency, period: period)
-    cash + Money.new(flows.net_security_transfers, family.currency)
+    Money.new(flows.net_security_transfers, family.currency)
+  end
+
+  # One line behind #net_contributions, money in positive, in the family's
+  # currency.
+  Contribution = Data.define(:entry, :amount)
+
+  # The entries #net_contributions adds up, newest first. The rest of
+  # that total is #security_transfers.
+  def contributions(period: Period.current_month)
+    amounts = Totals.new(family, account_ids: totals_account_ids, settlement_account_ids: payment_account_ids, date_range: period.date_range)
+      .net_flows_by_entry_id
+
+    Entry.where(id: amounts.keys).includes(:account).order(date: :desc, created_at: :desc).map do |entry|
+      Contribution.new(entry: entry, amount: Money.new(amounts.fetch(entry.id), family.currency))
+    end
   end
 
   # Total portfolio value across all investment accounts. A balance stored as
@@ -436,6 +455,9 @@ class InvestmentStatement
   # Dietz). Over the start value alone, a year of contributions reads as a far
   # larger percentage than the money earned.
   #
+  # Time before the accounts held anything is not part of that average: a
+  # period that reaches back years before them would dilute the capital.
+  #
   # An account whose balances do not follow from its entries is measured over
   # the whole period instead of day by day (LedgerReturn).
   def period_return_trend(period: Period.current_month)
@@ -445,8 +467,9 @@ class InvestmentStatement
     return nil if account_ids.empty?
 
     ledger = LedgerReturn.new(family, account_ids: account_ids, date_range: period.date_range)
-    ledger_return = ledger.call
     account_ids -= ledger.account_ids
+    measured_from = period_return_measured_from(period, [ ledger.held_from, held_from(account_ids) ].compact.min)
+    ledger_return = ledger.call(measured_from: measured_from)
 
     # An account's first-ever row that opens with nothing in
     # start_non_cash_balance books the positions it held at the open as
@@ -467,7 +490,7 @@ class InvestmentStatement
                  ELSE b.net_market_flows
             END AS gain,
             b.end_balance - previous.end_balance AS change,
-            GREATEST(DATE :flows_end - b.date + 1, 0)::numeric / GREATEST(DATE :flows_end - DATE :start_date + 1, 1) AS weight,
+            GREATEST(DATE :flows_end - b.date + 1, 0)::numeric / GREATEST(DATE :flows_end - DATE :measured_from + 1, 1) AS weight,
             #{ExchangeRate.rate_sql(from: "b.currency", to: ":currency", on: "b.date")} AS rate
           FROM balances b
           JOIN accounts a ON a.id = b.account_id
@@ -504,6 +527,7 @@ class InvestmentStatement
           family_id: family.id,
           start_date: period.date_range.begin,
           end_date: period.date_range.end,
+          measured_from: measured_from,
           flows_end: flows_end
         }
       ]))
@@ -915,6 +939,17 @@ class InvestmentStatement
           convert_to_family_currency(t.previous.amount, h.currency)
         ]
       end
+    end
+
+    def period_return_measured_from(period, held_from)
+      [ period.date_range.begin, held_from ].compact.max
+    end
+
+    # The first day any of the accounts held something.
+    def held_from(account_ids)
+      return if account_ids.empty?
+
+      Balance.where(account_id: account_ids).where("start_balance <> 0 OR end_balance <> 0").minimum(:date)
     end
 
     # Net contributions inside the day change, for the accounts whose provider

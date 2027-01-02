@@ -1,6 +1,12 @@
 ---
 fr:
   portfolios:
+    contributions:
+      show:
+        empty: Aucun versement ni retrait sur cette période.
+        heading: Contributions nettes
+        security_transfers: Titres reçus ou transférés
+        total: Total
     empty_state:
       add_account: Ajouter un compte d'investissement
       description: Les comptes de courtage, de retraite et de cryptomonnaies que vous incluez dans vos finances et vos rapports sont listés ici avec leur solde.

@@ -33,10 +33,15 @@ class InvestmentStatement::LedgerReturn
     @measured_account_ids ||= @account_ids.empty? ? [] : find_measured_account_ids
   end
 
-  # added_capital weighs each amount by the part of the period it was there.
-  # Every figure is in the family's currency.
-  def call
-    results = account_ids.empty? ? [] : Account.where(id: account_ids).filter_map { |account| measure(account) }
+  # The first day in the period on which one of these accounts held anything.
+  def held_from
+    series.filter_map { |_account, days| days.find { |day| day.open.nonzero? || day.close.nonzero? }&.date }.min
+  end
+
+  # added_capital weighs each amount by the part of the time since measured_from
+  # it was there. Every figure is in the family's currency.
+  def call(measured_from: date_range.begin)
+    results = series.map { |account, days| measure(account, days, measured_from) }
 
     Result.new(
       start_value: results.sum(0.to_d, &:start_value),
@@ -48,21 +53,28 @@ class InvestmentStatement::LedgerReturn
   private
     attr_reader :family, :date_range, :last_day
 
-    def measure(account)
-      days = InvestmentStatement::StatedSeries.new(account, date_range: date_range).days
-      return if days.empty?
+    # [[account, days], ...] for the accounts with a balance by the end.
+    def series
+      @series ||= begin
+        accounts = account_ids.empty? ? [] : Account.where(id: account_ids).to_a
+        accounts
+          .map { |account| [ account, InvestmentStatement::StatedSeries.new(account, date_range: date_range).days ] }
+          .reject { |_account, days| days.empty? }
+      end
+    end
 
+    def measure(account, days, measured_from)
       opening_rate = rate(account.currency, date_range.begin)
 
       Result.new(
         start_value: days.first.open * opening_rate,
-        added_capital: days.sum(0.to_d) { |day| (day.arrived + day.flow) * weight(day.date) } * opening_rate,
+        added_capital: days.sum(0.to_d) { |day| (day.arrived + day.flow) * weight(day.date, measured_from) } * opening_rate,
         gain: days.sum(0.to_d, &:gain) * rate(account.currency, last_day)
       )
     end
 
-    def weight(date)
-      days = (last_day - date_range.begin).to_i + 1
+    def weight(date, measured_from)
+      days = (last_day - measured_from).to_i + 1
       return 0.to_d unless days.positive?
 
       [ (last_day - date).to_i + 1, 0 ].max.to_d / days
