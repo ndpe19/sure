@@ -31,10 +31,14 @@ class PagesController < ApplicationController
   # anywhere. Customize mode, the period picker and each widget's own month
   # links and filter forms carry them along, so changing one control doesn't
   # jump the other widgets back to their defaults.
-  DASHBOARD_VIEW_PARAMS = [ :start_date, :end_date, :money_flow_month, :spending_month, :spending_compare_months, :cashflow_month, { money_flow_account_ids: [], spending_category_ids: [], cashflow_account_ids: [] } ].freeze
+  DASHBOARD_VIEW_PARAMS = [ :start_date, :end_date, :money_flow_month, :spending_month, :spending_compare_months, :spending_compare, :cashflow_month, { money_flow_account_ids: [], spending_category_ids: [], cashflow_account_ids: [] } ].freeze
 
   # How many earlier months the spending chart can overlay.
   SPENDING_COMPARE_MONTHS = (1..5).freeze
+
+  # The `spending_compare` value that shows this year against last year
+  # instead of a month against earlier ones.
+  SPENDING_COMPARE_YEAR = "year"
 
   # Selectable height presets (px) for grow widgets.
   DASHBOARD_HEIGHT_PRESETS = { "compact" => 208, "auto" => 288, "tall" => 416 }.freeze
@@ -165,6 +169,7 @@ class PagesController < ApplicationController
       end
       compare_months = spending_trend_compare_months_param
       compare_months == SPENDING_COMPARE_MONTHS.min ? view_params.delete(:spending_compare_months) : view_params[:spending_compare_months] = compare_months.to_s
+      view_params.delete(:spending_compare) unless spending_trend_yearly?
       view_params
     end
 
@@ -212,7 +217,7 @@ class PagesController < ApplicationController
             partial: "pages/dashboard/spending_trend",
             layout: section_layout("spending_trend"),
             locals: {
-              spending_trend_data: build_spending_trend_data(dashboard_income_statement, spending_trend_month_param, spending_trend_filter),
+              spending_trend_data: spending_trend_data,
               view_params: @dashboard_view_params
             },
             visible: @accounts.any?,
@@ -732,6 +737,22 @@ class PagesController < ApplicationController
       SPENDING_COMPARE_MONTHS.include?(months) ? months : SPENDING_COMPARE_MONTHS.min
     end
 
+    def spending_trend_data
+      if spending_trend_yearly?
+        build_yearly_spending_trend_data(spending_trend_year_over_year, spending_trend_filter)
+      else
+        build_spending_trend_data(dashboard_income_statement, spending_trend_month_param, spending_trend_filter)
+      end
+    end
+
+    def spending_trend_yearly?
+      params[:spending_compare] == SPENDING_COMPARE_YEAR
+    end
+
+    def spending_trend_year_over_year
+      @spending_trend_year_over_year ||= IncomeStatement::YearOverYearSpending.new(dashboard_income_statement)
+    end
+
     # Category ids (and the uncategorized sentinel) from the family's own
     # categories. Not narrowed to the categories with spending this month, so
     # a selection survives switching to a month where some of it is empty.
@@ -765,7 +786,7 @@ class PagesController < ApplicationController
     def spending_trend_filter
       @spending_trend_filter ||= IncomeStatement::ExpenseCategoryFilter.new(
         dashboard_income_statement,
-        periods: spending_trend_periods(spending_trend_month_param),
+        periods: spending_trend_yearly? ? spending_trend_year_over_year.periods : spending_trend_periods(spending_trend_month_param),
         category_ids: spending_trend_category_ids_param
       )
     end
@@ -821,7 +842,9 @@ class PagesController < ApplicationController
 
 
       {
+        yearly: false,
         month: month_start,
+        current_label: I18n.l(month_start, format: :month_year).capitalize,
         current_period: current_period,
         previous_period: previous_period,
         days: axis_days,
@@ -834,12 +857,66 @@ class PagesController < ApplicationController
         previous_total: Money.new(previous_total, currency),
         delta: Money.new(current_total - previous_total, currency),
         previous_label: I18n.l(previous_month_start, format: :month_year).capitalize,
-        previous_comparison_day: previous_comparison_day,
+        previous_comparison_range: previous_comparison_day && t("pages.dashboard.spending_trend.previous_comparison_days", end_day: previous_comparison_day),
         date_range_short: spending_trend_compact_date_range(current_period),
         category_options: category_filter.options,
         selected_category_count: category_filter.selected_count,
         category_ids: category_ids
       }
+    end
+
+    # This year to date against the whole of last year, in the shape of
+    # `build_spending_trend_data`. The header compares last year up to the same
+    # date; only the chart draws it to December 31.
+    def build_yearly_spending_trend_data(comparison, category_filter)
+      category_ids = category_filter.category_ids
+      current_series = comparison.current_series(category_ids: category_ids)
+      previous_series = comparison.previous_series(category_ids: category_ids)
+      current_total = current_series.last.total
+      previous_total = comparison.previous_total_to_date(category_ids: category_ids)
+      currency = dashboard_income_statement.family.currency
+      previous_label = t("pages.dashboard.spending_trend.last_year")
+
+      {
+        yearly: true,
+        month: spending_trend_month_param,
+        current_label: t("pages.dashboard.spending_trend.this_year"),
+        current_period: comparison.current_period,
+        previous_period: comparison.previous_period,
+        days: IncomeStatement::YearOverYearSpending::AXIS_DAYS,
+        axis_ticks: IncomeStatement::YearOverYearSpending.month_starts.map { |position, date| { day: position, label: I18n.l(date, format: "%b") } },
+        current: yearly_spending_points(current_series),
+        comparisons: [ { label: previous_label, series: yearly_spending_points(previous_series) } ],
+        current_total: Money.new(current_total, currency),
+        previous_total: Money.new(previous_total, currency),
+        delta: Money.new(current_total - previous_total, currency),
+        previous_label: previous_label,
+        previous_comparison_range: t("pages.dashboard.spending_trend.previous_comparison_date", date: I18n.l(comparison.comparison_date, format: :short)),
+        date_range_short: yearly_spending_compact_date_range(comparison.current_period),
+        category_options: category_filter.options,
+        selected_category_count: category_filter.selected_count,
+        category_ids: category_ids
+      }
+    end
+
+    def yearly_spending_points(series)
+      series.map do |point|
+        {
+          day: point.position,
+          value: point.total.to_f.round(2),
+          date: point.date.iso8601,
+          date_formatted: I18n.l(point.date, format: :short)
+        }
+      end
+    end
+
+    def yearly_spending_compact_date_range(period)
+      return spending_trend_compact_date_range(period) if period.start_date.month == period.end_date.month
+
+      t("pages.dashboard.spending_trend.date_range_short_months",
+        start_date: I18n.l(period.start_date, format: :short),
+        end_date: I18n.l(period.end_date, format: :short),
+        year: period.end_date.year)
     end
 
     # Compact range for narrow viewports ("Sep 01 - 6, 2026"). The period
