@@ -4,12 +4,15 @@ class InvestmentStatement::Totals
 
   # settlement_account_ids are the accounts among account_ids that a broker
   # settles trades on but that the user may also run as a current account
-  # (InvestmentStatement#totals_account_ids), and the cash accounts the user
-  # added to the portfolio; see #recorded_flow_sql. Amounts are in currency.
-  def initialize(family, account_ids:, date_range:, settlement_account_ids: [], currency: family.currency)
+  # (InvestmentStatement#totals_account_ids); cash_brokerage_ids are the
+  # brokerages among them kept as cash accounts
+  # (Account::PortfolioMembership#cash_brokerage?); see #recorded_flow_sql.
+  # Amounts are in currency.
+  def initialize(family, account_ids:, date_range:, settlement_account_ids: [], cash_brokerage_ids: [], currency: family.currency)
     @family = family
     @account_ids = account_ids
     @settlement_account_ids = Array(settlement_account_ids) & Array(account_ids)
+    @cash_brokerage_ids = Array(cash_brokerage_ids) & Array(account_ids)
     @date_range = date_range
     @currency = currency
   end
@@ -175,13 +178,21 @@ class InvestmentStatement::Totals
           COALESCE(trades.investment_activity_label, transactions.investment_activity_label) IN (#{quote_list(labels)})
           OR (
             (
-              transactions.kind IN (#{quote_list(Transaction::TRANSFER_KINDS)})
+              (transactions.kind IN (#{quote_list(Transaction::TRANSFER_KINDS)}) #{unlinked_cash_brokerage_exclusion_sql})
               OR (flow_transfers.inflow_transaction_id IS NOT NULL AND flow_counterpart_entries.account_id IS NULL)
             )
             #{settlement_payment_exclusion_sql}
           )
         )
       SQL
+    end
+
+    # On a cash brokerage the kind alone says nothing: an import gives its
+    # purchases, sales and moves into the core fund the same kind as a transfer.
+    def unlinked_cash_brokerage_exclusion_sql
+      return "" if @cash_brokerage_ids.empty?
+
+      ActiveRecord::Base.sanitize_sql_array([ "AND NOT (entries.account_id = ANY(ARRAY[:ids]::uuid[]))", { ids: @cash_brokerage_ids } ])
     end
 
     def settlement_payment_exclusion_sql

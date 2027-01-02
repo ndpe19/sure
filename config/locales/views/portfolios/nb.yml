@@ -6,6 +6,8 @@ nb:
         empty: Ingen innskudd eller uttak i denne perioden.
         heading: Netto innskudd
         security_transfers: Verdipapirer flyttet inn eller ut
+        starting_balance: Startsaldo
+        starting_balance_hint: Penger som var på kontoen før historikken i Sure starter.
         total: Totalt
     empty_state:
       add_account: "Legg til en investeringskonto"

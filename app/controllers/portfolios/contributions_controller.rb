@@ -12,6 +12,7 @@ class Portfolios::ContributionsController < ApplicationController
   def show
     @contributions = @statement.contributions(period: @period)
     @net_contributions = @statement.net_contributions(period: @period)
+    @starting_balances = @statement.starting_balances(period: @period)
     @security_transfers = @statement.security_transfers(period: @period)
   end
 end

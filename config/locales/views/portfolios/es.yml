@@ -9,6 +9,8 @@ es:
         empty: No hay aportaciones ni retiradas en este periodo.
         heading: Aportaciones netas
         security_transfers: Valores recibidos o enviados
+        starting_balance: Saldo inicial
+        starting_balance_hint: Dinero que ya estaba en la cuenta antes de que empiece su historial en Sure.
         total: Total
     empty_state:
       add_account: Añadir una cuenta de inversión
@@ -42,6 +44,7 @@ es:
       as_of: Al %{date}
       day_change: Variación diaria
       day_change_partial: "%{covered} de %{total} posiciones"
+      includes_starting_balance: "incluye %{amount} de saldo inicial"
       income: Ingresos
       income_hint: Dividendos e intereses
       net_contributions: Aportaciones netas

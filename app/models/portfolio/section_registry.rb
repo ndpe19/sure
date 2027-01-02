@@ -150,6 +150,7 @@ class Portfolio::SectionRegistry
           period_return_unpriced: statement.period_return_unpriced_count(period: period),
           return_unmeasured: statement.return_unmeasured_count,
           net_contributions: (statement.net_contributions(period: period) unless value_unavailable?),
+          starting_balance: (statement.starting_balances(period: period).sum(Money.new(0, statement.family.currency), &:amount) unless value_unavailable?),
           income: (statement.totals(period: period).total_income unless value_unavailable?)
         }
       end

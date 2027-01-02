@@ -1124,6 +1124,60 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_includes spending_trend_category_values, older.id
   end
 
+  test "dashboard spending trend compares this year with last year up to the same date" do
+    travel_to Date.new(2026, 3, 10) do
+      account, = spending_trend_filter_setup
+      category = @family.categories.create!(name: "Yearly", color: "#000000")
+      spend = ->(amount, date) { create_transaction(account: account, amount: amount, date: date, category: category) }
+      spend.call(100, Date.new(2026, 1, 5))
+      spend.call(-30, Date.new(2026, 3, 1))
+      spend.call(40, Date.new(2025, 3, 10))
+      spend.call(500, Date.new(2025, 3, 11))
+
+      get root_path, params: { spending_compare: "year", spending_category_ids: [ category.id ] }
+      assert_response :ok
+
+      chart = spending_trend_chart_data
+      previous = chart.fetch("comparisons").sole
+      assert_equal "2026-03-10", chart.fetch("current").last.fetch("date")
+      assert_equal 70.0, chart.fetch("current").last.fetch("value")
+      assert_equal "2025-12-31", previous.fetch("series").last.fetch("date")
+      assert_equal 540.0, previous.fetch("series").last.fetch("value")
+      assert_equal 12, chart.fetch("axis_ticks").size
+      assert_equal [ money_text(70), money_text(40) ], spending_trend_header_totals
+      assert_equal money_text(30), spending_trend_header_delta
+      assert_select "#spending-trend-section button", text: I18n.t("pages.dashboard.spending_trend.compare_year")
+      assert_select "#spending-trend-section button[aria-label='#{I18n.t("pages.dashboard.spending_trend.month_picker_aria_label")}']", count: 0
+      assert_select "#spending-trend-section span", text: "(to Mar 10)"
+    end
+  end
+
+  test "dashboard spending trend yearly view renders on the first day of a year" do
+    travel_to Date.new(2027, 1, 1) do
+      get root_path, params: { spending_compare: "year" }
+      assert_response :ok
+      assert_select "#spending-trend-section"
+    end
+  end
+
+  test "dashboard spending trend keeps the yearly view across other controls and leaves it from the month choices" do
+    account, selected_month, _previous_month = spending_trend_filter_setup
+    create_transaction(account: account, name: "Now", amount: 10, date: selected_month)
+
+    get root_path, params: { spending_compare: "year" }
+    assert_response :ok
+
+    assert_select "#spending-trend-section form input[type='hidden'][name='spending_compare'][value='year']"
+    assert_select "#money-flow-section form input[type='hidden'][name='spending_compare'][value='year']"
+    month = Date.current.beginning_of_month.iso8601
+    assert_select "#spending-trend-section a[href='#{root_path(spending_month: month, spending_compare_months: 3)}']"
+
+    get root_path, params: { spending_compare: "decade" }
+    assert_response :ok
+    assert_select "#money-flow-section form input[name='spending_compare']", count: 0
+    assert_select "#spending-trend-section button", text: I18n.t("pages.dashboard.spending_trend.compare_months", count: 1)
+  end
+
   test "dashboard spending trend renders a compact date range for mobile" do
     account = @family.accounts.create!(name: "Spending Trend Range Checking", currency: @family.currency, balance: 0, accountable: Depository.new)
     selected_month = 2.months.ago.beginning_of_month.to_date

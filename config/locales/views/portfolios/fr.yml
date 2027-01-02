@@ -6,6 +6,8 @@ fr:
         empty: Aucun versement ni retrait sur cette période.
         heading: Contributions nettes
         security_transfers: Titres reçus ou transférés
+        starting_balance: Solde de départ
+        starting_balance_hint: Argent déjà présent sur le compte avant le début de son historique dans Sure.
         total: Total
     empty_state:
       add_account: Ajouter un compte d'investissement

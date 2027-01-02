@@ -16,6 +16,11 @@ class SimplefinEntry::Processor
     /\ADIVIDEND RECEIVED\b/i => "Dividend"
   }.freeze
 
+  # Money that came from or went to another account. Only read on a cash
+  # brokerage, where nothing else tells a deposit from a sale until the user
+  # confirms its transfer.
+  OUTSIDE_TRANSFER = /\A(?:TRANSFERRED (?:FROM|TO)\b(?!\s+(?:F?CASH|MARGIN)\b)|ELECTRONIC FUNDS TRANSFER\b)/i
+
   # Cash turned into a holding or back: neither spending nor income.
   HOLDING_MOVE_LABELS = %w[Buy Sell Reinvestment].freeze
 
@@ -61,7 +66,7 @@ class SimplefinEntry::Processor
       notes: notes,
       extra: extra_metadata,
       investment_activity_label: investment_activity_label,
-      kind: ("funds_movement" if investment_activity_label.in?(HOLDING_MOVE_LABELS))
+      kind: ("funds_movement" if account&.investment? && investment_activity_label.in?(HOLDING_MOVE_LABELS))
     )
   end
 
@@ -153,12 +158,17 @@ class SimplefinEntry::Processor
       end
     end
 
-    # Only on an investment account: elsewhere the same words say nothing the
-    # reports read, and a cash account's rows keep the kind they always had.
+    # Only on an account that holds securities: elsewhere the same words say
+    # nothing the reports read. A cash brokerage's rows get the label for the
+    # portfolio and keep the kind they always had.
     def investment_activity_label
-      return unless account&.investment?
+      return unless account&.investment? || account&.cash_brokerage?
 
       description = data[:description].to_s.strip
+      if account.cash_brokerage? && OUTSIDE_TRANSFER.match?(description)
+        return amount.negative? ? "Contribution" : "Withdrawal"
+      end
+
       INVESTMENT_ACTIVITY.find { |pattern, _label| pattern.match?(description) }&.last
     end
 

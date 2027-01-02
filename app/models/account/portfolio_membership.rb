@@ -29,10 +29,21 @@ module Account::PortfolioMembership
     accountable_type.in?(INVESTMENT_TYPES)
   end
 
-  # A cash account's balances record no market gains and its purchases can look
-  # like withdrawals, so no return can be worked out for it.
+  # A plain cash account earns no market return, and its spending and income are
+  # not money taken from or put into investments.
   def portfolio_return_measurable?
-    accountable_type.in?(INVESTMENT_TYPES)
+    accountable_type.in?(INVESTMENT_TYPES) || cash_brokerage?
+  end
+
+  # A cash account with holdings: a brokerage the user keeps as savings. Its
+  # entries do not say which rows are purchases, so its return is read from its
+  # balances, and only a labelled row or a confirmed transfer is money in or out
+  # (InvestmentStatement::Totals).
+  def cash_brokerage?
+    return false unless accountable_type.in?(CASH_TYPES)
+    return @cash_brokerage if defined?(@cash_brokerage)
+
+    @cash_brokerage = holdings.exists?
   end
 
   # Whether a provider's holdings are stored. An investment account keeps them

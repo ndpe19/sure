@@ -25,8 +25,21 @@
             </li>
           <% end %>
         </ul>
-      <% elsif @security_transfers.zero? %>
+      <% elsif @security_transfers.zero? && @starting_balances.empty? %>
         <p class="text-sm text-secondary text-center py-6"><%= t(".empty") %></p>
+      <% end %>
+
+      <% @starting_balances.each do |start| %>
+        <dl class="flex items-center justify-between gap-4 p-3">
+          <dt class="min-w-0">
+            <span class="block text-sm font-medium text-primary"><%= t(".starting_balance") %></span>
+            <span class="block text-xs text-secondary"><%= l(start.date, format: :long) %> · <%= start.account.name %></span>
+          </dt>
+          <dd class="shrink-0 text-sm font-medium text-primary privacy-sensitive"><%= format_money(start.amount) %></dd>
+        </dl>
+      <% end %>
+      <% if @starting_balances.any? %>
+        <p class="text-xs text-secondary px-3"><%= t(".starting_balance_hint") %></p>
       <% end %>
 
       <% unless @security_transfers.zero? %>
