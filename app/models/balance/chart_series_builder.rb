@@ -199,7 +199,7 @@ class Balance::ChartSeriesBuilder
         if start_date.nil? || through.nil? || start_date > through
           []
         else
-          Portfolio::DailyReturns.new(
+          Portfolio::StatedReturns.new(
             account_ids: account_ids,
             currency: currency,
             period: Period.custom(start_date: start_date, end_date: through),
