@@ -195,6 +195,13 @@ en:
         compare_months:
           one: "vs last month"
           other: "vs last %{count} months"
+        compare_year: "This year vs last year"
+        this_year: "This year"
+        last_year: "Last year"
+        previous_comparison_date: "(to %{date})"
+        date_range_short_months: "%{start_date} - %{end_date}, %{year}"
+        year_scope_hint: "Shows this year up to today against all of last year — independent of the dashboard's time period at the top. The amount for last year stops at the same date."
+        no_data_year: "No spending data for this year or last year"
         filter_categories: "Filter categories (%{count})"
         filter_categories_all: "All categories"
         search_categories: "Search categories"
