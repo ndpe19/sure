@@ -8,16 +8,20 @@
     days: data[:days],
     current_days: data[:current_days],
     axis_labels: data[:axis_labels],
+    axis_ticks: data[:axis_ticks],
     current: data[:current],
     comparisons: data[:comparisons]
-  }
+  }.compact
   previous_label = data[:previous_label]
-  previous_comparison_day = data[:previous_comparison_day]
+  previous_comparison_range = data[:previous_comparison_range]
+  current_label = data[:current_label]
+  compare_label = data[:yearly] ? t(".compare_year") : t(".compare_months", count: data[:compare_months])
   date_range_short = data[:date_range_short]
   category_options = data[:category_options]
   # The other widgets' months and filters, carried through this widget's
   # links and form so changing it doesn't reset them.
   other_view_params = view_params.except(:spending_month, :spending_category_ids)
+  month_view_params = other_view_params.except(:spending_compare)
 %>
 <div id="spending-trend-section" class="px-4 space-y-4">
   <%# Both rows wrap, so on narrow widths the controls drop below the date
@@ -31,30 +35,32 @@
     </p>
 
     <div class="flex flex-wrap items-center gap-2">
-      <%= render DS::Tooltip.new(text: t(".period_scope_hint"), placement: "top-start") %>
+      <%= render DS::Tooltip.new(text: data[:yearly] ? t(".year_scope_hint") : t(".period_scope_hint"), placement: "top-start") %>
 
-      <%= render DS::Menu.new(variant: :button, placement: "bottom-end", max_height: "18rem") do |menu| %>
-        <% menu.with_button(type: "button", class: pill_button_class, aria: { label: t(".month_picker_aria_label") }) do %>
-          <span class="capitalize"><%= I18n.l(data[:month], format: :month_year) %></span>
-          <%= icon("chevron-down", size: "sm") %>
-        <% end %>
+      <% unless data[:yearly] %>
+        <%= render DS::Menu.new(variant: :button, placement: "bottom-end", max_height: "18rem") do |menu| %>
+          <% menu.with_button(type: "button", class: pill_button_class, aria: { label: t(".month_picker_aria_label") }) do %>
+            <span class="capitalize"><%= I18n.l(data[:month], format: :month_year) %></span>
+            <%= icon("chevron-down", size: "sm") %>
+          <% end %>
 
-        <% (0..11).each do |i| %>
-          <% month = Date.current.beginning_of_month - i.months %>
-          <% menu.with_item(
-               variant: :link,
-               text: I18n.l(month, format: :month_year).capitalize,
-               href: root_path(other_view_params.merge(spending_month: month.iso8601, spending_category_ids: data[:category_ids]).compact),
-               frame: "dashboard_sections",
-               selected: month == data[:month],
-               data: { turbo_action: "advance" }
-             ) %>
+          <% (0..11).each do |i| %>
+            <% month = Date.current.beginning_of_month - i.months %>
+            <% menu.with_item(
+                 variant: :link,
+                 text: I18n.l(month, format: :month_year).capitalize,
+                 href: root_path(other_view_params.merge(spending_month: month.iso8601, spending_category_ids: data[:category_ids]).compact),
+                 frame: "dashboard_sections",
+                 selected: month == data[:month],
+                 data: { turbo_action: "advance" }
+               ) %>
+          <% end %>
         <% end %>
       <% end %>
 
       <%= render DS::Menu.new(variant: :button, placement: "bottom-end") do |menu| %>
         <% menu.with_button(type: "button", class: pill_button_class, aria: { label: t(".compare_picker_aria_label") }) do %>
-          <span><%= t(".compare_months", count: data[:compare_months]) %></span>
+          <span><%= compare_label %></span>
           <%= icon("chevron-down", size: "sm") %>
         <% end %>
 
@@ -62,12 +68,20 @@
           <% menu.with_item(
                variant: :link,
                text: t(".compare_months", count: months),
-               href: root_path(other_view_params.merge(spending_month: data[:month].iso8601, spending_compare_months: (months if months > PagesController::SPENDING_COMPARE_MONTHS.min), spending_category_ids: data[:category_ids]).compact),
+               href: root_path(month_view_params.merge(spending_month: data[:month].iso8601, spending_compare_months: (months if months > PagesController::SPENDING_COMPARE_MONTHS.min), spending_category_ids: data[:category_ids]).compact),
                frame: "dashboard_sections",
                selected: months == data[:compare_months],
                data: { turbo_action: "advance" }
              ) %>
         <% end %>
+        <% menu.with_item(
+             variant: :link,
+             text: t(".compare_year"),
+             href: root_path(other_view_params.merge(spending_month: data[:month].iso8601, spending_compare: PagesController::SPENDING_COMPARE_YEAR, spending_category_ids: data[:category_ids]).compact),
+             frame: "dashboard_sections",
+             selected: data[:yearly],
+             data: { turbo_action: "advance" }
+           ) %>
       <% end %>
 
       <%= render layout: "pages/dashboard/filter_popover", locals: {
@@ -108,7 +122,7 @@
     <div class="flex items-center gap-3 min-w-0">
       <span class="w-1 h-10 rounded-full bg-success shrink-0"></span>
       <div class="min-w-0">
-        <p class="text-sm text-primary capitalize truncate"><%= I18n.l(data[:month], format: :month_year) %></p>
+        <p class="text-sm text-primary truncate"><%= current_label %></p>
         <p class="flex flex-wrap items-baseline gap-x-2">
           <span class="font-medium text-lg tabular-nums text-primary privacy-sensitive whitespace-nowrap"><%= format_money data[:current_total] %></span>
           <span class="text-sm tabular-nums privacy-sensitive whitespace-nowrap <%= data[:delta].negative? ? "text-success" : (data[:delta].zero? ? "text-secondary" : "text-destructive") %>">
@@ -118,15 +132,15 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-3 min-w-0">
+    <div class="flex items-center gap-3 <%= data[:yearly] ? "shrink-0" : "min-w-0" %>">
       <span class="w-1 h-10 rounded-full bg-subdued shrink-0"></span>
       <div class="min-w-0">
         <p class="text-sm text-secondary truncate">
-          <span class="capitalize"><%= previous_label %></span>
-          <%# While the selected month is still running, the figure below covers %>
-          <%# the same elapsed days rather than the whole previous month. %>
-          <% if previous_comparison_day %>
-            <span class="text-xs"><%= t(".previous_comparison_days", end_day: previous_comparison_day) %></span>
+          <span><%= previous_label %></span>
+          <%# While the selected month or year is still running, the figure %>
+          <%# below covers the same elapsed days, not all of the earlier one. %>
+          <% if previous_comparison_range %>
+            <span class="text-xs"><%= previous_comparison_range %></span>
           <% end %>
         </p>
         <p class="font-medium text-lg tabular-nums text-secondary privacy-sensitive whitespace-nowrap"><%= format_money data[:previous_total] %></p>
@@ -140,11 +154,11 @@
       data-controller="spending-chart"
       data-spending-chart-data-value="<%= chart_data.to_json %>"
       data-spending-chart-currency-value="<%= Current.family.currency %>"
-      data-spending-chart-current-label-value="<%= I18n.l(data[:month], format: :month_year).capitalize %>">
+      data-spending-chart-current-label-value="<%= current_label %>">
     </div>
   <% else %>
     <div class="w-full h-52 flex items-center justify-center">
-      <p class="text-secondary text-sm"><%= t(".no_data") %></p>
+      <p class="text-secondary text-sm"><%= data[:yearly] ? t(".no_data_year") : t(".no_data") %></p>
     </div>
   <% end %>
 </div>

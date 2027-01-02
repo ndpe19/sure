@@ -7,9 +7,10 @@ import SettledResize from "utils/settled_resize";
 // month's running total (green, ending today while the month is in progress)
 // overlaid on the complete curves of the months it's compared with (the
 // previous month in gray, older ones in their own colors), sharing one
-// day-of-month axis. Lifecycle mirrors bar_chart/time_series_chart
-// (install/teardown, ResizeObserver, turbo:load reinstall, page-relative
-// tooltip positioning).
+// day-of-month axis. The same chart shows this year against last year on a
+// day-of-year axis, for which the server sends its own ticks. Lifecycle
+// mirrors bar_chart/time_series_chart (install/teardown, ResizeObserver,
+// turbo:load reinstall, page-relative tooltip positioning).
 const CURRENT_COLOR = "var(--color-success)";
 // Compared months, newest first; the server offers at most this many.
 const COMPARISON_COLORS = [
@@ -19,6 +20,9 @@ const COMPARISON_COLORS = [
   "var(--color-orange-500)",
   "var(--color-pink-500)",
 ];
+
+// Least width, in px, an axis label of the server's ticks gets.
+const MIN_TICK_SPACING = 40;
 
 // The axis column on the right is part of the margin.
 const MARGIN = { top: 8, right: 48, bottom: 20, left: 4 };
@@ -67,6 +71,7 @@ export default class extends Controller {
       days = 30,
       current_days: currentDays = days,
       axis_labels: axisLabels = [],
+      axis_ticks: axisTicks = null,
       current = [],
       comparisons: rawComparisons = [],
     } = this.dataValue || {};
@@ -110,14 +115,27 @@ export default class extends Controller {
       .attr("transform", `translate(${margin.left},${margin.top})`);
 
     const x = d3.scaleLinear().domain([1, days]).range([0, innerWidth]);
+    // A period that starts with refunds runs below zero.
+    const minValue = Math.min(
+      0,
+      d3.min([...current, ...comparisonPoints], (d) => d.value),
+    );
     const y = d3
       .scaleLinear()
-      .domain([0, maxValue * 1.05])
+      .domain([minValue * 1.05, maxValue * 1.05])
       .nice()
       .range([innerHeight, 0]);
 
     this._drawGridlines(group, y, innerWidth, innerHeight);
-    this._drawXAxis(group, x, days, innerHeight, axisLabels, currentDays);
+    this._drawXAxis(
+      group,
+      x,
+      innerHeight,
+      axisTicks
+        ? this._fittingTicks(axisTicks, innerWidth)
+        : this._dayTicks(days, currentDays, axisLabels),
+      days,
+    );
 
     const line = d3
       .line()
@@ -239,11 +257,30 @@ export default class extends Controller {
     return window.matchMedia("(min-width: 640px)").matches;
   }
 
-  _drawXAxis(group, x, days, innerHeight, axisLabels, currentDays = days) {
+  // First, middle and last day. Labels come pre-localized from the server (one
+  // per axis day), so ticks follow the app's locale instead of D3's default
+  // English one and never roll past the selected month's end.
+  _dayTicks(days, currentDays, axisLabels) {
+    const span = this._isWide() ? days : Math.min(days, currentDays);
+    return [...new Set([1, Math.round((1 + span) / 2), span])].map((day) => ({
+      day,
+      label: axisLabels[day - 1] ?? String(day),
+    }));
+  }
+
+  // Every nth of the server's ticks, with n the smallest that leaves each
+  // label enough room.
+  _fittingTicks(ticks, innerWidth) {
+    const step =
+      [1, 2, 3, 4].find(
+        (n) => (innerWidth * n) / ticks.length >= MIN_TICK_SPACING,
+      ) ?? 6;
+    return ticks.filter((_, i) => i % step === 0);
+  }
+
+  _drawXAxis(group, x, innerHeight, ticks, days) {
     this._wideAxis = this._isWide();
-    const mobile = !this._wideAxis;
-    const span = mobile ? Math.min(days, currentDays) : days;
-    const tickDays = [...new Set([1, Math.round((1 + span) / 2), span])];
+    const labels = new Map(ticks.map(({ day, label }) => [day, label]));
 
     group
       .append("g")
@@ -251,13 +288,10 @@ export default class extends Controller {
       .call(
         d3
           .axisBottom(x)
-          .tickValues(tickDays)
+          .tickValues([...labels.keys()])
           .tickSize(0)
           .tickPadding(8)
-          // Labels come pre-localized from the server (one per axis day), so
-          // ticks follow the app's locale instead of D3's default English
-          // one and never roll past the selected month's end.
-          .tickFormat((day) => axisLabels[day - 1] ?? String(day)),
+          .tickFormat((day) => labels.get(day)),
       )
       .call((g) => g.select(".domain").remove())
       .selectAll("text")
